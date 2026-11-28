@@ -61,7 +61,7 @@ def test_loader_does_not_execute_code_in_reserved_plugin(tmp_path, monkeypatch):
 def test_loader_rejects_duplicate_plugin_identifiers(tmp_path, monkeypatch):
     for fname in ("plug_a.py", "plug_b.py"):
         (tmp_path / fname).write_text(
-            "from flyshell.abstract.base_plugin import BasePlugin\n"
+            "from flyshell import BasePlugin\n"
             "class DupPlugin(BasePlugin):\n"
             "    identifier = 'shared_id'\n"
             "    def execute(self, args): pass\n",
@@ -77,7 +77,7 @@ def test_loader_does_not_call_on_load_for_duplicate_plugins(tmp_path, monkeypatc
     for fname in ("plug_a.py", "plug_b.py"):
         (tmp_path / fname).write_text(
             "from pathlib import Path\n"
-            "from flyshell.abstract.base_plugin import BasePlugin\n"
+            "from flyshell import BasePlugin\n"
             "class DupPlugin(BasePlugin):\n"
             "    identifier = 'shared_id'\n"
             "    def on_load(self):\n"
@@ -151,7 +151,7 @@ def test_unload_plugins_clears_registry(monkeypatch):
 def test_loader_ignores_imported_plugin_subclasses(tmp_path, monkeypatch):
     helper_file = tmp_path / "_helper.py"
     helper_file.write_text(
-        "from flyshell.abstract.base_plugin import BasePlugin\n"
+        "from flyshell import BasePlugin\n"
         "class ImportedPlugin(BasePlugin):\n"
         "    identifier = 'imported_one'\n"
         "    def execute(self, args): pass\n",
@@ -174,7 +174,7 @@ def test_loader_ignores_imported_plugin_subclasses(tmp_path, monkeypatch):
 def test_loader_handles_on_load_exception_gracefully(tmp_path, monkeypatch):
     crashing_plugin = tmp_path / "crash_init.py"
     crashing_plugin.write_text(
-        "from flyshell.abstract.base_plugin import BasePlugin\n"
+        "from flyshell import BasePlugin\n"
         "class CrashInitPlugin(BasePlugin):\n"
         "    def on_load(self):\n"
         "        raise RuntimeError('boom in on_load')\n"

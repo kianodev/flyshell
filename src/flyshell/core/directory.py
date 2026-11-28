@@ -1,8 +1,7 @@
 # src/flyshell/core/directory.py
 
 from flyshell import constants as c
-from flyshell import BaseCmd, ParentCmd, accounts, data, pkgm
-from flyshell.builtin import fs, pkg, system, utils
+from flyshell import BaseCmd, ParentCmd, accounts, builtin, data, pkgm
 from flyshell.native import diskops_handler as diskops
 
 from datetime import datetime, timezone
@@ -51,26 +50,26 @@ class Cmds(BaseCmd):
 
 INSTALLED_COMMANDS: list[BaseCmd] = [
     diskops.Cat(),
-    system.Cd(),
+    builtin.Cd(),
     Cmds(),
-    utils.Clear(),
+    builtin.Clear(),
     diskops.Copy(),
     diskops.Dir(),
-    utils.Echo(),
-    fs.Fs(),
-    utils.History(),
-    utils.Kill(),
+    builtin.Echo(),
+    builtin.Fs(),
+    builtin.History(),
+    builtin.Kill(),
     accounts.Lock(),
     diskops.MkDir(),
     diskops.Move(),
-    system.OpenFile(),
-    pkg.Pkg(),
-    utils.Reboot(),
+    builtin.OpenFile(),
+    builtin.Pkg(),
+    builtin.Reboot(),
     diskops.Rename(),
     diskops.Rm(),
     diskops.RmDir(),
-    utils.Sleep(),
-    system.SysExe(),
+    builtin.Sleep(),
+    builtin.SysExe(),
     diskops.Touch(),
 ]
 
