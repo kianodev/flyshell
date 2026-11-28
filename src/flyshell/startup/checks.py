@@ -1,8 +1,8 @@
 # src/flyshell/startup/checks.py
 
 from flyshell import constants as c
+from flyshell import native
 from flyshell.core import console
-from flyshell.native import diskops_bridge
 
 from pathlib import Path
 import importlib.util
@@ -70,7 +70,7 @@ def check_optional_features() -> None:
         print(
             "⚠️ Terminal Readline - Unavailable (This does not affect your performance)"
         )
-    if diskops_bridge.has_native_support():
+    if native.has_native_support():
         print(
             "\n✅ C Extensions Available - Native C binaries are present and will be used where applicable.\n"
         )
