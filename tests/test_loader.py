@@ -1,8 +1,7 @@
 # tests/test_loader.py
 
 from flyshell import constants as c
-from flyshell import BasePlugin, pkgm
-from flyshell.core import directory
+from flyshell import BasePlugin, core, pkgm
 
 
 def test_loader_rejects_command_name_collision(tmp_path, monkeypatch):
@@ -104,10 +103,10 @@ def test_execute_single_does_not_unload_plugin(monkeypatch):
         def on_unload(self):
             events.append("unload")
 
-    monkeypatch.setattr(directory, "log", lambda cmd: None)
+    monkeypatch.setattr(core.dispatcher, "log", lambda cmd: None)
     plugin = LifecyclePlugin({"plugin_name": "life"})
     monkeypatch.setattr(c, "PLUGINS", {"life": plugin})
-    code = directory._execute_single("life")
+    code = core.execute_single("life")
     assert code == 0
     assert events == ["load", "execute"]
 

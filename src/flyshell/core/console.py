@@ -2,7 +2,7 @@
 
 from flyshell import constants as c
 from flyshell import data, misc
-from flyshell.core.directory import execute_line
+from flyshell.core.dispatcher import execute_line
 
 import os
 import random

@@ -1,7 +1,9 @@
-# src/flyshell/core/directory.py
+# src/flyshell/core/dispatcher.py
 
 from flyshell import constants as c
-from flyshell import BaseCmd, ParentCmd, accounts, builtin, data, native, pkgm
+from flyshell import ParentCmd, data, pkgm
+from flyshell.core import parser
+from flyshell.core.registry import COMMAND_REGISTRY
 
 from datetime import datetime, timezone
 import copy
@@ -9,84 +11,12 @@ import shlex
 import sys
 
 
-class Cmds(BaseCmd):
-    name = "cmds"
-    description = "List all available commands and their functions"
-    min_args = 0
-    options = None
-    aliases = ["help"]
-
-    def execute(self, args: list[str]) -> tuple[int, str]:
-        lines = ["\nAvailable Commands:"]
-        seen_cmds = set()
-        for cmd in COMMAND_REGISTRY.values():
-            if cmd in seen_cmds:
-                continue
-            seen_cmds.add(cmd)
-            cmd_label = (
-                f"{cmd.name} (alias: {', '.join(cmd.aliases)})"
-                if cmd.aliases
-                else cmd.name
-            )
-            if not cmd.options:
-                lines.append(
-                    f"{cmd_label}: {cmd.description} (Requires {cmd.min_args} parameter(s))"
-                )
-            else:
-                lines.append(
-                    f"{cmd_label}: {cmd.description} (Requires {cmd.min_args} parameter(s)) [args: {cmd.options}]"
-                )
-
-        lines.append(f"\nTotal available commands: {len(seen_cmds)}")
-        lines.append(
-            "Use '-h' or '--help' after any command to reveal its specific help list."
-        )
-        lines.append(
-            "Flyshell also supports ;, && and || command chaining. Give it a go!\n"
-        )
-        return (0, "\n".join(lines))
-
-
-INSTALLED_COMMANDS: list[BaseCmd] = [
-    native.Cat(),
-    builtin.Cd(),
-    Cmds(),
-    builtin.Clear(),
-    native.Copy(),
-    native.Dir(),
-    builtin.Echo(),
-    builtin.Fs(),
-    builtin.History(),
-    builtin.Kill(),
-    accounts.Lock(),
-    native.MkDir(),
-    native.Move(),
-    builtin.OpenFile(),
-    builtin.Pkg(),
-    builtin.Reboot(),
-    native.Rename(),
-    native.Rm(),
-    native.RmDir(),
-    builtin.Sleep(),
-    builtin.SysExe(),
-    native.Touch(),
-]
-
-COMMAND_REGISTRY: dict[str, BaseCmd] = {}
-for cmd_obj in INSTALLED_COMMANDS:
-    COMMAND_REGISTRY[cmd_obj.name] = cmd_obj
-    for alias_name in cmd_obj.aliases:
-        COMMAND_REGISTRY[alias_name] = cmd_obj
-
-c.RESERVED_NAMES = set(COMMAND_REGISTRY.keys())
-
-
 def log(cmd: str) -> None:
     utc_now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     data.append_history(cmd, utc_now)
 
 
-def _execute_single(raw_cmd: str) -> int:
+def execute_single(raw_cmd: str) -> int:
     try:
         posix_mode = False if c.HOST_OS == "Windows" else True
         cmd = shlex.split(raw_cmd, posix=posix_mode)
@@ -205,81 +135,8 @@ def _execute_single(raw_cmd: str) -> int:
         return 1
 
 
-def _parse_commands(raw_cmd: str) -> list:
-    chain = []
-    current = []
-    in_single_quote = False
-    in_double_quote = False
-    escape = False
-    i = 0
-    n = len(raw_cmd)
-    pending_op = None
-    while i < n:
-        char = raw_cmd[i]
-        if escape:
-            current.append(char)
-            escape = False
-            i += 1
-            continue
-        is_windows = c.HOST_OS == "Windows"
-        if char == "\\":
-            if not is_windows:
-                escape = True
-                i += 1
-                continue
-            else:
-                if i + 1 < n and raw_cmd[i + 1] in ('"', "'"):
-                    escape = True
-                    i += 1
-                    continue
-                current.append(char)
-                i += 1
-                continue
-        if char == "'" and not in_double_quote:
-            in_single_quote = not in_single_quote
-            current.append(char)
-            i += 1
-            continue
-        if char == '"' and not in_single_quote:
-            in_double_quote = not in_double_quote
-            current.append(char)
-            i += 1
-            continue
-        if not in_single_quote and not in_double_quote:
-            if raw_cmd[i : i + 2] in ("&&", "||"):
-                op = raw_cmd[i : i + 2]
-                cmd_str = "".join(current).strip()
-                if cmd_str:
-                    chain.append((pending_op, cmd_str))
-                pending_op = op
-                current = []
-                i += 2
-                continue
-            if char == ";":
-                cmd_str = "".join(current).strip()
-                if cmd_str:
-                    chain.append((pending_op, cmd_str))
-                pending_op = ";"
-                current = []
-                i += 1
-                continue
-        current.append(char)
-        i += 1
-    if in_single_quote or in_double_quote:
-        quote_char = "'" if in_single_quote else '"'
-        print(f"\nSyntax Error: Unclosed {quote_char} quote detected.\n")
-        return []
-    if escape:
-        print("\nSyntax Error: Dangling '\\' escape character at end of command.\n")
-        return []
-    final_cmd = "".join(current).strip()
-    if final_cmd:
-        chain.append((pending_op, final_cmd))
-    return chain
-
-
 def execute_line(raw_cmd: str) -> None:
-    chain = _parse_commands(raw_cmd)
+    chain = parser.parse_commands(raw_cmd)
     if not chain:
         return
     last_code = 0
@@ -302,7 +159,7 @@ def execute_line(raw_cmd: str) -> None:
         if should_run:
             if i > 0:
                 print("-" * 40)
-            last_code = _execute_single(cmd_str)
+            last_code = execute_single(cmd_str)
             skipped_last = False
         else:
             skipped_last = True

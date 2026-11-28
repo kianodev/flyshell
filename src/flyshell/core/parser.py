@@ -1,0 +1,76 @@
+# src/flyshell/core/parser.py
+
+from flyshell import constants as c
+
+
+def parse_commands(raw_cmd: str) -> list:
+    chain = []
+    current = []
+    in_single_quote = False
+    in_double_quote = False
+    escape = False
+    i = 0
+    n = len(raw_cmd)
+    pending_op = None
+    while i < n:
+        char = raw_cmd[i]
+        if escape:
+            current.append(char)
+            escape = False
+            i += 1
+            continue
+        is_windows = c.HOST_OS == "Windows"
+        if char == "\\":
+            if not is_windows:
+                escape = True
+                i += 1
+                continue
+            else:
+                if i + 1 < n and raw_cmd[i + 1] in ('"', "'"):
+                    escape = True
+                    i += 1
+                    continue
+                current.append(char)
+                i += 1
+                continue
+        if char == "'" and not in_double_quote:
+            in_single_quote = not in_single_quote
+            current.append(char)
+            i += 1
+            continue
+        if char == '"' and not in_single_quote:
+            in_double_quote = not in_double_quote
+            current.append(char)
+            i += 1
+            continue
+        if not in_single_quote and not in_double_quote:
+            if raw_cmd[i : i + 2] in ("&&", "||"):
+                op = raw_cmd[i : i + 2]
+                cmd_str = "".join(current).strip()
+                if cmd_str:
+                    chain.append((pending_op, cmd_str))
+                pending_op = op
+                current = []
+                i += 2
+                continue
+            if char == ";":
+                cmd_str = "".join(current).strip()
+                if cmd_str:
+                    chain.append((pending_op, cmd_str))
+                pending_op = ";"
+                current = []
+                i += 1
+                continue
+        current.append(char)
+        i += 1
+    if in_single_quote or in_double_quote:
+        quote_char = "'" if in_single_quote else '"'
+        print(f"\nSyntax Error: Unclosed {quote_char} quote detected.\n")
+        return []
+    if escape:
+        print("\nSyntax Error: Dangling '\\' escape character at end of command.\n")
+        return []
+    final_cmd = "".join(current).strip()
+    if final_cmd:
+        chain.append((pending_op, final_cmd))
+    return chain

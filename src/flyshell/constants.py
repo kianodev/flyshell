@@ -5,8 +5,8 @@ import os
 import platform
 import time
 
-BUILD = 225
-VERFULL = "1.6.5a"
+BUILD = 226
+VERFULL = "1.6.5b"
 VERSION = "1.6.5"
 
 
@@ -66,7 +66,9 @@ REQUIRED_COMPONENTS = [
     "core",
     "core/__init__.py",
     "core/console.py",
-    "core/directory.py",
+    "core/dispatcher.py",
+    "core/parser.py",
+    "core/registry.py",
     "data",
     "data/__init__.py",
     "data/auth.py",

@@ -1,8 +1,7 @@
 # tests/test_env.py
 
 from flyshell import constants as c
-from flyshell import BasePlugin, data, pkgm
-from flyshell.core import directory
+from flyshell import BasePlugin, core, data, pkgm
 
 import pytest
 
@@ -86,9 +85,7 @@ def test_loader_injects_plugin_api_keys(tmp_path, env_file, monkeypatch):
     assert plugin.get_api_key("token") == "token123"
 
 
-def test_directory_blocks_plugin_execution_when_keys_missing(
-    env_file, monkeypatch, capsys
-):
+def test_core_blocks_plugin_execution_when_keys_missing(env_file, monkeypatch, capsys):
     class IncompletePlugin(BasePlugin):
         api_keys = ["secret_key"]
         executed = False
@@ -106,7 +103,7 @@ def test_directory_blocks_plugin_execution_when_keys_missing(
     }
     instance = IncompletePlugin(ctx)
     monkeypatch.setitem(c.PLUGINS, "broken_keys", instance)
-    exit_code = directory._execute_single("broken_keys")
+    exit_code = core.execute_single("broken_keys")
     assert exit_code == 1
     assert instance.executed is False
     assert "Missing required API key(s): secret_key" in capsys.readouterr().out
@@ -217,7 +214,7 @@ def test_case_insensitive_get_api_key():
     assert instance.get_api_key("api_token") == "secret_123"
 
 
-def test_directory_allows_case_insensitive_required_keys(monkeypatch):
+def test_core_allows_case_insensitive_required_keys(monkeypatch):
     class CasePlugin(BasePlugin):
         api_keys = ["API_TOKEN"]
 
@@ -232,7 +229,7 @@ def test_directory_allows_case_insensitive_required_keys(monkeypatch):
         }
     )
     monkeypatch.setitem(c.PLUGINS, "caseplug", instance)
-    assert directory._execute_single("caseplug") == 0
+    assert core.execute_single("caseplug") == 0
 
 
 def test_get_plugin_api_keys_avoids_prefix_collision(env_file, monkeypatch):
