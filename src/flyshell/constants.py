@@ -5,8 +5,8 @@ import os
 import platform
 import time
 
-BUILD = 223
-VERFULL = "1.6.4d"
+BUILD = 224
+VERFULL = "1.6.4e"
 VERSION = "1.6.4"
 
 
@@ -85,7 +85,9 @@ REQUIRED_COMPONENTS = [
     "native/legacy/__init__.py",
     "native/legacy/diskops.py",
     "native/diskops_bridge.py",
-    "native/diskops_handler.py",
+    "native/diskops_guard.py",
+    "native/diskops_read.py",
+    "native/diskops_write.py",
     "pkgm",
     "pkgm/__init__.py",
     "pkgm/inspection.py",
