@@ -1,8 +1,7 @@
 # src/flyshell/startup/checks.py
 
 from flyshell import constants as c
-from flyshell import native
-from flyshell.core import console
+from flyshell import core, native
 
 from pathlib import Path
 import importlib.util
@@ -62,7 +61,7 @@ def check_optional_features() -> None:
     print(
         "\nFlyshell will now check external additional packages and features. These are not required."
     )
-    if console.check_readline():
+    if core.check_readline():
         print(
             "✅ Terminal Readline - Available (Use arrow keys to navigate input history)"
         )

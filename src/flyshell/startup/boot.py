@@ -1,8 +1,7 @@
 # src/flyshell/startup/boot.py
 
 from flyshell import constants as c
-from flyshell import accounts, pkgm
-from flyshell.core import console
+from flyshell import accounts, core, pkgm
 
 
 def launch() -> None:
@@ -12,7 +11,7 @@ def launch() -> None:
     pkgm.check_plugin_api_keys()
     pkgm.check_all_plugin_dependencies()
     if accounts.login_flow():
-        console.boot()
+        core.boot()
     else:
         print("\nShutting down...\n")
 

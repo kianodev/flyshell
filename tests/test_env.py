@@ -54,7 +54,7 @@ def test_loader_populates_plugin_context_paths(tmp_path, env_file, monkeypatch):
     env_file.write_text("dummy_token=token123\n", encoding="utf-8")
     plugin_file = tmp_path / "dummy.py"
     plugin_file.write_text(
-        "from flyshell.abstract.base_plugin import BasePlugin\n"
+        "from flyshell import BasePlugin\n"
         "class DummyPlugin(BasePlugin):\n"
         "    api_keys = ['token']\n"
         "    def execute(self, args): return 0\n",
@@ -73,7 +73,7 @@ def test_loader_injects_plugin_api_keys(tmp_path, env_file, monkeypatch):
     env_file.write_text("dummy_token=token123\n", encoding="utf-8")
     plugin_file = tmp_path / "dummy.py"
     plugin_file.write_text(
-        "from flyshell.abstract.base_plugin import BasePlugin\n"
+        "from flyshell import BasePlugin\n"
         "class DummyPlugin(BasePlugin):\n"
         "    api_keys = ['token']\n"
         "    def execute(self, args): return 0\n",

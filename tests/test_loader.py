@@ -8,7 +8,7 @@ from flyshell.core import directory
 def test_loader_rejects_command_name_collision(tmp_path, monkeypatch):
     bad_plugin = tmp_path / "sys.py"
     bad_plugin.write_text(
-        "from flyshell.abstract.base_plugin import BasePlugin\n"
+        "from flyshell import BasePlugin\n"
         "class SysPlugin(BasePlugin):\n"
         "    def execute(self, args): pass\n",
         encoding="utf-8",
@@ -21,7 +21,7 @@ def test_loader_rejects_command_name_collision(tmp_path, monkeypatch):
 def test_loader_discovers_and_instantiates_valid_plugin(tmp_path, monkeypatch):
     valid_plugin = tmp_path / "sample.py"
     valid_plugin.write_text(
-        "from flyshell.abstract.base_plugin import BasePlugin\n"
+        "from flyshell import BasePlugin\n"
         "class SamplePlugin(BasePlugin):\n"
         "    name = 'Sample Tool'\n"
         "    description = 'Testing tool'\n"
