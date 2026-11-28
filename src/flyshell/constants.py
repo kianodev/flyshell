@@ -5,8 +5,8 @@ import os
 import platform
 import time
 
-BUILD = 221
-VERFULL = "1.6.4b"
+BUILD = 222
+VERFULL = "1.6.4c"
 VERSION = "1.6.4"
 
 
@@ -58,6 +58,7 @@ REQUIRED_COMPONENTS = [
     "builtin",
     "builtin/__init__.py",
     "builtin/fs.py",
+    "builtin/lifecycle.py",
     "builtin/pkg.py",
     "builtin/system.py",
     "builtin/utils.py",
