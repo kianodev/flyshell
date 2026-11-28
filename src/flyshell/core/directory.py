@@ -1,9 +1,7 @@
 # src/flyshell/core/directory.py
 
 from flyshell import constants as c
-from flyshell import accounts, data, pkgm
-from flyshell.abstract.base_cmd import BaseCmd
-from flyshell.abstract.parent_cmd import ParentCmd
+from flyshell import BaseCmd, ParentCmd, accounts, data, pkgm
 from flyshell.builtin import fs, pkg, system, utils
 from flyshell.native import diskops_handler as diskops
 

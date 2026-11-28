@@ -1,8 +1,7 @@
 # tests/test_env.py
 
 from flyshell import constants as c
-from flyshell import data, pkgm
-from flyshell.abstract.base_plugin import BasePlugin
+from flyshell import BasePlugin, data, pkgm
 from flyshell.core import directory
 
 import pytest

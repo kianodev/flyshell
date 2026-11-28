@@ -1,9 +1,7 @@
 # src/flyshell/builtin/fs.py
 
 from flyshell import constants as c
-from flyshell import data, misc
-from flyshell.abstract.base_cmd import BaseCmd
-from flyshell.abstract.parent_cmd import ParentCmd
+from flyshell import BaseCmd, ParentCmd, data, misc
 
 import os
 import sys

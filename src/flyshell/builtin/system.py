@@ -1,7 +1,7 @@
 # src/flyshell/builtin/system.py
 
 from flyshell import constants as c
-from flyshell.abstract.base_cmd import BaseCmd
+from flyshell import BaseCmd
 
 import os
 import shutil

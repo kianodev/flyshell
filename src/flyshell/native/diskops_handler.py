@@ -1,7 +1,7 @@
 # src/flyshell/native/diskops_handler.py
 
 from flyshell import constants as c
-from flyshell.abstract.base_cmd import BaseCmd
+from flyshell import BaseCmd
 from flyshell.native import diskops_bridge as bridge
 from flyshell.native.legacy import diskops as legacy
 

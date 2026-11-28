@@ -1,8 +1,7 @@
 # src/flyshell/pkgm/loader.py
 
 from flyshell import constants as c
-from flyshell import data
-from flyshell.abstract.base_plugin import BasePlugin
+from flyshell import BasePlugin, data
 from flyshell.pkgm import keys
 
 from pathlib import Path

@@ -1,8 +1,7 @@
 # src/flyshell/builtin/utils.py
 
 from flyshell import constants as c
-from flyshell import data
-from flyshell.abstract.base_cmd import BaseCmd
+from flyshell import BaseCmd, data
 
 import codecs
 import os

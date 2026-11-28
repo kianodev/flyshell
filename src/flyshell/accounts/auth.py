@@ -1,7 +1,6 @@
 # src/flyshell/accounts/auth.py
 
-from flyshell import data
-from flyshell.abstract.base_cmd import BaseCmd
+from flyshell import BaseCmd, data
 
 import getpass
 import hashlib

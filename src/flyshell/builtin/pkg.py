@@ -1,9 +1,7 @@
 # src/flyshell/builtin/pkg.py
 
 from typing import List, Tuple
-from flyshell import pkgm
-from flyshell.abstract.base_cmd import BaseCmd
-from flyshell.abstract.parent_cmd import ParentCmd
+from flyshell import BaseCmd, ParentCmd, pkgm
 
 
 class PkgApi(BaseCmd):

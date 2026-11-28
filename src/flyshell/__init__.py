@@ -1,11 +1,13 @@
 # src/flyshell/__init__.py
 
 try:
-    from flyshell.abstract.base_plugin import BasePlugin
+    from flyshell.abstract import BaseCmd, BasePlugin, ParentCmd
 
-    __all__ = ["BasePlugin"]
+    __all__ = ["BaseCmd", "BasePlugin", "ParentCmd"]
 except ImportError:
+    BaseCmd = None
     BasePlugin = None
+    ParentCmd = None
     __all__ = []
 
 

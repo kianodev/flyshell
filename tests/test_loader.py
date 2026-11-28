@@ -1,8 +1,7 @@
 # tests/test_loader.py
 
 from flyshell import constants as c
-from flyshell import pkgm
-from flyshell.abstract.base_plugin import BasePlugin
+from flyshell import BasePlugin, pkgm
 from flyshell.core import directory
 
 
