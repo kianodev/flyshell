@@ -1,6 +1,6 @@
 # Flyshell Project Structure
 
-> Documentation last updated: v1.6.0
+> Documentation last updated: v1.6.5
 
 This document provides a comprehensive view of the entire Flyshell repository tree, including development workflows, documentation, source packages, tests, and configuration assets.
 
@@ -68,27 +68,45 @@ flyshell/
 │       ├── builtin/
 │       │   ├── __init__.py
 │       │   ├── fs.py
+│       │   ├── lifecycle.py
 │       │   ├── pkg.py
 │       │   ├── system.py
 │       │   └── utils.py
 │       ├── core/
 │       │   ├── __init__.py
 │       │   ├── console.py
-│       │   ├── data.py
-│       │   └── directory.py
+│       │   ├── dispatcher.py
+│       │   ├── parser.py
+│       │   └── registry.py
+│       ├── data/
+│       │   ├── __init__.py
+│       │   ├── auth.py
+│       │   ├── config.py
+│       │   ├── db_manager.py
+│       │   ├── env.py
+│       │   ├── history.py
+│       │   └── plugins.py
+│       ├── misc/
+│       │   ├── __init__.py
+│       │   └── seasonal.py
 │       ├── native/
 │       │   ├── legacy/
 │       │   │   ├── __init__.py
 │       │   │   └── diskops.py
 │       │   ├── __init__.py
 │       │   ├── diskops_bridge.py
-│       │   └── diskops_handler.py
+│       │   ├── diskops_guard.py
+│       │   ├── diskops_read.py
+│       │   └── diskops_write.py
+│       ├── pkgm/
+│       │   ├── __init__.py
+│       │   ├── inspection.py
+│       │   ├── keys.py
+│       │   └── loader.py
 │       ├── startup/
 │       │   ├── __init__.py
-│       │   ├── deps.py
-│       │   ├── env.py
-│       │   ├── loader.py
-│       │   └── seasonal.py
+│       │   ├── boot.py
+│       │   └── checks.py
 │       ├── __init__.py
 │       ├── constants.py
 │       └── main.py
