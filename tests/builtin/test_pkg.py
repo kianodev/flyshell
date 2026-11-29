@@ -18,6 +18,49 @@ def test_pkg_unknown_subcommand():
     assert "Unknown subcommand 'unknown_cmd'" in msg
 
 
+def test_pkg_api_unknown_target():
+    code, msg = builtin.Pkg().execute(["api", "invalid_action"])
+    assert code == 1
+    assert "Unknown target 'invalid_action'" in msg
+
+
+def test_pkg_api_add_and_edit_keys():
+    code, msg = builtin.Pkg().execute(
+        ["api", "add", "weather", "api_key", "secret", "val"]
+    )
+    assert code == 0
+    assert "Added key 'weather_API_KEY'" in msg
+    assert "weather_API_KEY=secret val" in c.ENV_PATH.read_text(encoding="utf-8")
+
+    code, msg = builtin.Pkg().execute(["keys", "edit", "weather", "api_key", "updated"])
+    assert code == 0
+    assert "Updated key 'weather_API_KEY'" in msg
+
+
+def test_pkg_api_add_missing_args_returns_error():
+    code, msg = builtin.Pkg().execute(["api", "add", "weather", "only_two_args"])
+    assert code == 1
+    assert "Define a package name, a key name and a value." in msg
+
+
+def test_pkg_api_del_and_rm_keys():
+    c.ENV_PATH.write_text("weather_API_KEY=secret\n", encoding="utf-8")
+
+    code, msg = builtin.Pkg().execute(["api", "del", "weather", "api_key"])
+    assert code == 0
+    assert "Removed key 'weather_API_KEY'" in msg
+
+    code, msg = builtin.Pkg().execute(["api", "rm", "weather", "api_key"])
+    assert code == 1
+    assert "not found" in msg
+
+
+def test_pkg_api_del_missing_args_returns_error():
+    code, msg = builtin.Pkg().execute(["api", "del", "weather"])
+    assert code == 1
+    assert "Define a package name and a key name for deletion." in msg
+
+
 def test_pkg_api_all_keys():
     c.ENV_PATH.write_text("dummy_token=123\n", encoding="utf-8")
     code, msg = builtin.Pkg().execute(["api", "view"])

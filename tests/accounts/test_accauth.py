@@ -28,3 +28,23 @@ def test_verify_password_tampered_salt():
     pwd_hash, _ = accounts.hash_password(raw_password)
     fake_salt = "00" * 16
     assert accounts.verify_password(pwd_hash, fake_salt, raw_password) is False
+
+
+def test_lock_command_returns_zero_on_unlock(monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        accounts.auth,
+        "login_flow",
+        lambda is_lock=False: calls.append(is_lock) or True,
+    )
+    code, msg = accounts.Lock().execute([])
+    assert code == 0
+    assert msg == ""
+    assert calls == [True]
+
+
+def test_lock_command_returns_shutdown_on_failed_unlock(monkeypatch):
+    monkeypatch.setattr(accounts.auth, "login_flow", lambda is_lock=False: False)
+    code, msg = accounts.Lock().execute([])
+    assert code == -1
+    assert "Shutting down..." in msg
