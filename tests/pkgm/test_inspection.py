@@ -1,4 +1,4 @@
-# tests/test_deps.py
+# tests/pkgm/test_inspection.py
 
 from flyshell import constants as c
 from flyshell import pkgm

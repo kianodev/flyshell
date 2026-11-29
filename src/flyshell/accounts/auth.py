@@ -1,4 +1,4 @@
-# src/flyshell/accounts/auth.py
+# src/flyshell/accounts/acc_auth.py
 
 from flyshell import BaseCmd, data
 

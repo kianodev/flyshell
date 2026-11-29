@@ -52,8 +52,8 @@ def check_optional_features() -> None:
         print(
             "\nFlyshell will now check internal additional packages and features. These are not required."
         )
-        for path in tests_dir.glob("test_*.py"):
-            print(f"✅ {path.name} - Test found")
+        for path in tests_dir.rglob("test_*.py"):
+            print(f"✅ {path} - Test found")
         if importlib.util.find_spec("pytest") is not None:
             print("✅ Your tests can be run using Pytest.")
         else:

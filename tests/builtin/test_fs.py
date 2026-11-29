@@ -1,4 +1,4 @@
-# tests/test_fs.py
+# tests/builtin/test_fs.py
 
 from flyshell import builtin
 

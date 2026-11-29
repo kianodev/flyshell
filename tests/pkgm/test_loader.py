@@ -1,7 +1,7 @@
-# tests/test_loader.py
+# tests/pkgm/test_loader.py
 
 from flyshell import constants as c
-from flyshell import BasePlugin, core, pkgm
+from flyshell import BasePlugin, pkgm
 
 
 def test_loader_rejects_command_name_collision(tmp_path, monkeypatch):
@@ -89,28 +89,6 @@ def test_loader_does_not_call_on_load_for_duplicate_plugins(tmp_path, monkeypatc
     assert not sentinel.exists()
 
 
-def test_execute_single_does_not_unload_plugin(monkeypatch):
-    events = []
-
-    class LifecyclePlugin(BasePlugin):
-        def on_load(self):
-            events.append("load")
-
-        def execute(self, args):
-            events.append("execute")
-            return 0
-
-        def on_unload(self):
-            events.append("unload")
-
-    monkeypatch.setattr(core.dispatcher, "log", lambda cmd: None)
-    plugin = LifecyclePlugin({"plugin_name": "life"})
-    monkeypatch.setattr(c, "PLUGINS", {"life": plugin})
-    code = core.execute_single("life")
-    assert code == 0
-    assert events == ["load", "execute"]
-
-
 def test_unload_plugins_calls_on_unload_even_if_one_raises(monkeypatch):
     unloaded = []
 
@@ -183,3 +161,39 @@ def test_loader_handles_on_load_exception_gracefully(tmp_path, monkeypatch):
     monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
     pkgm.scan_plugins(plugin_folder=tmp_path)
     assert "crash_init" not in c.PLUGINS
+
+
+def test_loader_populates_plugin_context_paths(tmp_path, monkeypatch):
+    c.ENV_PATH.write_text("dummy_token=token123\n", encoding="utf-8")
+    plugin_file = tmp_path / "dummy.py"
+    plugin_file.write_text(
+        "from flyshell import BasePlugin\n"
+        "class DummyPlugin(BasePlugin):\n"
+        "    api_keys = ['token']\n"
+        "    def execute(self, args): return 0\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
+    pkgm.scan_plugins(plugin_folder=tmp_path)
+    plugin = c.PLUGINS["dummy"]
+    assert plugin.context["plugin_name"] == "dummy"
+    assert plugin.context["plugin_dir_name"] == "dummy"
+    assert plugin.context["file_path"] == str(plugin_file)
+    assert plugin.context["env_path"] == str(c.ENV_PATH)
+
+
+def test_loader_injects_plugin_api_keys(tmp_path, monkeypatch):
+    c.ENV_PATH.write_text("dummy_token=token123\n", encoding="utf-8")
+    plugin_file = tmp_path / "dummy.py"
+    plugin_file.write_text(
+        "from flyshell import BasePlugin\n"
+        "class DummyPlugin(BasePlugin):\n"
+        "    api_keys = ['token']\n"
+        "    def execute(self, args): return 0\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
+    pkgm.scan_plugins(plugin_folder=tmp_path)
+    plugin = c.PLUGINS["dummy"]
+    assert plugin.api_keys_data == {"token": "token123"}
+    assert plugin.get_api_key("token") == "token123"

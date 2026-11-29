@@ -1,4 +1,4 @@
-# tests/test_pkg.py
+# tests/builtin/test_pkg.py
 
 from flyshell import constants as c
 from flyshell import builtin

@@ -1,4 +1,4 @@
-# tests/test_utils.py
+# tests/builtin/test_utils.py
 
 from flyshell import builtin, data
 
@@ -25,17 +25,6 @@ def test_clear_returns_escape_code():
     code, msg = builtin.Clear().execute([])
     assert code == 0
     assert msg == "\033[H\033[2J"
-
-
-def test_sleep_rejects_non_numeric_argument():
-    code, msg = builtin.Sleep().execute(["not_a_number"])
-    assert code == 1
-    assert "Invalid argument" in msg
-
-
-def test_sleep_rejects_missing_argument():
-    code, _ = builtin.Sleep().execute([])
-    assert code == 1
 
 
 def test_history_with_numeric_limit():

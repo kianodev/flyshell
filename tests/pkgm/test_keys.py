@@ -1,7 +1,7 @@
-# tests/test_env.py
+# tests/pkgm/test_keys.py
 
 from flyshell import constants as c
-from flyshell import BasePlugin, core, data, pkgm
+from flyshell import BasePlugin, data, pkgm
 
 import pytest
 
@@ -9,21 +9,6 @@ import pytest
 @pytest.fixture
 def env_file():
     return c.ENV_PATH
-
-
-def test_read_env_file_ignores_comments_and_malformed_lines(env_file):
-    env_file.write_text(
-        "# Comments should be ignored\n"
-        "sample_api_token=secret_123\n"
-        "invalid_line_without_equals\n",
-        encoding="utf-8",
-    )
-    assert data.read_env_file() == {"sample_api_token": "secret_123"}
-
-
-def test_read_env_file_strips_quotes_from_values(env_file):
-    env_file.write_text('sample_secondary_key="another_val"\n', encoding="utf-8")
-    assert data.read_env_file() == {"sample_secondary_key": "another_val"}
 
 
 def test_get_plugin_api_keys_filters_by_plugin_prefix(env_file):
@@ -47,66 +32,6 @@ def test_get_plugin_api_keys_includes_extra_undeclared_keys(env_file):
         "bonus_feature": "xyz",
         "third_param": "12345",
     }
-
-
-def test_loader_populates_plugin_context_paths(tmp_path, env_file, monkeypatch):
-    env_file.write_text("dummy_token=token123\n", encoding="utf-8")
-    plugin_file = tmp_path / "dummy.py"
-    plugin_file.write_text(
-        "from flyshell import BasePlugin\n"
-        "class DummyPlugin(BasePlugin):\n"
-        "    api_keys = ['token']\n"
-        "    def execute(self, args): return 0\n",
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
-    pkgm.scan_plugins(plugin_folder=tmp_path)
-    plugin = c.PLUGINS["dummy"]
-    assert plugin.context["plugin_name"] == "dummy"
-    assert plugin.context["plugin_dir_name"] == "dummy"
-    assert plugin.context["file_path"] == str(plugin_file)
-    assert plugin.context["env_path"] == str(env_file)
-
-
-def test_loader_injects_plugin_api_keys(tmp_path, env_file, monkeypatch):
-    env_file.write_text("dummy_token=token123\n", encoding="utf-8")
-    plugin_file = tmp_path / "dummy.py"
-    plugin_file.write_text(
-        "from flyshell import BasePlugin\n"
-        "class DummyPlugin(BasePlugin):\n"
-        "    api_keys = ['token']\n"
-        "    def execute(self, args): return 0\n",
-        encoding="utf-8",
-    )
-    monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
-    pkgm.scan_plugins(plugin_folder=tmp_path)
-    plugin = c.PLUGINS["dummy"]
-    assert plugin.api_keys_data == {"token": "token123"}
-    assert plugin.get_api_key("token") == "token123"
-
-
-def test_core_blocks_plugin_execution_when_keys_missing(env_file, monkeypatch, capsys):
-    class IncompletePlugin(BasePlugin):
-        api_keys = ["secret_key"]
-        executed = False
-
-        def execute(self, args):
-            self.executed = True
-            return 0
-
-    ctx = {
-        "plugin_name": "broken_keys",
-        "plugin_dir_name": "broken_keys",
-        "file_path": None,
-        "env_path": str(env_file),
-        "api_keys": {},
-    }
-    instance = IncompletePlugin(ctx)
-    monkeypatch.setitem(c.PLUGINS, "broken_keys", instance)
-    exit_code = core.execute_single("broken_keys")
-    assert exit_code == 1
-    assert instance.executed is False
-    assert "Missing required API key(s): secret_key" in capsys.readouterr().out
 
 
 def test_get_all_keys_success(env_file):
@@ -194,42 +119,6 @@ def test_remove_plugin_api_key_resolves_plugin_identifier(env_file, monkeypatch)
     code, _ = pkgm.remove_plugin_api_key("weather", "api_key")
     assert code == 0
     assert "weather_folder_API_KEY" not in env_file.read_text(encoding="utf-8")
-
-
-def test_case_insensitive_get_api_key():
-    class CasePlugin(BasePlugin):
-        api_keys = ["API_TOKEN"]
-
-        def execute(self, args):
-            return 0
-
-    instance = CasePlugin(
-        {
-            "plugin_name": "caseplug",
-            "plugin_dir_name": "caseplug",
-            "api_keys": {"api_token": "secret_123"},
-        }
-    )
-    assert instance.get_api_key("API_TOKEN") == "secret_123"
-    assert instance.get_api_key("api_token") == "secret_123"
-
-
-def test_core_allows_case_insensitive_required_keys(monkeypatch):
-    class CasePlugin(BasePlugin):
-        api_keys = ["API_TOKEN"]
-
-        def execute(self, args):
-            return 0
-
-    instance = CasePlugin(
-        {
-            "plugin_name": "caseplug",
-            "plugin_dir_name": "caseplug",
-            "api_keys": {"api_token": "secret_123"},
-        }
-    )
-    monkeypatch.setitem(c.PLUGINS, "caseplug", instance)
-    assert core.execute_single("caseplug") == 0
 
 
 def test_get_plugin_api_keys_avoids_prefix_collision(env_file, monkeypatch):

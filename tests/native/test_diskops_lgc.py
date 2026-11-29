@@ -1,4 +1,4 @@
-# tests/test_diskops_lgc.py
+# tests/native/test_diskops_lgc.py
 
 from flyshell import native
 from flyshell.native import diskops_bridge as bridge
