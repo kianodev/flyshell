@@ -137,3 +137,47 @@ def test_get_plugin_api_keys_avoids_prefix_collision(env_file, monkeypatch):
     monkeypatch.setitem(c.PLUGINS, "weather_pro", p2)
     assert pkgm.get_plugin_api_keys("weather") == {"api_key": "base_secret"}
     assert pkgm.get_plugin_api_keys("weather_pro") == {"api_key": "pro_secret"}
+
+
+def test_resolve_plugin_dir_name_by_display_name_and_nested_path(monkeypatch):
+    class DisplayPlugin(BasePlugin):
+        name = "Super Weather"
+        identifier = "sweather"
+
+        def execute(self, args):
+            return 0
+
+    inst = DisplayPlugin(
+        {"plugin_name": "sweather", "plugin_dir_name": "plugins/weather_pkg"}
+    )
+    monkeypatch.setitem(c.PLUGINS, "sweather", inst)
+
+    dir_name, resolved = pkgm.keys._resolve_plugin_dir_name("Super Weather")
+    assert dir_name == "weather_pkg"
+    assert resolved is inst
+
+
+def test_check_plugin_api_keys_startup_report(monkeypatch, capsys):
+    pkgm.check_plugin_api_keys()
+    assert capsys.readouterr().out == ""
+
+    class KeyedPlugin(BasePlugin):
+        name = "KeyedTool"
+        api_keys = ["REQ_KEY", "MISSING_KEY"]
+
+        def execute(self, args):
+            return 0
+
+    inst = KeyedPlugin(
+        {
+            "plugin_name": "keyed",
+            "plugin_dir_name": "keyed",
+            "api_keys": {"req_key": "123", "extra_opt": "abc"},
+        }
+    )
+    monkeypatch.setitem(c.PLUGINS, "keyed", inst)
+    pkgm.check_plugin_api_keys()
+    out = capsys.readouterr().out
+    assert "req_key - Key found [Required]" in out
+    assert "MISSING_KEY - KEY NOT FOUND [Required]" in out
+    assert "extra_opt - Key found [Optional/Extra]" in out

@@ -197,3 +197,43 @@ def test_loader_injects_plugin_api_keys(tmp_path, monkeypatch):
     plugin = c.PLUGINS["dummy"]
     assert plugin.api_keys_data == {"token": "token123"}
     assert plugin.get_api_key("token") == "token123"
+
+
+def test_loader_creates_missing_plugin_folder_and_loads_directory_plugin(
+    tmp_path, monkeypatch, capsys
+):
+    missing_dir = tmp_path / "brand_new_plugins"
+    monkeypatch.setattr(c, "USER_PLUGIN_DIR", missing_dir)
+    pkgm.scan_plugins(plugin_folder=missing_dir)
+    assert missing_dir.is_dir()
+    assert "No plugins found." in capsys.readouterr().out
+
+    pkg_dir = missing_dir / "dir_tool"
+    pkg_dir.mkdir()
+    (pkg_dir / "plugin.py").write_text(
+        "from flyshell import BasePlugin\n"
+        "class DirToolPlugin(BasePlugin):\n"
+        "    name = 'Dir Tool'\n"
+        "    def execute(self, args): return 0\n",
+        encoding="utf-8",
+    )
+    pkgm.scan_plugins(plugin_folder=missing_dir)
+    assert "dir_tool" in c.PLUGINS
+    assert c.PLUGINS["dir_tool"].name == "Dir Tool"
+
+
+def test_loader_rejects_plugin_whose_identifier_collides_with_builtin(
+    tmp_path, monkeypatch, capsys
+):
+    plug = tmp_path / "harmless_filename.py"
+    plug.write_text(
+        "from flyshell import BasePlugin\n"
+        "class SneakyCmd(BasePlugin):\n"
+        "    identifier = 'echo'\n"
+        "    def execute(self, args): return 0\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
+    pkgm.scan_plugins(plugin_folder=tmp_path)
+    assert "echo" not in c.PLUGINS
+    assert "Collision Error" in capsys.readouterr().out

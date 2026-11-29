@@ -3,6 +3,7 @@
 from flyshell import constants as c
 from flyshell import data
 
+from pathlib import Path
 import pytest
 
 
@@ -24,3 +25,34 @@ def test_read_env_file_ignores_comments_and_malformed_lines(env_file):
 def test_read_env_file_strips_quotes_from_values(env_file):
     env_file.write_text('sample_secondary_key="another_val"\n', encoding="utf-8")
     assert data.read_env_file() == {"sample_secondary_key": "another_val"}
+
+
+def test_get_env_path_fallback_and_create_env():
+    assert data.get_env_path() == c.APP_DIR / "flyshell_keys.env"
+    dot_env = c.APP_DIR / ".env"
+    dot_env.write_text("FOO=bar\n", encoding="utf-8")
+    assert data.get_env_path() == dot_env
+    dot_env.unlink()
+    data.create_env()
+    assert (c.APP_DIR / "flyshell_keys.env").exists()
+
+
+def test_set_and_delete_env_entry_edge_cases(monkeypatch):
+    ok, msg = data.delete_env_entry("MISSING_KEY")
+    assert ok is False
+    assert "Environment file not found" in msg
+    c.ENV_PATH.write_text("[WEATHER_KEY]=old\n", encoding="utf-8")
+    ok_upd, status_upd = data.set_env_entry("weather_key", '"new_val"')
+    assert (ok_upd, status_upd) == (True, "Updated")
+    assert "weather_key=new_val" in c.ENV_PATH.read_text(encoding="utf-8")
+    ok_miss, msg_miss = data.delete_env_entry("NO_SUCH_KEY")
+    assert ok_miss is False
+    assert "not found" in msg_miss
+
+    def raise_write(*args, **kwargs):
+        raise OSError("disk read-only")
+
+    monkeypatch.setattr(Path, "write_text", raise_write)
+    ok_err, msg_err = data.set_env_entry("ANY", "1")
+    assert ok_err is False
+    assert "Failed to write" in msg_err
