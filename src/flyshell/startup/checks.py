@@ -5,14 +5,24 @@ from flyshell import BaseCmd, ParentCmd, core, data, native
 from flyshell.core import registry
 import flyshell
 
+from pathlib import Path
 import importlib
 import importlib.metadata
 import importlib.util
 import os
 import pkgutil
+import re
 import sys
 
+try:
+    import tomllib
+# Python 3.10 fallback
+# Flyshell will no longer support 3.10 from v1.8.0
+except ModuleNotFoundError:
+    tomllib = None
+
 _SKIP_PREFIXES = ("flyshell.bin",)
+_PKG_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
 def check_modules() -> bool:
@@ -157,8 +167,44 @@ def check_storage() -> bool:
         return False
 
 
+def _extract_dev_dependencies(pyproject_path: Path) -> list[str]:
+    if tomllib is None or not pyproject_path.exists():
+        return []
+    try:
+        parsed = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+    raw_specs: list[str] = []
+    opt_deps = parsed.get("project", {}).get("optional-dependencies", {})
+    if isinstance(opt_deps, dict):
+        for group_specs in opt_deps.values():
+            if isinstance(group_specs, list):
+                raw_specs.extend(s for s in group_specs if isinstance(s, str))
+
+    dep_groups = parsed.get("dependency-groups", {})
+    if isinstance(dep_groups, dict):
+        for group_specs in dep_groups.values():
+            if isinstance(group_specs, list):
+                raw_specs.extend(s for s in group_specs if isinstance(s, str))
+
+    seen: set[str] = set()
+    names: list[str] = []
+    for spec in raw_specs:
+        match = _PKG_NAME_RE.match(spec.strip())
+        if not match:
+            continue
+        pkg_name = match.group(0)
+        key = pkg_name.lower().replace("_", "-")
+        if key not in seen:
+            seen.add(key)
+            names.append(pkg_name)
+    return names
+
+
 def check_optional_features() -> None:
-    is_dev_checkout = (c.PROJECT_ROOT / "pyproject.toml").exists()
+    pyproject_path = c.PROJECT_ROOT / "pyproject.toml"
+    is_dev_checkout = pyproject_path.exists()
     if is_dev_checkout:
         tests_dir = c.PROJECT_ROOT / "tests"
         if tests_dir.exists():
@@ -173,6 +219,15 @@ def check_optional_features() -> None:
                 print("✅ Your tests can be run using Pytest.")
             else:
                 print("⚠️ Your tests cannot be run as Pytest is not installed.")
+        dev_deps = _extract_dev_dependencies(pyproject_path)
+        if dev_deps:
+            print("\nFlyshell will now check development dependencies.")
+            for dep in dev_deps:
+                try:
+                    dist = importlib.metadata.distribution(dep)
+                    print(f"✅ {dep} (v{dist.version}) - Dev dependency installed")
+                except importlib.metadata.PackageNotFoundError:
+                    print(f"⚠️ {dep} - Dev dependency not installed")
         c_src_dir = c.PROJECT_ROOT / "c_src"
         print("\nFlyshell will now check C source files and packaging artifacts.")
         if c_src_dir.exists():
@@ -188,7 +243,6 @@ def check_optional_features() -> None:
                 print("⚠️ c_src - Directory exists but contains no .c or .h files")
         else:
             print("⚠️ c_src - C source directory not found")
-
         for artifact in ("pyproject.toml", "setup.py", "README.md", "LICENSE"):
             artifact_path = c.PROJECT_ROOT / artifact
             if artifact_path.exists():

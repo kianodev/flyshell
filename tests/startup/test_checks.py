@@ -200,8 +200,12 @@ def test_check_storage_unwritable_dir_returns_false(tmp_path, monkeypatch, capsy
 
 
 def test_check_optional_features_all_available(tmp_path, monkeypatch, capsys):
-    for artifact in ("pyproject.toml", "setup.py", "README.md", "LICENSE"):
+    for artifact in ("setup.py", "README.md", "LICENSE"):
         (tmp_path / artifact).write_text("", encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text(
+        '[project.optional-dependencies]\ndev = ["pytest>=8.0", "ruff"]\n',
+        encoding="utf-8",
+    )
 
     tests_dir = tmp_path / "tests" / "startup"
     tests_dir.mkdir(parents=True)
@@ -211,8 +215,12 @@ def test_check_optional_features_all_available(tmp_path, monkeypatch, capsys):
     c_src_dir.mkdir()
     (c_src_dir / "diskops.c").write_text("", encoding="utf-8")
 
+    class _FakeDist:
+        version = "1.0.0"
+
     monkeypatch.setattr(c, "PROJECT_ROOT", tmp_path)
     monkeypatch.setattr("importlib.util.find_spec", lambda name: object())
+    monkeypatch.setattr(importlib.metadata, "distribution", lambda name: _FakeDist())
     monkeypatch.setattr(core, "check_readline", lambda: True)
     monkeypatch.setattr(native, "has_native_support", lambda: True)
 
@@ -220,6 +228,8 @@ def test_check_optional_features_all_available(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "✅ tests.startup.test_sample - Test found" in out
     assert "Your tests can be run using Pytest." in out
+    assert "✅ pytest (v1.0.0) - Dev dependency installed" in out
+    assert "✅ ruff (v1.0.0) - Dev dependency installed" in out
     assert "✅ c_src.diskops - C source found (.c)" in out
     assert "✅ pyproject.toml - Packaging artifact found" in out
     assert "✅ setup.py - Packaging artifact found" in out
@@ -228,18 +238,26 @@ def test_check_optional_features_all_available(tmp_path, monkeypatch, capsys):
 
 
 def test_check_optional_features_all_unavailable(tmp_path, monkeypatch, capsys):
-    (tmp_path / "pyproject.toml").write_text("", encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text(
+        '[dependency-groups]\ndev = ["missing-dev-tool>=0.1"]\n',
+        encoding="utf-8",
+    )
     tests_dir = tmp_path / "tests"
     tests_dir.mkdir()
 
+    def _missing_dist(name):
+        raise importlib.metadata.PackageNotFoundError(name)
+
     monkeypatch.setattr(c, "PROJECT_ROOT", tmp_path)
     monkeypatch.setattr("importlib.util.find_spec", lambda name: None)
+    monkeypatch.setattr(importlib.metadata, "distribution", _missing_dist)
     monkeypatch.setattr(core, "check_readline", lambda: False)
     monkeypatch.setattr(native, "has_native_support", lambda: False)
 
     startup.check_optional_features()
     out = capsys.readouterr().out
     assert "Pytest is not installed" in out
+    assert "⚠️ missing-dev-tool - Dev dependency not installed" in out
     assert "⚠️ c_src - C source directory not found" in out
     assert "⚠️ setup.py - Packaging artifact missing" in out
     assert "Terminal Readline - Unavailable" in out
