@@ -1,8 +1,9 @@
 # src/flyshell/startup/checks.py
 
-from flyshell import constants as c
-from flyshell import core, native
 import flyshell
+from flyshell import constants as c
+from flyshell import BaseCmd, ParentCmd, core, native
+from flyshell.core import registry
 
 import importlib
 import importlib.util
@@ -43,6 +44,56 @@ def check_modules() -> bool:
     for mod_name, err in failed:
         print(f"❌ {mod_name} - IMPORT FAILED ({err})")
     return len(failed) == 0
+
+
+def _validate_command(cmd_obj: object, label: str) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(cmd_obj, BaseCmd):
+        return [f"'{label}' is not a BaseCmd instance."]
+    if not isinstance(cmd_obj.name, str) or not cmd_obj.name.strip():
+        errors.append(f"'{cmd_obj.__class__.__name__}' has no valid command name.")
+    if type(cmd_obj).execute is BaseCmd.execute:
+        errors.append(
+            f"Command '{cmd_obj.name}' ({cmd_obj.__class__.__name__}) does not implement execute()."
+        )
+    if isinstance(cmd_obj, ParentCmd):
+        sub_registry = getattr(cmd_obj, "_sub_registry", {})
+        if not sub_registry:
+            errors.append(
+                f"Parent command '{cmd_obj.name}' has no registered subcommands."
+            )
+        seen_subs = set()
+        for sub_key, sub_cmd in sub_registry.items():
+            if sub_cmd in seen_subs:
+                continue
+            seen_subs.add(sub_cmd)
+            errors.extend(_validate_command(sub_cmd, f"{cmd_obj.name} {sub_key}"))
+    return errors
+
+
+def check_registry() -> bool:
+    print("\nFlyshell will now verify the command registry.")
+    issues: list[str] = list(registry.REGISTRY_COLLISIONS)
+    verified: list[str] = []
+    if not registry.COMMAND_REGISTRY:
+        issues.append("Command registry is empty.")
+    seen_cmds = set()
+    for key, cmd_obj in registry.COMMAND_REGISTRY.items():
+        if cmd_obj in seen_cmds:
+            continue
+        seen_cmds.add(cmd_obj)
+        cmd_issues = _validate_command(cmd_obj, key)
+        if cmd_issues:
+            issues.extend(cmd_issues)
+        else:
+            verified.append(cmd_obj.name)
+    if issues:
+        print("\nCRITICAL BOOT ERROR: Command registry validation failed.")
+    for cmd_name in verified:
+        print(f"✅ {cmd_name} - Command verified")
+    for issue in issues:
+        print(f"❌ {issue}")
+    return len(issues) == 0
 
 
 def check_environment() -> bool:
@@ -98,6 +149,9 @@ def check_optional_features() -> None:
 def run_preflight() -> bool:
     if not check_modules():
         print("\nFlyshell cannot launch until the above module errors are resolved.")
+        return False
+    if not check_registry():
+        print("\nFlyshell cannot launch until command registry errors are resolved.")
         return False
     if not check_environment():
         return False

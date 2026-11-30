@@ -31,7 +31,6 @@ class Cmds(BaseCmd):
                 lines.append(
                     f"{cmd_label}: {cmd.description} (Requires {cmd.min_args} parameter(s)) [args: {cmd.options}]"
                 )
-
         lines.append(f"\nTotal available commands: {len(seen_cmds)}")
         lines.append(
             "Use '-h' or '--help' after any command to reveal its specific help list."
@@ -67,10 +66,40 @@ INSTALLED_COMMANDS: list[BaseCmd] = [
     native.Touch(),
 ]
 
-COMMAND_REGISTRY: dict[str, BaseCmd] = {}
-for cmd_obj in INSTALLED_COMMANDS:
-    COMMAND_REGISTRY[cmd_obj.name] = cmd_obj
-    for alias_name in cmd_obj.aliases:
-        COMMAND_REGISTRY[alias_name] = cmd_obj
+
+def build_command_registry(
+    commands: list[BaseCmd],
+) -> tuple[dict[str, BaseCmd], list[str]]:
+    registry: dict[str, BaseCmd] = {}
+    collisions: list[str] = []
+    for cmd_obj in commands:
+        primary = cmd_obj.name.strip().lower() if isinstance(cmd_obj.name, str) else ""
+        if not primary:
+            collisions.append(
+                f"Command '{cmd_obj.__class__.__name__}' has an empty or invalid name."
+            )
+            continue
+        if primary in registry and registry[primary] is not cmd_obj:
+            existing = registry[primary].__class__.__name__
+            collisions.append(
+                f"Name collision on '{primary}': '{cmd_obj.__class__.__name__}' conflicts with '{existing}'."
+            )
+        else:
+            registry[primary] = cmd_obj
+        for alias_name in cmd_obj.aliases or []:
+            alias = alias_name.strip().lower()
+            if not alias:
+                continue
+            if alias in registry and registry[alias] is not cmd_obj:
+                existing = registry[alias].__class__.__name__
+                collisions.append(
+                    f"Alias collision on '{alias}': '{cmd_obj.__class__.__name__}' conflicts with '{existing}'."
+                )
+            else:
+                registry[alias] = cmd_obj
+    return registry, collisions
+
+
+COMMAND_REGISTRY, REGISTRY_COLLISIONS = build_command_registry(INSTALLED_COMMANDS)
 
 c.RESERVED_NAMES = set(COMMAND_REGISTRY.keys())

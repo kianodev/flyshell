@@ -5,6 +5,7 @@ from flyshell.startup.checks import (
     check_environment,
     check_modules,
     check_optional_features,
+    check_registry,
     run_preflight,
 )
 
@@ -12,6 +13,7 @@ __all__ = [
     "check_environment",
     "check_modules",
     "check_optional_features",
+    "check_registry",
     "launch",
     "run_preflight",
     "shutdown",

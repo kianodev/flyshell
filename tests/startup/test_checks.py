@@ -1,7 +1,8 @@
 # tests/startup/test_checks.py
 
 from flyshell import constants as c
-from flyshell import core, native, startup
+from flyshell import BaseCmd, ParentCmd, core, native, startup
+from flyshell.core import registry
 
 import pkgutil
 import types
@@ -62,6 +63,48 @@ def test_check_modules_import_failure_returns_false(monkeypatch, capsys):
     assert "CRITICAL BOOT ERROR" in out
     assert "✅ flyshell.core - Module loaded" in out
     assert "❌ flyshell.broken - IMPORT FAILED" in out
+
+
+def test_check_registry_valid(capsys):
+    assert startup.check_registry() is True
+    out = capsys.readouterr().out
+    assert "✅ cmds - Command verified" in out
+    assert "❌" not in out
+
+
+def test_check_registry_detects_collision_and_invalid_cmd(monkeypatch, capsys):
+    class GoodCmd(BaseCmd):
+        name = "alpha"
+
+        def execute(self, args):
+            return (0, "")
+
+    class CollidingCmd(BaseCmd):
+        name = "beta"
+        aliases = ["alpha"]
+
+        def execute(self, args):
+            return (0, "")
+
+    class UnimplementedCmd(BaseCmd):
+        name = "broken"
+
+    class EmptyParent(ParentCmd):
+        name = "empty_family"
+
+    reg, collisions = registry.build_command_registry(
+        [GoodCmd(), CollidingCmd(), UnimplementedCmd(), EmptyParent()]
+    )
+    monkeypatch.setattr(registry, "COMMAND_REGISTRY", reg)
+    monkeypatch.setattr(registry, "REGISTRY_COLLISIONS", collisions)
+
+    assert startup.check_registry() is False
+    out = capsys.readouterr().out
+    assert "CRITICAL BOOT ERROR" in out
+    assert "✅ alpha - Command verified" in out
+    assert "Alias collision on 'alpha'" in out
+    assert "does not implement execute()" in out
+    assert "has no registered subcommands" in out
 
 
 def test_check_environment_supported(monkeypatch, capsys):
@@ -133,8 +176,20 @@ def test_run_preflight_stops_when_modules_fail(monkeypatch, capsys):
     )
 
 
+def test_run_preflight_stops_when_registry_fails(monkeypatch, capsys):
+    monkeypatch.setattr(startup.checks, "check_modules", lambda: True)
+    monkeypatch.setattr(startup.checks, "check_registry", lambda: False)
+
+    assert startup.run_preflight() is False
+    assert (
+        "Flyshell cannot launch until command registry errors are resolved."
+        in capsys.readouterr().out
+    )
+
+
 def test_run_preflight_stops_when_environment_unsupported(monkeypatch):
     monkeypatch.setattr(startup.checks, "check_modules", lambda: True)
+    monkeypatch.setattr(startup.checks, "check_registry", lambda: True)
     monkeypatch.setattr(startup.checks, "check_environment", lambda: False)
 
     assert startup.run_preflight() is False
@@ -143,6 +198,7 @@ def test_run_preflight_stops_when_environment_unsupported(monkeypatch):
 def test_run_preflight_succeeds(monkeypatch):
     called = []
     monkeypatch.setattr(startup.checks, "check_modules", lambda: True)
+    monkeypatch.setattr(startup.checks, "check_registry", lambda: True)
     monkeypatch.setattr(startup.checks, "check_environment", lambda: True)
     monkeypatch.setattr(
         startup.checks, "check_optional_features", lambda: called.append(True)
