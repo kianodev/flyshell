@@ -159,19 +159,42 @@ def check_storage() -> bool:
 
 def check_optional_features() -> None:
     is_dev_checkout = (c.PROJECT_ROOT / "pyproject.toml").exists()
-    tests_dir = c.PROJECT_ROOT / "tests"
-    if is_dev_checkout and tests_dir.exists():
-        print(
-            "\nFlyshell will now check internal additional packages and features. These are not required."
-        )
-        for path in sorted(tests_dir.rglob("test_*.py")):
-            rel_parts = path.relative_to(c.PROJECT_ROOT).with_suffix("").parts
-            test_mod = ".".join(rel_parts)
-            print(f"✅ {test_mod} - Test found")
-        if importlib.util.find_spec("pytest") is not None:
-            print("✅ Your tests can be run using Pytest.")
+    if is_dev_checkout:
+        tests_dir = c.PROJECT_ROOT / "tests"
+        if tests_dir.exists():
+            print(
+                "\nFlyshell will now check internal additional packages and features. These are not required."
+            )
+            for path in sorted(tests_dir.rglob("test_*.py")):
+                rel_parts = path.relative_to(c.PROJECT_ROOT).with_suffix("").parts
+                test_mod = ".".join(rel_parts)
+                print(f"✅ {test_mod} - Test found")
+            if importlib.util.find_spec("pytest") is not None:
+                print("✅ Your tests can be run using Pytest.")
+            else:
+                print("⚠️ Your tests cannot be run as Pytest is not installed.")
+        c_src_dir = c.PROJECT_ROOT / "c_src"
+        print("\nFlyshell will now check C source files and packaging artifacts.")
+        if c_src_dir.exists():
+            c_files = sorted(
+                p for p in c_src_dir.rglob("*") if p.suffix in (".c", ".h")
+            )
+            if c_files:
+                for path in c_files:
+                    rel_parts = path.relative_to(c.PROJECT_ROOT).with_suffix("").parts
+                    c_mod = ".".join(rel_parts)
+                    print(f"✅ {c_mod} - C source found ({path.suffix})")
+            else:
+                print("⚠️ c_src - Directory exists but contains no .c or .h files")
         else:
-            print("⚠️ Your tests cannot be run as Pytest is not installed.")
+            print("⚠️ c_src - C source directory not found")
+
+        for artifact in ("pyproject.toml", "setup.py", "README.md", "LICENSE"):
+            artifact_path = c.PROJECT_ROOT / artifact
+            if artifact_path.exists():
+                print(f"✅ {artifact} - Packaging artifact found")
+            else:
+                print(f"⚠️ {artifact} - Packaging artifact missing")
     print(
         "\nFlyshell will now check external additional packages and features. These are not required."
     )

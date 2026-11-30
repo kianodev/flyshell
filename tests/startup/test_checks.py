@@ -200,10 +200,16 @@ def test_check_storage_unwritable_dir_returns_false(tmp_path, monkeypatch, capsy
 
 
 def test_check_optional_features_all_available(tmp_path, monkeypatch, capsys):
-    (tmp_path / "pyproject.toml").write_text("", encoding="utf-8")
+    for artifact in ("pyproject.toml", "setup.py", "README.md", "LICENSE"):
+        (tmp_path / artifact).write_text("", encoding="utf-8")
+
     tests_dir = tmp_path / "tests" / "startup"
     tests_dir.mkdir(parents=True)
     (tests_dir / "test_sample.py").write_text("", encoding="utf-8")
+
+    c_src_dir = tmp_path / "c_src"
+    c_src_dir.mkdir()
+    (c_src_dir / "diskops.c").write_text("", encoding="utf-8")
 
     monkeypatch.setattr(c, "PROJECT_ROOT", tmp_path)
     monkeypatch.setattr("importlib.util.find_spec", lambda name: object())
@@ -214,6 +220,9 @@ def test_check_optional_features_all_available(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "✅ tests.startup.test_sample - Test found" in out
     assert "Your tests can be run using Pytest." in out
+    assert "✅ c_src.diskops - C source found (.c)" in out
+    assert "✅ pyproject.toml - Packaging artifact found" in out
+    assert "✅ setup.py - Packaging artifact found" in out
     assert "Terminal Readline - Available" in out
     assert "C Extensions Available" in out
 
@@ -231,6 +240,8 @@ def test_check_optional_features_all_unavailable(tmp_path, monkeypatch, capsys):
     startup.check_optional_features()
     out = capsys.readouterr().out
     assert "Pytest is not installed" in out
+    assert "⚠️ c_src - C source directory not found" in out
+    assert "⚠️ setup.py - Packaging artifact missing" in out
     assert "Terminal Readline - Unavailable" in out
     assert "C Extensions Unavailable" in out
 
