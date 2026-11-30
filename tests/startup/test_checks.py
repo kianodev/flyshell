@@ -200,6 +200,13 @@ def test_check_storage_unwritable_dir_returns_false(tmp_path, monkeypatch, capsy
 
 
 def test_check_optional_features_all_available(tmp_path, monkeypatch, capsys):
+    if startup.checks.tomllib is None:
+        fake_tomllib = types.SimpleNamespace(
+            loads=lambda _: {
+                "project": {"optional-dependencies": {"dev": ["pytest>=8.0", "ruff"]}}
+            }
+        )
+        monkeypatch.setattr(startup.checks, "tomllib", fake_tomllib)
     for artifact in ("setup.py", "README.md", "LICENSE"):
         (tmp_path / artifact).write_text("", encoding="utf-8")
     (tmp_path / "pyproject.toml").write_text(
@@ -238,6 +245,11 @@ def test_check_optional_features_all_available(tmp_path, monkeypatch, capsys):
 
 
 def test_check_optional_features_all_unavailable(tmp_path, monkeypatch, capsys):
+    if startup.checks.tomllib is None:
+        fake_tomllib = types.SimpleNamespace(
+            loads=lambda _: {"dependency-groups": {"dev": ["missing-dev-tool>=0.1"]}}
+        )
+        monkeypatch.setattr(startup.checks, "tomllib", fake_tomllib)
     (tmp_path / "pyproject.toml").write_text(
         '[dependency-groups]\ndev = ["missing-dev-tool>=0.1"]\n',
         encoding="utf-8",
