@@ -1,7 +1,7 @@
 # tests/builtin/test_fs.py
 
 from flyshell import constants as c
-from flyshell import BasePlugin, builtin, data, misc
+from flyshell import builtin, data, misc
 
 
 def test_fs_dispatches_version():
@@ -101,7 +101,7 @@ def test_fs_del_unknown_target():
     assert "Unknown target 'invalid_target'" in msg
 
 
-# --- FsInfo, FsPlugins, FsSeason, FsStatus ---
+# --- FsInfo, FsSeason, FsStatus ---
 
 
 def test_fs_info_displays_system_details():
@@ -110,26 +110,6 @@ def test_fs_info_displays_system_details():
     assert "Flyshell System Information:" in msg
     assert c.VERSION in msg
     assert c.HOST_OS in msg
-
-
-def test_fs_plugins_empty_and_populated(monkeypatch):
-    code, msg = builtin.Fs().execute(["plugins"])
-    assert code == 0
-    assert "No plugins installed." in msg
-    assert "Total available plugins: 0" in msg
-
-    class DummyPlug(BasePlugin):
-        name = "Demo Plugin"
-        description = "Helpful tool"
-
-        def execute(self, args):
-            return 0
-
-    monkeypatch.setitem(c.PLUGINS, "demo", DummyPlug({"plugin_name": "demo"}))
-    code, msg = builtin.Fs().execute(["plugin"])
-    assert code == 0
-    assert "Plugin 'demo' [Demo Plugin]: Helpful tool" in msg
-    assert "Total available plugins: 1" in msg
 
 
 def test_fs_season_inactive_and_active(monkeypatch):

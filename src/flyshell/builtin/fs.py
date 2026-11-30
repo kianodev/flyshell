@@ -117,26 +117,6 @@ class FsLicence(BaseCmd):
         )
 
 
-class FsPlugins(BaseCmd):
-    name = "plugins"
-    description = "Display installed plugins and their details"
-    min_args = 0
-    options = None
-    aliases = ["plugin"]
-
-    def execute(self, args: list[str]) -> tuple[int, str]:
-        lines = ["\nInstalled Plugins:"]
-        if c.PLUGINS:
-            for name, plugin in c.PLUGINS.items():
-                p_name = getattr(plugin, "name", name)
-                p_desc = getattr(plugin, "description", "No description provided.")
-                lines.append(f"Plugin '{name}' [{p_name}]: {p_desc}")
-        else:
-            lines.append("No plugins installed.")
-        lines.append(f"\nTotal available plugins: {len(c.PLUGINS)}\n")
-        return (0, "\n".join(lines))
-
-
 class FsSeason(BaseCmd):
     name = "season"
     description = "Check if Flyshell is in a seasonal mode"
@@ -214,7 +194,6 @@ class Fs(ParentCmd):
             FsDel(),
             FsInfo(),
             FsLicence(),
-            FsPlugins(),
             FsSeason(),
             FsStatus(),
             FsVersion(),

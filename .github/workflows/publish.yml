@@ -34,8 +34,9 @@ jobs:
           CIBW_BUILD: "cp310-* cp311-* cp312-* cp313-* cp314-*"
           CIBW_SKIP: "*-win32 *-manylinux_i686 *-musllinux*"
           CIBW_ARCHS_LINUX: "x86_64 aarch64"
+          CIBW_BUILD_VERBOSITY: 1
           CIBW_TEST_REQUIRES: "pytest"
-          CIBW_TEST_COMMAND: "python -c \"import flyshell; print('Flyshell installed successfully')\" && pytest {project}"
+          CIBW_TEST_COMMAND: "python -c \"import flyshell; assert flyshell.check_native(), 'Native C extension missing'; print('Flyshell installed successfully')\" && pytest --import-mode=importlib {project}/tests"
 
       - name: Store wheels as artifacts
         uses: actions/upload-artifact@v4

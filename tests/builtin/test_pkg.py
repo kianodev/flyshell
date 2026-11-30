@@ -1,7 +1,7 @@
 # tests/builtin/test_pkg.py
 
 from flyshell import constants as c
-from flyshell import builtin
+from flyshell import BasePlugin, builtin
 
 
 def test_pkg_dispatches_help_on_empty_args(capsys):
@@ -74,3 +74,23 @@ def test_pkg_api_plugin_keys():
     assert code == 0
     assert "key = secret" in msg
     assert "other_key" not in msg
+
+
+def test_pkg_plugins_empty_and_populated(monkeypatch):
+    code, msg = builtin.Pkg().execute(["plugins"])
+    assert code == 0
+    assert "No plugins installed." in msg
+    assert "Total available plugins: 0" in msg
+
+    class DummyPlug(BasePlugin):
+        name = "Demo Plugin"
+        description = "Helpful tool"
+
+        def execute(self, args):
+            return 0
+
+    monkeypatch.setitem(c.PLUGINS, "demo", DummyPlug({"plugin_name": "demo"}))
+    code, msg = builtin.Pkg().execute(["plugin"])
+    assert code == 0
+    assert "Plugin 'demo' [Demo Plugin]: Helpful tool" in msg
+    assert "Total available plugins: 1" in msg

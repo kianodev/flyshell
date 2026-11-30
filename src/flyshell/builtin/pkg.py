@@ -1,7 +1,9 @@
 # src/flyshell/builtin/pkg.py
 
-from typing import List, Tuple
+from flyshell import constants as c
 from flyshell import BaseCmd, ParentCmd, pkgm
+
+from typing import List, Tuple
 
 
 class PkgApi(BaseCmd):
@@ -47,6 +49,26 @@ class PkgApi(BaseCmd):
                 return (1, f"\nCommand Error: Unknown target '{arg}'\n")
 
 
+class PkgPlugins(BaseCmd):
+    name = "plugins"
+    description = "Display installed plugins and their details"
+    min_args = 0
+    options = None
+    aliases = ["plugin"]
+
+    def execute(self, args: list[str]) -> tuple[int, str]:
+        lines = ["\nInstalled Plugins:"]
+        if c.PLUGINS:
+            for name, plugin in c.PLUGINS.items():
+                p_name = getattr(plugin, "name", name)
+                p_desc = getattr(plugin, "description", "No description provided.")
+                lines.append(f"Plugin '{name}' [{p_name}]: {p_desc}")
+        else:
+            lines.append("No plugins installed.")
+        lines.append(f"\nTotal available plugins: {len(c.PLUGINS)}\n")
+        return (0, "\n".join(lines))
+
+
 class Pkg(ParentCmd):
     name: str = "pkg"
     description: str = "Manage Flyshell packages, plugins, and dependencies"
@@ -55,4 +77,5 @@ class Pkg(ParentCmd):
     def get_subcommands(self) -> List[BaseCmd]:
         return [
             PkgApi(),
+            PkgPlugins(),
         ]
