@@ -1,13 +1,9 @@
 # tests/startup/test_boot.py
 
-from flyshell import constants as c
 from flyshell import accounts, core, pkgm, startup
 
 
-def test_launch_boots_core_on_successful_login(tmp_path, monkeypatch):
-    target_app_dir = tmp_path / "nested" / "Flyshell"
-    monkeypatch.setattr(c, "APP_DIR", target_app_dir)
-
+def test_launch_boots_core_on_successful_login(monkeypatch):
     events = []
     monkeypatch.setattr(pkgm, "scan_plugins", lambda: events.append("scan"))
     monkeypatch.setattr(pkgm, "check_plugin_api_keys", lambda: events.append("keys"))
@@ -18,7 +14,6 @@ def test_launch_boots_core_on_successful_login(tmp_path, monkeypatch):
     monkeypatch.setattr(core, "boot", lambda: events.append("boot"))
 
     startup.launch()
-    assert target_app_dir.is_dir()
     assert events == ["scan", "keys", "deps", "boot"]
 
 

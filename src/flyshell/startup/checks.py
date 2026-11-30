@@ -2,11 +2,12 @@
 
 import flyshell
 from flyshell import constants as c
-from flyshell import BaseCmd, ParentCmd, core, native
+from flyshell import BaseCmd, ParentCmd, core, data, native
 from flyshell.core import registry
 
 import importlib
 import importlib.util
+import os
 import pkgutil
 import sys
 
@@ -113,9 +114,36 @@ def check_environment() -> bool:
     return True
 
 
+def check_storage() -> bool:
+    print("\nFlyshell will now verify application storage.")
+    try:
+        c.APP_DIR.mkdir(parents=True, exist_ok=True)
+        if not os.access(c.APP_DIR, os.W_OK):
+            print(
+                f"\nCRITICAL BOOT ERROR: Application directory '{c.APP_DIR}' is not writable."
+            )
+            return False
+        print(f"✅ {c.APP_DIR} - Storage directory writable")
+        data.initialise(c.FILE_PATH)
+        with data.get_connection(c.FILE_PATH) as conn:
+            result = conn.execute("PRAGMA quick_check;").fetchone()
+            if not result or result[0] != "ok":
+                detail = result[0] if result else "unknown error"
+                print(
+                    f"\nCRITICAL BOOT ERROR: Database integrity check failed ({detail})."
+                )
+                return False
+        print(f"✅ {c.FILE_PATH} - Database healthy")
+        return True
+    except Exception as e:
+        print(f"\nCRITICAL BOOT ERROR: Storage verification failed ({e}).")
+        return False
+
+
 def check_optional_features() -> None:
+    is_dev_checkout = (c.PROJECT_ROOT / "pyproject.toml").exists()
     tests_dir = c.PROJECT_ROOT / "tests"
-    if tests_dir.exists():
+    if is_dev_checkout and tests_dir.exists():
         print(
             "\nFlyshell will now check internal additional packages and features. These are not required."
         )
@@ -154,6 +182,9 @@ def run_preflight() -> bool:
         print("\nFlyshell cannot launch until command registry errors are resolved.")
         return False
     if not check_environment():
+        return False
+    if not check_storage():
+        print("\nFlyshell cannot launch until application storage issues are resolved.")
         return False
     check_optional_features()
     return True

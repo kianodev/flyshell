@@ -132,7 +132,48 @@ def test_check_environment_unsupported_python_version(monkeypatch, capsys):
     assert "Python version is too old" in capsys.readouterr().out
 
 
+def test_check_storage_healthy(tmp_path, monkeypatch, capsys):
+    app_dir = tmp_path / "Flyshell"
+    db_file = app_dir / "flyshell.db"
+    monkeypatch.setattr(c, "APP_DIR", app_dir)
+    monkeypatch.setattr(c, "FILE_PATH", db_file)
+    monkeypatch.setattr(c, "INITIALISED", set())
+
+    assert startup.check_storage() is True
+    out = capsys.readouterr().out
+    assert "Storage directory writable" in out
+    assert "Database healthy" in out
+    assert db_file.exists()
+
+
+def test_check_storage_corrupt_database_returns_false(tmp_path, monkeypatch, capsys):
+    app_dir = tmp_path / "Flyshell"
+    app_dir.mkdir()
+    db_file = app_dir / "flyshell.db"
+    db_file.write_bytes(b"not a valid sqlite database")
+
+    monkeypatch.setattr(c, "APP_DIR", app_dir)
+    monkeypatch.setattr(c, "FILE_PATH", db_file)
+    monkeypatch.setattr(c, "INITIALISED", set())
+
+    assert startup.check_storage() is False
+    out = capsys.readouterr().out
+    assert "CRITICAL BOOT ERROR" in out
+
+
+def test_check_storage_unwritable_dir_returns_false(tmp_path, monkeypatch, capsys):
+    app_dir = tmp_path / "Flyshell"
+    monkeypatch.setattr(c, "APP_DIR", app_dir)
+    monkeypatch.setattr(startup.checks.os, "access", lambda path, mode: False)
+
+    assert startup.check_storage() is False
+    out = capsys.readouterr().out
+    assert "CRITICAL BOOT ERROR" in out
+    assert "not writable" in out
+
+
 def test_check_optional_features_all_available(tmp_path, monkeypatch, capsys):
+    (tmp_path / "pyproject.toml").write_text("", encoding="utf-8")
     tests_dir = tmp_path / "tests"
     tests_dir.mkdir()
     (tests_dir / "test_sample.py").write_text("", encoding="utf-8")
@@ -151,6 +192,7 @@ def test_check_optional_features_all_available(tmp_path, monkeypatch, capsys):
 
 
 def test_check_optional_features_all_unavailable(tmp_path, monkeypatch, capsys):
+    (tmp_path / "pyproject.toml").write_text("", encoding="utf-8")
     tests_dir = tmp_path / "tests"
     tests_dir.mkdir()
 
@@ -195,11 +237,25 @@ def test_run_preflight_stops_when_environment_unsupported(monkeypatch):
     assert startup.run_preflight() is False
 
 
+def test_run_preflight_stops_when_storage_fails(monkeypatch, capsys):
+    monkeypatch.setattr(startup.checks, "check_modules", lambda: True)
+    monkeypatch.setattr(startup.checks, "check_registry", lambda: True)
+    monkeypatch.setattr(startup.checks, "check_environment", lambda: True)
+    monkeypatch.setattr(startup.checks, "check_storage", lambda: False)
+
+    assert startup.run_preflight() is False
+    assert (
+        "Flyshell cannot launch until application storage issues are resolved."
+        in capsys.readouterr().out
+    )
+
+
 def test_run_preflight_succeeds(monkeypatch):
     called = []
     monkeypatch.setattr(startup.checks, "check_modules", lambda: True)
     monkeypatch.setattr(startup.checks, "check_registry", lambda: True)
     monkeypatch.setattr(startup.checks, "check_environment", lambda: True)
+    monkeypatch.setattr(startup.checks, "check_storage", lambda: True)
     monkeypatch.setattr(
         startup.checks, "check_optional_features", lambda: called.append(True)
     )
