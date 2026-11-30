@@ -5,9 +5,9 @@ import os
 import platform
 import time
 
-BUILD = 237
-VERFULL = "1.6.7e"
-VERSION = "1.6.7"
+BUILD = 238
+VERFULL = "1.6.8a"
+VERSION = "1.6.8"
 
 
 def _resolve_app_dir() -> Path:
@@ -43,63 +43,6 @@ SUPPORTED_PYTHON = (3, 10)
 CLEAR_SCREEN = "\033[H\033[2J"
 
 INITIALISED = set()
-
-REQUIRED_COMPONENTS = [
-    "abstract",
-    "abstract/__init__.py",
-    "abstract/base_cmd.py",
-    "abstract/base_plugin.py",
-    "abstract/parent_cmd.py",
-    "accounts",
-    "accounts/__init__.py",
-    "accounts/auth.py",
-    "bin",
-    "bin/__init__.py",
-    "builtin",
-    "builtin/__init__.py",
-    "builtin/fs.py",
-    "builtin/lifecycle.py",
-    "builtin/pkg.py",
-    "builtin/system.py",
-    "builtin/utils.py",
-    "constants.py",
-    "core",
-    "core/__init__.py",
-    "core/console.py",
-    "core/dispatcher.py",
-    "core/parser.py",
-    "core/registry.py",
-    "data",
-    "data/__init__.py",
-    "data/auth.py",
-    "data/config.py",
-    "data/db_manager.py",
-    "data/env.py",
-    "data/history.py",
-    "data/plugins.py",
-    "__init__.py",
-    "main.py",
-    "misc",
-    "misc/__init__.py",
-    "misc/seasonal.py",
-    "native",
-    "native/__init__.py",
-    "native/legacy/__init__.py",
-    "native/legacy/diskops.py",
-    "native/diskops_bridge.py",
-    "native/diskops_guard.py",
-    "native/diskops_read.py",
-    "native/diskops_write.py",
-    "pkgm",
-    "pkgm/__init__.py",
-    "pkgm/inspection.py",
-    "pkgm/keys.py",
-    "pkgm/loader.py",
-    "startup",
-    "startup/__init__.py",
-    "startup/boot.py",
-    "startup/checks.py",
-]
 
 GREETINGS = [
     "Hi {username}, what's it going to be today?",

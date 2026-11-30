@@ -3,30 +3,65 @@
 from flyshell import constants as c
 from flyshell import core, native, startup
 
+import pkgutil
+import types
 
-def test_check_components_all_present(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(c, "SRC_DIR", tmp_path)
-    monkeypatch.setattr(c, "PACKAGE_ROOT", tmp_path)
-    monkeypatch.setattr(c, "REQUIRED_COMPONENTS", ["core", "core/__init__.py"])
-    (tmp_path / "core").mkdir()
-    (tmp_path / "core" / "__init__.py").write_text("", encoding="utf-8")
 
-    assert startup.check_components() is True
+def test_check_modules_all_loaded(monkeypatch, capsys):
+    fake_pkg = types.ModuleType("flyshell")
+    fake_pkg.__path__ = ["/fake/flyshell"]
+
+    monkeypatch.setattr(startup.checks, "flyshell", fake_pkg)
+    monkeypatch.setattr(
+        pkgutil,
+        "walk_packages",
+        lambda path, prefix="", onerror=None: [
+            pkgutil.ModuleInfo(None, "flyshell.core", True),
+            pkgutil.ModuleInfo(None, "flyshell.core.registry", False),
+            pkgutil.ModuleInfo(None, "flyshell.bin._native_diskops", False),
+        ],
+    )
+    imported = []
+    monkeypatch.setattr(
+        startup.checks.importlib,
+        "import_module",
+        lambda name: imported.append(name),
+    )
+
+    assert startup.check_modules() is True
+    assert imported == ["flyshell.core", "flyshell.core.registry"]
     out = capsys.readouterr().out
-    assert "File found" in out
-    assert "FILE NOT FOUND" not in out
+    assert "✅ flyshell.core - Module loaded" in out
+    assert "✅ flyshell.core.registry - Module loaded" in out
+    assert "flyshell.bin._native_diskops" not in out
+    assert "IMPORT FAILED" not in out
 
 
-def test_check_components_missing_file_returns_false(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr(c, "SRC_DIR", tmp_path)
-    monkeypatch.setattr(c, "PACKAGE_ROOT", tmp_path)
-    monkeypatch.setattr(c, "REQUIRED_COMPONENTS", ["constants.py", "missing.py"])
-    (tmp_path / "constants.py").write_text("", encoding="utf-8")
+def test_check_modules_import_failure_returns_false(monkeypatch, capsys):
+    fake_pkg = types.ModuleType("flyshell")
+    fake_pkg.__path__ = ["/fake/flyshell"]
 
-    assert startup.check_components() is False
+    monkeypatch.setattr(startup.checks, "flyshell", fake_pkg)
+    monkeypatch.setattr(
+        pkgutil,
+        "walk_packages",
+        lambda path, prefix="", onerror=None: [
+            pkgutil.ModuleInfo(None, "flyshell.core", True),
+            pkgutil.ModuleInfo(None, "flyshell.broken", False),
+        ],
+    )
+
+    def _fake_import(name):
+        if name == "flyshell.broken":
+            raise ImportError("cannot import name 'missing'")
+
+    monkeypatch.setattr(startup.checks.importlib, "import_module", _fake_import)
+
+    assert startup.check_modules() is False
     out = capsys.readouterr().out
     assert "CRITICAL BOOT ERROR" in out
-    assert "FILE NOT FOUND" in out
+    assert "✅ flyshell.core - Module loaded" in out
+    assert "❌ flyshell.broken - IMPORT FAILED" in out
 
 
 def test_check_environment_supported(monkeypatch, capsys):
@@ -88,18 +123,18 @@ def test_check_optional_features_all_unavailable(tmp_path, monkeypatch, capsys):
     assert "C Extensions Unavailable" in out
 
 
-def test_run_preflight_stops_when_components_missing(monkeypatch, capsys):
-    monkeypatch.setattr(startup.checks, "check_components", lambda: False)
+def test_run_preflight_stops_when_modules_fail(monkeypatch, capsys):
+    monkeypatch.setattr(startup.checks, "check_modules", lambda: False)
 
     assert startup.run_preflight() is False
     assert (
-        "Flyshell cannot launch until the above file paths are restored."
+        "Flyshell cannot launch until the above module errors are resolved."
         in capsys.readouterr().out
     )
 
 
 def test_run_preflight_stops_when_environment_unsupported(monkeypatch):
-    monkeypatch.setattr(startup.checks, "check_components", lambda: True)
+    monkeypatch.setattr(startup.checks, "check_modules", lambda: True)
     monkeypatch.setattr(startup.checks, "check_environment", lambda: False)
 
     assert startup.run_preflight() is False
@@ -107,7 +142,7 @@ def test_run_preflight_stops_when_environment_unsupported(monkeypatch):
 
 def test_run_preflight_succeeds(monkeypatch):
     called = []
-    monkeypatch.setattr(startup.checks, "check_components", lambda: True)
+    monkeypatch.setattr(startup.checks, "check_modules", lambda: True)
     monkeypatch.setattr(startup.checks, "check_environment", lambda: True)
     monkeypatch.setattr(
         startup.checks, "check_optional_features", lambda: called.append(True)

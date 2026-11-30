@@ -2,31 +2,47 @@
 
 from flyshell import constants as c
 from flyshell import core, native
+import flyshell
 
-from pathlib import Path
+import importlib
 import importlib.util
+import pkgutil
 import sys
 
+_SKIP_PREFIXES = ("flyshell.bin",)
 
-def check_components() -> bool:
-    print("\nFlyshell will now check that your modules exist.")
+
+def check_modules() -> bool:
+    print("\nFlyshell will now verify internal modules.")
     if str(c.SRC_DIR) not in sys.path:
         sys.path.insert(0, str(c.SRC_DIR))
-    present = []
-    missing = []
-    for obj in c.REQUIRED_COMPONENTS:
-        path = Path(c.PACKAGE_ROOT / obj)
-        if path.exists():
-            present.append(str(path))
-        else:
-            missing.append(str(path))
-    if missing:
-        print("\nCRITICAL BOOT ERROR: Critical system module(s) could not be found.")
-    for item in present:
-        print(f"✅ {item} - File found")
-    for item in missing:
-        print(f"❌ {item} - FILE NOT FOUND")
-    return len(missing) == 0
+    loaded: list[str] = []
+    failed: list[tuple[str, Exception]] = []
+
+    def _on_walk_error(name: str) -> None:
+        failed.append((name, ImportError(f"Failed to inspect package '{name}'")))
+
+    for mod_info in pkgutil.walk_packages(
+        flyshell.__path__, prefix="flyshell.", onerror=_on_walk_error
+    ):
+        mod_name = mod_info.name
+        if any(
+            mod_name == prefix or mod_name.startswith(f"{prefix}.")
+            for prefix in _SKIP_PREFIXES
+        ):
+            continue
+        try:
+            importlib.import_module(mod_name)
+            loaded.append(mod_name)
+        except Exception as e:
+            failed.append((mod_name, e))
+    if failed:
+        print("\nCRITICAL BOOT ERROR: One or more internal modules failed to load.")
+    for mod_name in loaded:
+        print(f"✅ {mod_name} - Module loaded")
+    for mod_name, err in failed:
+        print(f"❌ {mod_name} - IMPORT FAILED ({err})")
+    return len(failed) == 0
 
 
 def check_environment() -> bool:
@@ -80,8 +96,8 @@ def check_optional_features() -> None:
 
 
 def run_preflight() -> bool:
-    if not check_components():
-        print("\nFlyshell cannot launch until the above file paths are restored.")
+    if not check_modules():
+        print("\nFlyshell cannot launch until the above module errors are resolved.")
         return False
     if not check_environment():
         return False
