@@ -201,8 +201,8 @@ def test_check_storage_unwritable_dir_returns_false(tmp_path, monkeypatch, capsy
 
 def test_check_optional_features_all_available(tmp_path, monkeypatch, capsys):
     (tmp_path / "pyproject.toml").write_text("", encoding="utf-8")
-    tests_dir = tmp_path / "tests"
-    tests_dir.mkdir()
+    tests_dir = tmp_path / "tests" / "startup"
+    tests_dir.mkdir(parents=True)
     (tests_dir / "test_sample.py").write_text("", encoding="utf-8")
 
     monkeypatch.setattr(c, "PROJECT_ROOT", tmp_path)
@@ -212,7 +212,7 @@ def test_check_optional_features_all_available(tmp_path, monkeypatch, capsys):
 
     startup.check_optional_features()
     out = capsys.readouterr().out
-    assert "test_sample.py - Test found" in out
+    assert "✅ tests.startup.test_sample - Test found" in out
     assert "Your tests can be run using Pytest." in out
     assert "Terminal Readline - Available" in out
     assert "C Extensions Available" in out
