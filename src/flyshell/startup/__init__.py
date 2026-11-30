@@ -3,6 +3,7 @@
 from flyshell.startup.boot import launch, shutdown
 from flyshell.startup.checks import (
     check_environment,
+    check_metadata,
     check_modules,
     check_optional_features,
     check_registry,
@@ -12,6 +13,7 @@ from flyshell.startup.checks import (
 
 __all__ = [
     "check_environment",
+    "check_metadata",
     "check_modules",
     "check_optional_features",
     "check_registry",

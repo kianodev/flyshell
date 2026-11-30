@@ -4,6 +4,7 @@ from flyshell import constants as c
 from flyshell import BaseCmd, ParentCmd, core, native, startup
 from flyshell.core import registry
 
+import importlib.metadata
 import pkgutil
 import types
 
@@ -132,6 +133,32 @@ def test_check_environment_unsupported_python_version(monkeypatch, capsys):
     assert "Python version is too old" in capsys.readouterr().out
 
 
+def test_check_metadata_matching_version(monkeypatch, capsys):
+    monkeypatch.setattr(c, "VERSION", "1.6.8")
+    monkeypatch.setattr(importlib.metadata, "version", lambda name: "1.6.8")
+
+    startup.check_metadata()
+    assert "✅ Package Metadata - Flyshell v1.6.8 verified" in capsys.readouterr().out
+
+
+def test_check_metadata_version_mismatch(monkeypatch, capsys):
+    monkeypatch.setattr(c, "VERSION", "1.6.8")
+    monkeypatch.setattr(importlib.metadata, "version", lambda name: "1.6.7")
+
+    startup.check_metadata()
+    assert "⚠️ Package Metadata - Version mismatch" in capsys.readouterr().out
+
+
+def test_check_metadata_not_installed(monkeypatch, capsys):
+    def _not_found(name):
+        raise importlib.metadata.PackageNotFoundError(name)
+
+    monkeypatch.setattr(importlib.metadata, "version", _not_found)
+
+    startup.check_metadata()
+    assert "Distribution metadata not found" in capsys.readouterr().out
+
+
 def test_check_storage_healthy(tmp_path, monkeypatch, capsys):
     app_dir = tmp_path / "Flyshell"
     db_file = app_dir / "flyshell.db"
@@ -241,6 +268,7 @@ def test_run_preflight_stops_when_storage_fails(monkeypatch, capsys):
     monkeypatch.setattr(startup.checks, "check_modules", lambda: True)
     monkeypatch.setattr(startup.checks, "check_registry", lambda: True)
     monkeypatch.setattr(startup.checks, "check_environment", lambda: True)
+    monkeypatch.setattr(startup.checks, "check_metadata", lambda: None)
     monkeypatch.setattr(startup.checks, "check_storage", lambda: False)
 
     assert startup.run_preflight() is False
@@ -255,10 +283,13 @@ def test_run_preflight_succeeds(monkeypatch):
     monkeypatch.setattr(startup.checks, "check_modules", lambda: True)
     monkeypatch.setattr(startup.checks, "check_registry", lambda: True)
     monkeypatch.setattr(startup.checks, "check_environment", lambda: True)
+    monkeypatch.setattr(
+        startup.checks, "check_metadata", lambda: called.append("metadata")
+    )
     monkeypatch.setattr(startup.checks, "check_storage", lambda: True)
     monkeypatch.setattr(
-        startup.checks, "check_optional_features", lambda: called.append(True)
+        startup.checks, "check_optional_features", lambda: called.append("optional")
     )
 
     assert startup.run_preflight() is True
-    assert called == [True]
+    assert called == ["metadata", "optional"]

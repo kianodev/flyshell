@@ -1,11 +1,12 @@
 # src/flyshell/startup/checks.py
 
-import flyshell
 from flyshell import constants as c
 from flyshell import BaseCmd, ParentCmd, core, data, native
 from flyshell.core import registry
+import flyshell
 
 import importlib
+import importlib.metadata
 import importlib.util
 import os
 import pkgutil
@@ -114,6 +115,22 @@ def check_environment() -> bool:
     return True
 
 
+def check_metadata() -> None:
+    print("\nFlyshell will now verify package metadata.")
+    try:
+        installed_version = importlib.metadata.version("flyshell")
+        if installed_version == c.VERSION:
+            print(f"✅ Package Metadata - Flyshell v{installed_version} verified")
+        else:
+            print(
+                f"⚠️ Package Metadata - Version mismatch (installed: {installed_version}, runtime: {c.VERSION})"
+            )
+    except importlib.metadata.PackageNotFoundError:
+        print(
+            "⚠️ Package Metadata - Distribution metadata not found (running from source)"
+        )
+
+
 def check_storage() -> bool:
     print("\nFlyshell will now verify application storage.")
     try:
@@ -183,6 +200,7 @@ def run_preflight() -> bool:
         return False
     if not check_environment():
         return False
+    check_metadata()
     if not check_storage():
         print("\nFlyshell cannot launch until application storage issues are resolved.")
         return False

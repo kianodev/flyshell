@@ -15,6 +15,8 @@ def main() -> None:
             startup.launch()
         else:
             sys.exit(1)
+    except SystemExit:
+        raise
     except KeyboardInterrupt:
         print("\n\nFlyshell session terminated, shutting down...\n")
         sys.exit(0)
