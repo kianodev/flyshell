@@ -8,72 +8,6 @@ import sys
 import time
 
 
-class FsDel(BaseCmd):
-    name = "del"
-    description = "Delete / purge an area of Flyshell system storage"
-    min_args = 1
-    options = "'history', 'all', 'plugin <file>'"
-    aliases = ["purge"]
-
-    def execute(self, args: list[str]) -> tuple[int, str]:
-        if len(args) < 1:
-            return (1, "\nCommand Error: 'fs del' requires a target.\n")
-        target = args[0].lower()
-        match target:
-            case "history":
-                choice = (
-                    input(
-                        "\nAre you sure you want to clear all command history? [y/n]: "
-                    )
-                    .strip()
-                    .lower()
-                )
-                if choice == "y":
-                    data.clear_history()
-                    return (0, "\nCommand history purged successfully.\n")
-                return (1, "\nAction cancelled.\n")
-            case "plugin":
-                if len(args) < 2:
-                    return (
-                        1,
-                        "\nCommand Error: Please specify a plugin name to purge.\n",
-                    )
-                plugin_name = args[1]
-                choice = (
-                    input(
-                        f"\nAre you sure you want to purge all data for plugin '{plugin_name}'? [y/n]: "
-                    )
-                    .strip()
-                    .lower()
-                )
-                if choice == "y":
-                    if data.purge_plugin(plugin_name):
-                        return (
-                            0,
-                            f"\nPlugin '{plugin_name}' and its storage purged successfully.\n",
-                        )
-                    return (
-                        1,
-                        f"\nPlugin Error: No data found for plugin '{plugin_name}'\n",
-                    )
-                return (1, "\nAction cancelled.\n")
-            case "all":
-                choice = (
-                    input(
-                        "\n⚠️ WARNING: This will wipe history, configurations, and plugin data. Proceed? [y/n]: "
-                    )
-                    .strip()
-                    .lower()
-                )
-                if choice == "y":
-                    data.clear_history()
-                    data.purge_all_plugin_data()
-                    return (0, "\nAll non-auth system data purged successfully.\n")
-                return (1, "\nAction cancelled.\n")
-            case _:
-                return (1, f"\nCommand Error: Unknown target '{target}'\n")
-
-
 class FsInfo(BaseCmd):
     name = "info"
     description = "Display Flyshell system information"
@@ -191,7 +125,6 @@ class Fs(ParentCmd):
 
     def get_subcommands(self) -> list[BaseCmd]:
         return [
-            FsDel(),
             FsInfo(),
             FsLicence(),
             FsSeason(),

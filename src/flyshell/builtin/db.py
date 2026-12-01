@@ -47,6 +47,82 @@ class DbClear(BaseCmd):
         return (0, "\n".join(lines))
 
 
+class DbDel(BaseCmd):
+    name = "del"
+    description = "Delete / purge an area of Flyshell database storage"
+    min_args = 1
+    options = "'history', 'all', 'plugin <name>'"
+    aliases = ["purge"]
+
+    def execute(self, args: list[str]) -> tuple[int, str]:
+        if len(args) < 1:
+            return (1, "\nCommand Error: 'db del' requires a target.\n")
+        target = args[0].lower()
+        match target:
+            case "history":
+                choice = (
+                    input(
+                        "\nAre you sure you want to clear all command history? [y/n]: "
+                    )
+                    .strip()
+                    .lower()
+                )
+                if choice == "y":
+                    data.clear_history()
+                    data.dump_cache()
+                    return (0, "\nCommand history purged successfully.\n")
+                return (1, "\nAction cancelled.\n")
+            case "plugin":
+                if len(args) < 2:
+                    return (
+                        1,
+                        "\nCommand Error: Please specify a plugin name to purge.\n",
+                    )
+                plugin_name = args[1]
+                choice = (
+                    input(
+                        f"\nAre you sure you want to purge all data for plugin '{plugin_name}'? [y/n]: "
+                    )
+                    .strip()
+                    .lower()
+                )
+                if choice == "y":
+                    if data.purge_plugin(plugin_name):
+                        data.dump_cache()
+                        if plugin_name in c.PLUGINS and hasattr(
+                            c.PLUGINS[plugin_name], "load_storage"
+                        ):
+                            c.PLUGINS[plugin_name].load_storage()
+                        return (
+                            0,
+                            f"\nPlugin '{plugin_name}' and its storage purged successfully.\n",
+                        )
+                    return (
+                        1,
+                        f"\nPlugin Error: No data found for plugin '{plugin_name}'\n",
+                    )
+                return (1, "\nAction cancelled.\n")
+            case "all":
+                choice = (
+                    input(
+                        "\n⚠️ WARNING: This will wipe history, configurations, and plugin data. Proceed? [y/n]: "
+                    )
+                    .strip()
+                    .lower()
+                )
+                if choice == "y":
+                    data.clear_history()
+                    data.purge_all_plugin_data()
+                    data.dump_cache()
+                    for plugin in c.PLUGINS.values():
+                        if hasattr(plugin, "load_storage"):
+                            plugin.load_storage()
+                    return (0, "\nAll non-auth system data purged successfully.\n")
+                return (1, "\nAction cancelled.\n")
+            case _:
+                return (1, f"\nCommand Error: Unknown target '{target}'\n")
+
+
 class DbDump(BaseCmd):
     name = "dump"
     description = "Flush all pending in-memory database changes to disk"
@@ -78,5 +154,6 @@ class Db(ParentCmd):
     def get_subcommands(self) -> list[BaseCmd]:
         return [
             DbClear(),
+            DbDel(),
             DbDump(),
         ]
