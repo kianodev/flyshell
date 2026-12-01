@@ -47,6 +47,7 @@ INSTALLED_COMMANDS: list[BaseCmd] = [
     Cmds(),
     builtin.Clear(),
     native.Copy(),
+    builtin.Db(),
     native.Dir(),
     builtin.Echo(),
     builtin.Fs(),
