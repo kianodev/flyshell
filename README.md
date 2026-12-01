@@ -154,7 +154,7 @@ Once you have installed Flyshell using either of the methods above, you will be 
 Flyshell [v1.x.x] (current_dir)>>
 ```
 
-From this stage, you can enter a wide variety of commands. To see the commands list for your installation, type `cmds` or `help` to return a full up-to-date directory. Use `fs plugins` to return plugin information.
+From this stage, you can enter a wide variety of commands. To see the commands list for your installation, type `cmds` or `help` to return a full up-to-date directory. Use `pkg plugins` to return plugin information.
 
 Flyshell also supports command chaining out of the box. Use `;` to chain commands together regardless of result, `&&` to execute only on success and `||` to execute only on failure.
 
@@ -173,7 +173,7 @@ Plugins must inherit from the `BasePlugin` contract defined in `src/flyshell/abs
 
 Place your plugins inside the `plugins/` folder.
 
-All plugins should define the required attributes. Flyshell can read this information for both `fs plugins` and `[my_plugin] -h` / `--help` which are both supported out of the box. Flyshell will discover, inspect and import your plugin from the `plugins/` folder without you having to alter any internal code.
+All plugins should define the required attributes. Flyshell can read this information for both `pkg plugins` and `[my_plugin] -h` / `--help` which are both supported out of the box. Flyshell will discover, inspect and import your plugin from the `plugins/` folder without you having to alter any internal code.
 
 ### The Entry-Point
 
