@@ -5,8 +5,8 @@ import os
 import platform
 import time
 
-BUILD = 252
-VERFULL = "1.6.11a"
+BUILD = 253
+VERFULL = "1.6.11b"
 VERSION = "1.6.11"
 
 
