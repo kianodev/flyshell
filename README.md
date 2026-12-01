@@ -6,7 +6,7 @@
 ![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)
 ![Tests](https://github.com/kianodev/flyshell/actions/workflows/ci.yml/badge.svg)
 
-> Documentation last updated: v1.6.10
+> Documentation last updated: v1.7.0
 
 A modular, zero-dependency command-line environment and extensible runtime interface built in Python with compiled C-extensions.
 
@@ -25,7 +25,9 @@ No extra packages required, just install and enjoy!
 
 ## System Requirements
 
-1. **Python**: Your Python installation or IDE must support **Python 3.10 or newer** as Flyshell utilises structural pattern matching features. Older Python installations will be rejected by Flyshell on boot or could crash the system.
+> DEPRECATION WARNING ⚠️: Flyshell compatibility with Python 3.10 is deprecated. From v1.8.0, compatibility will be removed.
+
+1. **Python**: Your Python installation or IDE must support **Python 3.10 or newer (3.11 from v1.8.0)** as Flyshell utilises structural pattern matching features. Older Python installations will be rejected by Flyshell on boot or could crash the system.
 2. **Operating System**: Your operating system must be **Windows 10/11, macOS (Darwin) or Linux**. Any other operating system will be rejected by Flyshell on boot.
 
 ## System Architecture

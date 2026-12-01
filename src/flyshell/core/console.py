@@ -36,6 +36,14 @@ def load_history() -> None:
             readline.add_history(entry["command"])
 
 
+def get_warnings() -> None:
+    if sys.version_info == c.SUPPORTED_PYTHON:
+        print("\nDEPRECATION WARNING ⚠️:")
+        print("Flyshell compatibility with Python 3.10 is deprecated.")
+        print("From v1.8.0, compatibility will be removed.")
+        print("Please upgrade to 3.11+ to continue using Flyshell.")
+
+
 def boot() -> None:
     load_history()
     data.create_env()
@@ -43,6 +51,7 @@ def boot() -> None:
     icon = misc.get_season(return_icons=True)
     badge = f" {icon}" if icon else ""
     print(f"\nBoot successful, welcome to Flyshell! (Version {c.VERSION}){badge}")
+    get_warnings()
     user_info = data.get_auth() or {}
     username = user_info.get("username")
     greeting = random.choice(c.GREETINGS).format(username=username)
