@@ -1,6 +1,6 @@
 # Flyshell Project Structure
 
-> Documentation last updated: v1.6.7
+> Documentation last updated: v1.6.10
 
 This document provides a comprehensive view of the entire Flyshell repository tree, including development workflows, documentation, source packages, tests, and configuration assets.
 
@@ -81,6 +81,7 @@ flyshell/
 │       ├── data/
 │       │   ├── __init__.py
 │       │   ├── auth.py
+│       │   ├── cache.py
 │       │   ├── config.py
 │       │   ├── db_manager.py
 │       │   ├── env.py
@@ -130,6 +131,7 @@ flyshell/
 │   │   └── test_registry.py
 │   ├── data/
 │   │   ├── test_auth.py
+│   │   ├── test_cache.py
 │   │   ├── test_config.py
 │   │   ├── test_db_manager.py
 │   │   ├── test_env.py
