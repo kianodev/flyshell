@@ -1,7 +1,7 @@
 # src/flyshell/builtin/lifecycle.py
 
 from flyshell import constants as c
-from flyshell import BaseCmd
+from flyshell import BaseCmd, data, pkgm
 
 import os
 import signal
@@ -41,6 +41,8 @@ class Reboot(BaseCmd):
             cmd = sys.argv
         else:
             cmd = [sys.executable] + sys.argv
+        pkgm.unload_plugins()
+        data.dump_all_caches()
         if c.HOST_OS == "Windows":
             old_handler = signal.signal(signal.SIGINT, signal.SIG_IGN)
             try:

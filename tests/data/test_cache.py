@@ -1,7 +1,7 @@
 # tests/data/test_cache.py
 
 from flyshell.data import db_manager as db
-from flyshell.data.indev.cache import StorageBuffer
+from flyshell.data import StorageBuffer
 
 import sqlite3
 import pytest

@@ -1,6 +1,7 @@
 # tests/conftest.py
 
 from flyshell import constants as c
+from flyshell import data
 
 import pytest
 
@@ -13,3 +14,6 @@ def isolate_flyshell_storage(tmp_path_factory, monkeypatch):
     monkeypatch.setattr(c, "ENV_PATH", app_dir / "flyshell_keys.env")
     monkeypatch.setattr(c, "INITIALISED", set())
     monkeypatch.setattr(c, "PLUGINS", {})
+    data.clear_all_caches()
+    yield
+    data.clear_all_caches()

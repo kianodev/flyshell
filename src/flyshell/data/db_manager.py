@@ -1,13 +1,66 @@
 # src/flyshell/data/db_manager.py
 
 from flyshell import constants as c
+from flyshell.data.cache import StorageBuffer
 
 from pathlib import Path
 import sqlite3
 
+_BUFFERS: dict[str, StorageBuffer] = {}
+
+
+def _resolve_target(filename: str | Path | None = None) -> Path:
+    return Path(filename) if filename is not None else c.FILE_PATH
+
+
+def get_buffer(filename: str | Path | None = None) -> StorageBuffer:
+    key = str(_resolve_target(filename))
+    buf = _BUFFERS.get(key)
+    if buf is None:
+        buf = StorageBuffer()
+        _BUFFERS[key] = buf
+    return buf
+
+
+def get_cache_summary(filename: str | Path | None = None) -> dict[str, int]:
+    return get_buffer(filename).pending_summary()
+
+
+def dump_cache(filename: str | Path | None = None) -> dict[str, int]:
+    target = _resolve_target(filename)
+    buf = get_buffer(target)
+    if not buf.is_dirty:
+        return buf.pending_summary()
+    initialise(target)
+    with get_connection(target) as conn:
+        return buf.dump(conn)
+
+
+def dump_all_caches() -> dict[str, int]:
+    totals = {"history": 0, "config": 0, "plugins": 0, "auth": 0, "total": 0}
+    for key, buf in list(_BUFFERS.items()):
+        if not buf.is_dirty:
+            continue
+        initialise(key)
+        with get_connection(key) as conn:
+            flushed = buf.dump(conn)
+        for k in totals:
+            totals[k] += flushed[k]
+    return totals
+
+
+def clear_cache(filename: str | Path | None = None) -> dict[str, int]:
+    return get_buffer(filename).clear()
+
+
+def clear_all_caches() -> None:
+    for buf in _BUFFERS.values():
+        buf.reset_state()
+    _BUFFERS.clear()
+
 
 def get_storage_size(filename: str | Path | None = None) -> str:
-    target = Path(filename) if filename is not None else c.FILE_PATH
+    target = _resolve_target(filename)
     if not target.exists():
         return "File not found"
     num_bytes = float(target.stat().st_size)
@@ -21,7 +74,7 @@ def get_storage_size(filename: str | Path | None = None) -> str:
 
 
 def get_connection(filename: str | Path | None = None) -> sqlite3.Connection:
-    target = Path(filename) if filename is not None else c.FILE_PATH
+    target = _resolve_target(filename)
     if str(target) != ":memory:":
         target.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(target)
@@ -32,11 +85,11 @@ def get_connection(filename: str | Path | None = None) -> sqlite3.Connection:
 def initialise(
     filename: str | Path | None = None, initialised: set[str] | None = None
 ) -> None:
-    target = filename if filename is not None else c.FILE_PATH
+    target = _resolve_target(filename)
     if initialised is None:
         initialised = c.INITIALISED
-    target = str(target)
-    if target in initialised:
+    target_key = str(target)
+    if target_key in initialised:
         return
     with get_connection(filename) as conn:
         conn.execute("PRAGMA foreign_keys = ON;")
@@ -82,4 +135,4 @@ def initialise(
                     );
                 """)
                 conn.execute("PRAGMA user_version = 1;")
-    initialised.add(target)
+    initialised.add(target_key)

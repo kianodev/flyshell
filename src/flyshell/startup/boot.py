@@ -1,6 +1,6 @@
 # src/flyshell/startup/boot.py
 
-from flyshell import accounts, core, pkgm
+from flyshell import accounts, core, data, pkgm
 
 
 def launch() -> None:
@@ -16,3 +16,4 @@ def launch() -> None:
 
 def shutdown() -> None:
     pkgm.unload_plugins()
+    data.dump_all_caches()

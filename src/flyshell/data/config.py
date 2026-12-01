@@ -15,31 +15,27 @@ def get_config(
         row = conn.execute(
             "SELECT value FROM core_config WHERE key = ?", (key,)
         ).fetchone()
-        if not row:
-            return default
+    persisted_exists = row is not None
+    persisted_val = None
+    if row:
         try:
-            return json.loads(row[0])
+            persisted_val = json.loads(row[0])
         except (ValueError, TypeError):
-            return row[0]
+            persisted_val = row[0]
+    return db.get_buffer(filename).resolve_config(
+        key, persisted_exists, persisted_val, default=default
+    )
 
 
 def set_config(key: str, value: Any, filename: str | Path | None = None) -> None:
-    db.initialise(filename)
-    serialized = json.dumps(value)
-    with db.get_connection(filename) as conn:
-        with conn:
-            conn.execute(
-                """
-                INSERT OR REPLACE INTO core_config (key, value)
-                VALUES (?, ?)
-            """,
-                (key, serialized),
-            )
+    db.get_buffer(filename).set_config(key, value)
 
 
 def delete_config(key: str, filename: str | Path | None = None) -> bool:
+    buf = db.get_buffer(filename)
     db.initialise(filename)
     with db.get_connection(filename) as conn:
-        with conn:
-            cursor = conn.execute("DELETE FROM core_config WHERE key = ?", (key,))
-            return cursor.rowcount > 0
+        row = conn.execute("SELECT 1 FROM core_config WHERE key = ?", (key,)).fetchone()
+    existed_on_disk = row is not None and key not in buf._config_deletes
+    existed_in_buf = buf.delete_config(key)
+    return existed_in_buf or existed_on_disk
