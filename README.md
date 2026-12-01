@@ -94,7 +94,7 @@ src/
     └── main.py
 ```
 
-For a full tree, please see `docs/project_structure.md`.
+For full trees, please see `docs/architectural_diagrams/`.
 
 ## Installing Flyshell
 

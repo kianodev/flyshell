@@ -1,10 +1,32 @@
 # Flyshell Changelog
 
-> Documentation last updated: v1.6.0
+> Documentation last updated: v1.7.0
 
 ##  Release Notes
 
 The below section details all releases since v1.0.0 (12 October 2026).
+
+### Flyshell v1.7.0 - The Structural Optimisation Update 🏗️ 
+
+> This update was released on 1st December 2026.
+
+Welcome to **Flyshell v1.7.0**! This release has introduced new optimisation features, cleaned up Flyshell's codebase and paved the way for a large-scale expansion push.
+
+#### 🌟 What's New?
+
+Major refactoring has occurred:
+* All modules have been converted to next-generation modules which are more efficient and easier to expand / debug
+* Utility commands have been split between utilities and lifecycle management
+* Large files, such as `directory.py`, have been subdivided into multiple, contained files
+* Unit testing has been added to virtually all modules, pushing Flyshell's Pytest coverage to **>90%**
+* Hardcoded components have been almost entirely eliminated from the codebase
+* Several bug fixes have occurred
+
+In addition, several modules have had near-total overhauls:
+* **Cached Queries**: Flyshell now only contacts the database on `db dump`, `kill` (and other shutdown methods) or `reboot`, reducing I/O thrashing.
+* **Smarter Package Checks**: The legacy `REQUIRED_COMPONENTS` check has been dropped entirely in favour of dynamic discovery and inspection, including database health checks and development-mode checks.
+
+**DEPRECATION WARNING ⚠️: Flyshell compatibility with Python 3.10 is now deprecated. From v1.8.0, compatibility will be removed.**
 
 ### Flyshell v1.6.0 - The Architectural Hardening Update 💪
 

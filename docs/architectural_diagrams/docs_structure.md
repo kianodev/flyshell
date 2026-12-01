@@ -23,7 +23,8 @@ flyshell/
 │   │   ├── v1.3_release_notes.md
 │   │   ├── v1.4_release_notes.md
 │   │   ├── v1.5_release_notes.md
-│   │   └── v1.6_release_notes.md
+│   │   ├── v1.6_release_notes.md
+│   │   └── v1.7_release_notes.md
 │   └── CHANGELOG.md
 └── README.md
 ```
