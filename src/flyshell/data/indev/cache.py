@@ -1,7 +1,9 @@
-# src/flyshell/data/cache.py
+# src/flyshell/data/indev/cache.py
 
 from copy import deepcopy
 from typing import Any
+import json
+import sqlite3
 
 
 class StorageBuffer:
@@ -9,22 +11,15 @@ class StorageBuffer:
         self.reset_state()
 
     def reset_state(self) -> None:
-        # History
         self._history_added: list[dict[str, str]] = []
         self._history_cleared: bool = False
-
-        # Core config
         self._config_upserts: dict[str, Any] = {}
         self._config_deletes: set[str] = set()
-
-        # Plugins & plugin_kv
         self._plugins_registered: dict[str, str] = {}
         self._plugins_purged: set[str] = set()
         self._all_plugins_purged: bool = False
         self._plugin_kv_upserts: dict[str, dict[str, Any]] = {}
         self._plugin_kv_deletes: dict[str, set[str]] = {}
-
-        # Auth
         self._auth_upsert: dict[str, str] | None = None
         self._auth_cleared: bool = False
 
@@ -44,7 +39,109 @@ class StorageBuffer:
             or self._auth_cleared
         )
 
-    # --- History ---
+    def pending_summary(self) -> dict[str, int]:
+        history_ops = len(self._history_added) + (1 if self._history_cleared else 0)
+        config_ops = len(self._config_upserts) + len(self._config_deletes)
+        plugin_ops = (
+            len(self._plugins_registered)
+            + len(self._plugins_purged)
+            + (1 if self._all_plugins_purged else 0)
+            + sum(len(kv) for kv in self._plugin_kv_upserts.values())
+            + sum(len(keys) for keys in self._plugin_kv_deletes.values())
+        )
+        auth_ops = (1 if self._auth_upsert is not None else 0) + (
+            1 if self._auth_cleared else 0
+        )
+        return {
+            "history": history_ops,
+            "config": config_ops,
+            "plugins": plugin_ops,
+            "auth": auth_ops,
+            "total": history_ops + config_ops + plugin_ops + auth_ops,
+        }
+
+    def clear(self) -> dict[str, int]:
+        discarded = self.pending_summary()
+        self.reset_state()
+        return discarded
+
+    def dump(self, conn: sqlite3.Connection) -> dict[str, int]:
+        summary = self.pending_summary()
+        if summary["total"] == 0:
+            return summary
+        conn.execute("PRAGMA foreign_keys = ON;")
+        with conn:
+            if self._history_cleared:
+                conn.execute("DELETE FROM cmd_history")
+            if self._history_added:
+                conn.executemany(
+                    "INSERT INTO cmd_history (command, timestamp) VALUES (?, ?)",
+                    [
+                        (entry["command"], entry["timestamp"])
+                        for entry in self._history_added
+                    ],
+                )
+            if self._all_plugins_purged:
+                conn.execute("DELETE FROM plugin_kv")
+                conn.execute("DELETE FROM plugins")
+            elif self._plugins_purged:
+                conn.executemany(
+                    "DELETE FROM plugins WHERE plugin_name = ?",
+                    [(name,) for name in self._plugins_purged],
+                )
+            if self._plugins_registered:
+                conn.executemany(
+                    """
+                    INSERT OR IGNORE INTO plugins (plugin_name, installed_at, is_enabled)
+                    VALUES (?, ?, 1)
+                    """,
+                    list(self._plugins_registered.items()),
+                )
+            for plugin_name, del_keys in self._plugin_kv_deletes.items():
+                if del_keys:
+                    conn.executemany(
+                        "DELETE FROM plugin_kv WHERE plugin_name = ? AND key = ?",
+                        [(plugin_name, k) for k in del_keys],
+                    )
+            for plugin_name, kv_map in self._plugin_kv_upserts.items():
+                if kv_map:
+                    conn.executemany(
+                        """
+                        INSERT OR REPLACE INTO plugin_kv (plugin_name, key, value)
+                        VALUES (?, ?, ?)
+                        """,
+                        [(plugin_name, k, json.dumps(v)) for k, v in kv_map.items()],
+                    )
+            if self._config_deletes:
+                conn.executemany(
+                    "DELETE FROM core_config WHERE key = ?",
+                    [(k,) for k in self._config_deletes],
+                )
+            if self._config_upserts:
+                conn.executemany(
+                    """
+                    INSERT OR REPLACE INTO core_config (key, value)
+                    VALUES (?, ?)
+                    """,
+                    [(k, json.dumps(v)) for k, v in self._config_upserts.items()],
+                )
+            if self._auth_cleared:
+                conn.execute("DELETE FROM auth WHERE id = 1")
+            if self._auth_upsert is not None:
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO auth (id, username, hash, salt, created_at)
+                    VALUES (1, ?, ?, ?, ?)
+                    """,
+                    (
+                        self._auth_upsert["username"],
+                        self._auth_upsert["hash"],
+                        self._auth_upsert["salt"],
+                        self._auth_upsert["created_at"],
+                    ),
+                )
+        self.reset_state()
+        return summary
 
     def append_history(self, command: str, timestamp: str) -> None:
         self._history_added.append({"command": command, "timestamp": timestamp})
@@ -61,8 +158,6 @@ class StorageBuffer:
         if limit is not None and limit > 0:
             return merged[-limit:]
         return merged
-
-    # --- Core Config ---
 
     def set_config(self, key: str, value: Any) -> None:
         self._config_deletes.discard(key)
@@ -87,10 +182,7 @@ class StorageBuffer:
             return default
         return persisted_value
 
-    # --- Plugins & Plugin KV ---
-
     def register_plugin(self, plugin_name: str, installed_at: str) -> None:
-        self._plugins_purged.discard(plugin_name)
         self._plugins_registered.setdefault(plugin_name, installed_at)
 
     def set_plugin_data(
@@ -132,13 +224,10 @@ class StorageBuffer:
             merged: dict[str, Any] = {}
         else:
             merged = deepcopy(persisted)
-
         for del_key in self._plugin_kv_deletes.get(plugin_name, set()):
             merged.pop(del_key, None)
-
         for k, v in self._plugin_kv_upserts.get(plugin_name, {}).items():
             merged[k] = deepcopy(v)
-
         return merged
 
     def resolve_plugin_data(
@@ -153,8 +242,6 @@ class StorageBuffer:
             plugin_name, {key: persisted_value} if persisted_exists else {}
         )
         return merged.get(key, default)
-
-    # --- Auth ---
 
     def set_auth(
         self, username: str, pwd_hash: str, salt: str, created_at: str
