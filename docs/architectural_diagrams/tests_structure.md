@@ -1,0 +1,68 @@
+# Tests Directory Structure
+
+> Documentation last updated: v1.7.0
+
+This document shows the directory structure of the test suite directories.
+
+## Structure of Tests
+
+```
+flyshell/
+└── tests/
+    ├── abstract/
+    │   ├── test_base_cmd.py
+    │   ├── test_base_plugin.py
+    │   └── test_parent_cmd.py
+    ├── accounts/
+    │   └── test_accauth.py
+    ├── builtin/
+    │   ├── test_db.py
+    │   ├── test_fs.py
+    │   ├── test_lifecycle.py
+    │   ├── test_pkg.py
+    │   ├── test_system.py
+    │   └── test_utils.py
+    ├── core/
+    │   ├── test_console.py
+    │   ├── test_dispatcher.py
+    │   ├── test_parser.py
+    │   └── test_registry.py
+    ├── data/
+    │   ├── test_auth.py
+    │   ├── test_cache.py
+    │   ├── test_config.py
+    │   ├── test_db_manager.py
+    │   ├── test_env.py
+    │   ├── test_history.py
+    │   └── test_plugins.py
+    ├── misc/
+    │   └── test_seasonal.py
+    ├── native/
+    │   ├── legacy/
+    │   │   ├── test_diskops_lgc_read.py
+    │   │   └── test_diskops_lgc_write.py
+    │   ├── read/
+    │   │   ├── test_cat.py
+    │   │   ├── test_dir.py
+    │   │   ├── test_mkdir.py
+    │   │   └── test_touch.py
+    │   ├── write/
+    │   │   ├── test_cp.py
+    │   │   ├── test_mv.py
+    │   │   ├── test_rename.py
+    │   │   ├── test_rm.py
+    │   │   └── test_rmdir.py
+    │   ├── test_diskops_bridge.py
+    │   └── test_diskops_guard.py
+    ├── pkgm/
+    │   ├── test_inspection.py
+    │   ├── test_keys.py
+    │   └── test_loader.py
+    ├── startup/
+    │   ├── test_boot.py
+    │   └── test_checks.py
+    ├── conftest.py
+    ├── test_constants.py
+    ├── test_init.py
+    └── test_main.py
+```

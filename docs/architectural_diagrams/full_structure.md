@@ -1,12 +1,10 @@
-# Flyshell Project Structure
+# Full Repository Structure
 
-> Documentation last updated: v1.6.10
+> Documentation last updated: v1.7.0
 
-This document provides a comprehensive view of the entire Flyshell repository tree, including development workflows, documentation, source packages, tests, and configuration assets.
+This document shows the directory structure of the entire Flyshell repository.
 
-## Architectural Layout
-
-Below is the full architectural diagram for Flyshell:
+## Structure of Full Repository
 
 ```
 flyshell/
@@ -43,6 +41,13 @@ flyshell/
 │       │   └── touch.c
 │       └── diskops.c
 ├── docs/
+│   ├── architectural_diagrams/
+│   │   ├── c_src_structure.md
+│   │   ├── docs_structure.md
+│   │   ├── full_structure.md
+│   │   ├── root_structure.md
+│   │   ├── src_structure.md
+│   │   └── tests_structure.md
 │   ├── release_notes/
 │   │   ├── v1.0_release_notes.md
 │   │   ├── v1.1_release_notes.md
@@ -51,8 +56,7 @@ flyshell/
 │   │   ├── v1.4_release_notes.md
 │   │   ├── v1.5_release_notes.md
 │   │   └── v1.6_release_notes.md
-│   ├── CHANGELOG.md
-│   └── project_structure.md
+│   └── CHANGELOG.md
 ├── src/
 │   └── flyshell/
 │       ├── abstract/
@@ -67,6 +71,7 @@ flyshell/
 │       │   └── __init__.py
 │       ├── builtin/
 │       │   ├── __init__.py
+│       │   ├── db.py
 │       │   ├── fs.py
 │       │   ├── lifecycle.py
 │       │   ├── pkg.py
@@ -119,6 +124,7 @@ flyshell/
 │   ├── accounts/
 │   │   └── test_accauth.py
 │   ├── builtin/
+│   │   ├── test_db.py
 │   │   ├── test_fs.py
 │   │   ├── test_lifecycle.py
 │   │   ├── test_pkg.py
@@ -177,12 +183,3 @@ flyshell/
 ├── pyproject.toml
 └── setup.py
 ```
-
-## Directory Breakdown
-
-* .github/: Automation pipelines and GitHub Actions workflows.
-* c_src/diskops: C-extension of diskops operations (these are compiled automatically on PyPI installations).
-* docs/: Developer documentation, release notes per minor version milestone, changelogs, and workspace layout records.
-* src/flyshell/: Executable package root containing command abstractions, built-in utilities, and runtime core engines.
-* tests/: Pytest test suite covering command logic, plugin lifecycle, security checks, and platform stability.
-* Root Files: Project metadata, static analysis rules (.flake8), version control ignores (.gitignore), licensing, and packaging build configuration (pyproject.toml / setup.py).

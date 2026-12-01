@@ -25,7 +25,7 @@ No extra packages required, just install and enjoy!
 
 ## System Requirements
 
-> DEPRECATION WARNING ⚠️: Flyshell compatibility with Python 3.10 is deprecated. From v1.8.0, compatibility will be removed.
+**DEPRECATION WARNING ⚠️: Flyshell compatibility with Python 3.10 is deprecated. From v1.8.0, compatibility will be removed.**
 
 1. **Python**: Your Python installation or IDE must support **Python 3.10 or newer (3.11 from v1.8.0)** as Flyshell utilises structural pattern matching features. Older Python installations will be rejected by Flyshell on boot or could crash the system.
 2. **Operating System**: Your operating system must be **Windows 10/11, macOS (Darwin) or Linux**. Any other operating system will be rejected by Flyshell on boot.
@@ -47,6 +47,7 @@ src/
     │   └── __init__.py
     ├── builtin/
     │   ├── __init__.py
+    │   ├── db.py
     │   ├── fs.py
     │   ├── lifecycle.py
     │   ├── pkg.py
