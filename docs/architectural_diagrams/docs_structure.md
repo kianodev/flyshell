@@ -1,6 +1,6 @@
 # Documentation Structure
 
-> Documentation last updated: v1.7.0
+> Documentation last updated: v1.7.1
 
 This document shows the directory structure of the documentation directory and Markdown files.
 

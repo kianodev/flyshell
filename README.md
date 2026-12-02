@@ -6,7 +6,7 @@
 ![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)
 ![Tests](https://github.com/kianodev/flyshell/actions/workflows/ci.yml/badge.svg)
 
-> Documentation last updated: v1.7.0
+> Documentation last updated: v1.7.1
 
 A modular, zero-dependency command-line environment and extensible runtime interface built in Python with compiled C-extensions.
 
@@ -91,6 +91,7 @@ src/
     │   └── checks.py
     ├── __init__.py
     ├── constants.py
+    ├── context.py
     └── main.py
 ```
 

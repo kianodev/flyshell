@@ -1,6 +1,6 @@
 # Full Repository Structure
 
-> Documentation last updated: v1.7.0
+> Documentation last updated: v1.7.1
 
 This document shows the directory structure of the entire Flyshell repository.
 
@@ -116,6 +116,7 @@ flyshell/
 │       │   └── checks.py
 │       ├── __init__.py
 │       ├── constants.py
+│       ├── context.py
 │       └── main.py
 ├── tests/
 │   ├── abstract/
@@ -172,6 +173,7 @@ flyshell/
 │   │   └── test_checks.py
 │   ├── conftest.py
 │   ├── test_constants.py
+│   ├── test_context.py
 │   ├── test_init.py
 │   └── test_main.py
 ├── .clang-format
