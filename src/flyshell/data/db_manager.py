@@ -1,24 +1,27 @@
 # src/flyshell/data/db_manager.py
 
-from flyshell import constants as c
+from flyshell import get_ctx
 from flyshell.data.cache import StorageBuffer
 
 from pathlib import Path
 import sqlite3
 
-_BUFFERS: dict[str, StorageBuffer] = {}
-
 
 def _resolve_target(filename: str | Path | None = None) -> Path:
-    return Path(filename) if filename is not None else c.FILE_PATH
+    if filename is not None:
+        return Path(filename)
+    file_path = get_ctx().file_path
+    assert file_path is not None
+    return file_path
 
 
 def get_buffer(filename: str | Path | None = None) -> StorageBuffer:
+    buffers = get_ctx().db_buffers
     key = str(_resolve_target(filename))
-    buf = _BUFFERS.get(key)
+    buf = buffers.get(key)
     if buf is None:
         buf = StorageBuffer()
-        _BUFFERS[key] = buf
+        buffers[key] = buf
     return buf
 
 
@@ -38,7 +41,7 @@ def dump_cache(filename: str | Path | None = None) -> dict[str, int]:
 
 def dump_all_caches() -> dict[str, int]:
     totals = {"history": 0, "config": 0, "plugins": 0, "auth": 0, "total": 0}
-    for key, buf in list(_BUFFERS.items()):
+    for key, buf in list(get_ctx().db_buffers.items()):
         if not buf.is_dirty:
             continue
         initialise(key)
@@ -54,9 +57,10 @@ def clear_cache(filename: str | Path | None = None) -> dict[str, int]:
 
 
 def clear_all_caches() -> None:
-    for buf in _BUFFERS.values():
+    buffers = get_ctx().db_buffers
+    for buf in buffers.values():
         buf.reset_state()
-    _BUFFERS.clear()
+    buffers.clear()
 
 
 def get_storage_size(filename: str | Path | None = None) -> str:
@@ -87,7 +91,7 @@ def initialise(
 ) -> None:
     target = _resolve_target(filename)
     if initialised is None:
-        initialised = c.INITIALISED
+        initialised = get_ctx().initialised_dbs
     target_key = str(target)
     if target_key in initialised:
         return

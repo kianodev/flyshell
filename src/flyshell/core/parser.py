@@ -1,6 +1,6 @@
 # src/flyshell/core/parser.py
 
-from flyshell import constants as c
+from flyshell import get_ctx
 
 
 def parse_commands(raw_cmd: str) -> list:
@@ -12,6 +12,7 @@ def parse_commands(raw_cmd: str) -> list:
     i = 0
     n = len(raw_cmd)
     pending_op = None
+    is_windows = get_ctx().host_os == "Windows"
     while i < n:
         char = raw_cmd[i]
         if escape:
@@ -19,7 +20,6 @@ def parse_commands(raw_cmd: str) -> list:
             escape = False
             i += 1
             continue
-        is_windows = c.HOST_OS == "Windows"
         if char == "\\":
             if not is_windows:
                 escape = True

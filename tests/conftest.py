@@ -1,19 +1,14 @@
 # tests/conftest.py
 
-from flyshell import constants as c
-from flyshell import data
+from flyshell import FlyCtx, set_ctx
 
 import pytest
 
 
 @pytest.fixture(autouse=True)
-def isolate_flyshell_storage(tmp_path_factory, monkeypatch):
+def isolate_flyshell_storage(tmp_path_factory):
     app_dir = tmp_path_factory.mktemp("flyshell_app")
-    monkeypatch.setattr(c, "APP_DIR", app_dir)
-    monkeypatch.setattr(c, "FILE_PATH", app_dir / "flyshell.db")
-    monkeypatch.setattr(c, "ENV_PATH", app_dir / "flyshell_keys.env")
-    monkeypatch.setattr(c, "INITIALISED", set())
-    monkeypatch.setattr(c, "PLUGINS", {})
-    data.clear_all_caches()
-    yield
-    data.clear_all_caches()
+    ctx = FlyCtx(app_dir=app_dir)
+    set_ctx(ctx)
+    yield ctx
+    ctx.reset()

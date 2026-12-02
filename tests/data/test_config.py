@@ -1,7 +1,6 @@
 # tests/data/test_config.py
 
-from flyshell import constants as c
-from flyshell import data
+from flyshell import data, get_ctx
 
 import sqlite3
 
@@ -28,7 +27,7 @@ def test_delete_config_removes_key():
 
 def test_get_config_falls_back_to_raw_string_on_invalid_json():
     data.initialise()
-    with sqlite3.connect(c.FILE_PATH) as conn:
+    with sqlite3.connect(get_ctx().file_path) as conn:
         with conn:
             conn.execute(
                 "INSERT INTO core_config (key, value) VALUES (?, ?)",

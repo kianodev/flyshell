@@ -1,7 +1,6 @@
 # tests/core/test_registry.py
 
-from flyshell import constants as c
-from flyshell import core
+from flyshell import core, get_ctx, startup
 
 
 def test_cmds_lists_unique_installed_commands_and_aliases():
@@ -14,9 +13,11 @@ def test_cmds_lists_unique_installed_commands_and_aliases():
 
 
 def test_command_registry_registers_names_aliases_and_reserved_names():
+    assert startup.check_registry() is True
+    reserved = get_ctx().reserved_names
     for cmd in core.INSTALLED_COMMANDS:
         assert core.COMMAND_REGISTRY[cmd.name] is cmd
-        assert cmd.name in c.RESERVED_NAMES
+        assert cmd.name in reserved
         for alias in cmd.aliases:
             assert core.COMMAND_REGISTRY[alias] is cmd
-            assert alias in c.RESERVED_NAMES
+            assert alias in reserved

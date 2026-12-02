@@ -1,7 +1,6 @@
 # src/flyshell/core/registry.py
 
-from flyshell import constants as c
-from flyshell import BaseCmd, accounts, builtin, native
+from flyshell import BaseCmd, accounts, builtin, get_ctx, native
 
 
 class Cmds(BaseCmd):
@@ -103,4 +102,4 @@ def build_command_registry(
 
 COMMAND_REGISTRY, REGISTRY_COLLISIONS = build_command_registry(INSTALLED_COMMANDS)
 
-c.RESERVED_NAMES = set(COMMAND_REGISTRY.keys())
+get_ctx().reserved_names = set(COMMAND_REGISTRY.keys())

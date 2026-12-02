@@ -1,7 +1,7 @@
 # tests/test_context.py
 
 from flyshell.data.cache import StorageBuffer
-from flyshell.indev.context import (
+from flyshell.context import (
     FlyCtx,
     _resolve_app_dir,
     get_ctx,

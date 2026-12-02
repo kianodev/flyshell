@@ -1,7 +1,6 @@
 # tests/builtin/test_pkg.py
 
-from flyshell import constants as c
-from flyshell import BasePlugin, builtin
+from flyshell import BasePlugin, builtin, get_ctx
 
 
 def test_pkg_dispatches_help_on_empty_args(capsys):
@@ -30,7 +29,9 @@ def test_pkg_api_add_and_edit_keys():
     )
     assert code == 0
     assert "Added key 'weather_API_KEY'" in msg
-    assert "weather_API_KEY=secret val" in c.ENV_PATH.read_text(encoding="utf-8")
+    assert "weather_API_KEY=secret val" in get_ctx().env_path.read_text(
+        encoding="utf-8"
+    )
 
     code, msg = builtin.Pkg().execute(["keys", "edit", "weather", "api_key", "updated"])
     assert code == 0
@@ -44,7 +45,7 @@ def test_pkg_api_add_missing_args_returns_error():
 
 
 def test_pkg_api_del_and_rm_keys():
-    c.ENV_PATH.write_text("weather_API_KEY=secret\n", encoding="utf-8")
+    get_ctx().env_path.write_text("weather_API_KEY=secret\n", encoding="utf-8")
 
     code, msg = builtin.Pkg().execute(["api", "del", "weather", "api_key"])
     assert code == 0
@@ -62,14 +63,16 @@ def test_pkg_api_del_missing_args_returns_error():
 
 
 def test_pkg_api_all_keys():
-    c.ENV_PATH.write_text("dummy_token=123\n", encoding="utf-8")
+    get_ctx().env_path.write_text("dummy_token=123\n", encoding="utf-8")
     code, msg = builtin.Pkg().execute(["api", "view"])
     assert code == 0
     assert "dummy_token = 123" in msg
 
 
 def test_pkg_api_plugin_keys():
-    c.ENV_PATH.write_text("weather_key=secret\nother_key=skip\n", encoding="utf-8")
+    get_ctx().env_path.write_text(
+        "weather_key=secret\nother_key=skip\n", encoding="utf-8"
+    )
     code, msg = builtin.Pkg().execute(["api", "view", "weather"])
     assert code == 0
     assert "key = secret" in msg
@@ -89,7 +92,7 @@ def test_pkg_plugins_empty_and_populated(monkeypatch):
         def execute(self, args):
             return 0
 
-    monkeypatch.setitem(c.PLUGINS, "demo", DummyPlug({"plugin_name": "demo"}))
+    monkeypatch.setitem(get_ctx().plugins, "demo", DummyPlug({"plugin_name": "demo"}))
     code, msg = builtin.Pkg().execute(["plugin"])
     assert code == 0
     assert "Plugin 'demo' [Demo Plugin]: Helpful tool" in msg

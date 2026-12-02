@@ -1,7 +1,6 @@
 # tests/data/test_plugins.py
 
-from flyshell import constants as c
-from flyshell import data
+from flyshell import data, get_ctx
 
 import sqlite3
 
@@ -41,7 +40,7 @@ def test_delete_plugin_data_and_purge_all_plugin_data():
 
 def test_get_plugin_data_falls_back_to_raw_string_on_invalid_json():
     data.register_plugin("rawplug")
-    with sqlite3.connect(c.FILE_PATH) as conn:
+    with sqlite3.connect(get_ctx().file_path) as conn:
         with conn:
             conn.execute(
                 "INSERT INTO plugin_kv (plugin_name, key, value) VALUES (?, ?, ?)",

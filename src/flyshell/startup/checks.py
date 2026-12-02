@@ -1,7 +1,7 @@
 # src/flyshell/startup/checks.py
 
 from flyshell import constants as c
-from flyshell import BaseCmd, ParentCmd, core, data, native
+from flyshell import BaseCmd, ParentCmd, core, data, get_ctx, native
 from flyshell.core import registry
 import flyshell
 
@@ -27,8 +27,9 @@ _PKG_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*")
 
 def check_modules() -> bool:
     print("\nFlyshell will now verify internal modules.")
-    if str(c.SRC_DIR) not in sys.path:
-        sys.path.insert(0, str(c.SRC_DIR))
+    src_dir = get_ctx().src_dir
+    if src_dir is not None and str(src_dir) not in sys.path:
+        sys.path.insert(0, str(src_dir))
     loaded: list[str] = []
     failed: list[tuple[str, Exception]] = []
 
@@ -101,6 +102,8 @@ def check_registry() -> bool:
             verified.append(cmd_obj.name)
     if issues:
         print("\nCRITICAL BOOT ERROR: Command registry validation failed.")
+    else:
+        get_ctx().reserved_names = set(registry.COMMAND_REGISTRY.keys())
     for cmd_name in verified:
         print(f"✅ {cmd_name} - Command verified")
     for issue in issues:
@@ -109,10 +112,9 @@ def check_registry() -> bool:
 
 
 def check_environment() -> bool:
-    if c.HOST_OS not in c.SUPPORTED_OS:
-        print(
-            f"\nCRITICAL ERROR: Host operating system '{c.HOST_OS}' is not supported."
-        )
+    host_os = get_ctx().host_os
+    if host_os not in c.SUPPORTED_OS:
+        print(f"\nCRITICAL ERROR: Host operating system '{host_os}' is not supported.")
         print("Flyshell cannot launch because your operating system is not supported.")
         return False
     if sys.version_info < c.SUPPORTED_PYTHON:
@@ -121,7 +123,7 @@ def check_environment() -> bool:
         )
         print("Flyshell cannot launch because it requires Python 3.10 or newer.")
         return False
-    print(f"\nYour OS '{c.HOST_OS}' is compatible with Flyshell.")
+    print(f"\nYour OS '{host_os}' is compatible with Flyshell.")
     return True
 
 
@@ -143,16 +145,19 @@ def check_metadata() -> None:
 
 def check_storage() -> bool:
     print("\nFlyshell will now verify application storage.")
+    ctx = get_ctx()
+    assert ctx.app_dir is not None
+    assert ctx.file_path is not None
     try:
-        c.APP_DIR.mkdir(parents=True, exist_ok=True)
-        if not os.access(c.APP_DIR, os.W_OK):
+        ctx.app_dir.mkdir(parents=True, exist_ok=True)
+        if not os.access(ctx.app_dir, os.W_OK):
             print(
-                f"\nCRITICAL BOOT ERROR: Application directory '{c.APP_DIR}' is not writable."
+                f"\nCRITICAL BOOT ERROR: Application directory '{ctx.app_dir}' is not writable."
             )
             return False
-        print(f"✅ {c.APP_DIR} - Storage directory writable")
-        data.initialise(c.FILE_PATH)
-        with data.get_connection(c.FILE_PATH) as conn:
+        print(f"✅ {ctx.app_dir} - Storage directory writable")
+        data.initialise(ctx.file_path)
+        with data.get_connection(ctx.file_path) as conn:
             result = conn.execute("PRAGMA quick_check;").fetchone()
             if not result or result[0] != "ok":
                 detail = result[0] if result else "unknown error"
@@ -160,7 +165,7 @@ def check_storage() -> bool:
                     f"\nCRITICAL BOOT ERROR: Database integrity check failed ({detail})."
                 )
                 return False
-        print(f"✅ {c.FILE_PATH} - Database healthy")
+        print(f"✅ {ctx.file_path} - Database healthy")
         return True
     except Exception as e:
         print(f"\nCRITICAL BOOT ERROR: Storage verification failed ({e}).")
@@ -203,16 +208,18 @@ def _extract_dev_dependencies(pyproject_path: Path) -> list[str]:
 
 
 def check_optional_features() -> None:
-    pyproject_path = c.PROJECT_ROOT / "pyproject.toml"
+    project_root = get_ctx().project_root
+    assert project_root is not None
+    pyproject_path = project_root / "pyproject.toml"
     is_dev_checkout = pyproject_path.exists()
     if is_dev_checkout:
-        tests_dir = c.PROJECT_ROOT / "tests"
+        tests_dir = project_root / "tests"
         if tests_dir.exists():
             print(
                 "\nFlyshell will now check internal additional packages and features. These are not required."
             )
             for path in sorted(tests_dir.rglob("test_*.py")):
-                rel_parts = path.relative_to(c.PROJECT_ROOT).with_suffix("").parts
+                rel_parts = path.relative_to(project_root).with_suffix("").parts
                 test_mod = ".".join(rel_parts)
                 print(f"✅ {test_mod} - Test found")
             if importlib.util.find_spec("pytest") is not None:
@@ -228,7 +235,7 @@ def check_optional_features() -> None:
                     print(f"✅ {dep} (v{dist.version}) - Dev dependency installed")
                 except importlib.metadata.PackageNotFoundError:
                     print(f"⚠️ {dep} - Dev dependency not installed")
-        c_src_dir = c.PROJECT_ROOT / "c_src"
+        c_src_dir = project_root / "c_src"
         print("\nFlyshell will now check C source files and packaging artifacts.")
         if c_src_dir.exists():
             c_files = sorted(
@@ -236,7 +243,7 @@ def check_optional_features() -> None:
             )
             if c_files:
                 for path in c_files:
-                    rel_parts = path.relative_to(c.PROJECT_ROOT).with_suffix("").parts
+                    rel_parts = path.relative_to(project_root).with_suffix("").parts
                     c_mod = ".".join(rel_parts)
                     print(f"✅ {c_mod} - C source found ({path.suffix})")
             else:
@@ -244,7 +251,7 @@ def check_optional_features() -> None:
         else:
             print("⚠️ c_src - C source directory not found")
         for artifact in ("pyproject.toml", "setup.py", "README.md", "LICENSE"):
-            artifact_path = c.PROJECT_ROOT / artifact
+            artifact_path = project_root / artifact
             if artifact_path.exists():
                 print(f"✅ {artifact} - Packaging artifact found")
             else:

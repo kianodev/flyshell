@@ -1,7 +1,7 @@
 # src/flyshell/core/console.py
 
 from flyshell import constants as c
-from flyshell import data, misc
+from flyshell import data, get_ctx, misc
 from flyshell.core.dispatcher import execute_line
 
 import os
@@ -13,17 +13,21 @@ readline = None
 
 def check_readline() -> bool:
     global readline
+    ctx = get_ctx()
     try:
         import readline
 
+        ctx.readline = readline
         return True
     except ImportError:
         try:
             import pyreadline3 as readline
 
+            ctx.readline = readline
             return True
         except ImportError:
             readline = None
+            ctx.readline = None
             return False
 
 

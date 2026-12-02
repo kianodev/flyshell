@@ -1,7 +1,6 @@
 # tests/pkgm/test_loader.py
 
-from flyshell import constants as c
-from flyshell import BasePlugin, pkgm
+from flyshell import BasePlugin, get_ctx, pkgm
 
 
 def test_loader_rejects_command_name_collision(tmp_path, monkeypatch):
@@ -12,9 +11,9 @@ def test_loader_rejects_command_name_collision(tmp_path, monkeypatch):
         "    def execute(self, args): pass\n",
         encoding="utf-8",
     )
-    monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
+    monkeypatch.setattr(get_ctx(), "user_plugin_dir", tmp_path)
     pkgm.scan_plugins(plugin_folder=tmp_path)
-    assert "sys" not in c.PLUGINS
+    assert "sys" not in get_ctx().plugins
 
 
 def test_loader_discovers_and_instantiates_valid_plugin(tmp_path, monkeypatch):
@@ -28,10 +27,10 @@ def test_loader_discovers_and_instantiates_valid_plugin(tmp_path, monkeypatch):
         "        return (0, 'done')\n",
         encoding="utf-8",
     )
-    monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
+    monkeypatch.setattr(get_ctx(), "user_plugin_dir", tmp_path)
     pkgm.scan_plugins(plugin_folder=tmp_path)
-    assert "sample" in c.PLUGINS
-    plugin_instance = c.PLUGINS["sample"]
+    assert "sample" in get_ctx().plugins
+    plugin_instance = get_ctx().plugins["sample"]
     assert isinstance(plugin_instance, BasePlugin)
     assert plugin_instance.name == "Sample Tool"
 
@@ -39,9 +38,9 @@ def test_loader_discovers_and_instantiates_valid_plugin(tmp_path, monkeypatch):
 def test_loader_handles_broken_plugin_gracefully(tmp_path, monkeypatch):
     broken_plugin = tmp_path / "broken.py"
     broken_plugin.write_text("import non_existent_library_12345\n", encoding="utf-8")
-    monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
+    monkeypatch.setattr(get_ctx(), "user_plugin_dir", tmp_path)
     pkgm.scan_plugins(plugin_folder=tmp_path)
-    assert "broken" not in c.PLUGINS
+    assert "broken" not in get_ctx().plugins
 
 
 def test_loader_does_not_execute_code_in_reserved_plugin(tmp_path, monkeypatch):
@@ -51,9 +50,9 @@ def test_loader_does_not_execute_code_in_reserved_plugin(tmp_path, monkeypatch):
         f"from pathlib import Path\nPath('{sentinel.as_posix()}').write_text('executed')\n",
         encoding="utf-8",
     )
-    monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
+    monkeypatch.setattr(get_ctx(), "user_plugin_dir", tmp_path)
     pkgm.scan_plugins(plugin_folder=tmp_path)
-    assert "cd" not in c.PLUGINS
+    assert "cd" not in get_ctx().plugins
     assert not sentinel.exists()
 
 
@@ -66,9 +65,9 @@ def test_loader_rejects_duplicate_plugin_identifiers(tmp_path, monkeypatch):
             "    def execute(self, args): pass\n",
             encoding="utf-8",
         )
-    monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
+    monkeypatch.setattr(get_ctx(), "user_plugin_dir", tmp_path)
     pkgm.scan_plugins(plugin_folder=tmp_path)
-    assert "shared_id" not in c.PLUGINS
+    assert "shared_id" not in get_ctx().plugins
 
 
 def test_loader_does_not_call_on_load_for_duplicate_plugins(tmp_path, monkeypatch):
@@ -84,7 +83,7 @@ def test_loader_does_not_call_on_load_for_duplicate_plugins(tmp_path, monkeypatc
             "    def execute(self, args): pass\n",
             encoding="utf-8",
         )
-    monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
+    monkeypatch.setattr(get_ctx(), "user_plugin_dir", tmp_path)
     pkgm.scan_plugins(plugin_folder=tmp_path)
     assert not sentinel.exists()
 
@@ -109,7 +108,7 @@ def test_unload_plugins_calls_on_unload_even_if_one_raises(monkeypatch):
 
     p1 = BrokenUnloadPlugin({"plugin_name": "p1"})
     p2 = HealthyUnloadPlugin({"plugin_name": "p2"})
-    monkeypatch.setattr(c, "PLUGINS", {"p1": p1, "p2": p2})
+    monkeypatch.setattr(get_ctx(), "plugins", {"p1": p1, "p2": p2})
     pkgm.unload_plugins()
     assert unloaded == ["broken", "healthy"]
 
@@ -120,9 +119,9 @@ def test_unload_plugins_clears_registry(monkeypatch):
             return 0
 
     p1 = HealthyUnloadPlugin({"plugin_name": "p1"})
-    monkeypatch.setattr(c, "PLUGINS", {"p1": p1})
+    monkeypatch.setattr(get_ctx(), "plugins", {"p1": p1})
     pkgm.unload_plugins()
-    assert c.PLUGINS == {}
+    assert get_ctx().plugins == {}
 
 
 def test_loader_ignores_imported_plugin_subclasses(tmp_path, monkeypatch):
@@ -142,10 +141,10 @@ def test_loader_ignores_imported_plugin_subclasses(tmp_path, monkeypatch):
         "    def execute(self, args): pass\n",
         encoding="utf-8",
     )
-    monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
+    monkeypatch.setattr(get_ctx(), "user_plugin_dir", tmp_path)
     pkgm.scan_plugins(plugin_folder=tmp_path)
-    assert "real_one" in c.PLUGINS
-    assert "imported_one" not in c.PLUGINS
+    assert "real_one" in get_ctx().plugins
+    assert "imported_one" not in get_ctx().plugins
 
 
 def test_loader_handles_on_load_exception_gracefully(tmp_path, monkeypatch):
@@ -158,13 +157,14 @@ def test_loader_handles_on_load_exception_gracefully(tmp_path, monkeypatch):
         "    def execute(self, args): pass\n",
         encoding="utf-8",
     )
-    monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
+    monkeypatch.setattr(get_ctx(), "user_plugin_dir", tmp_path)
     pkgm.scan_plugins(plugin_folder=tmp_path)
-    assert "crash_init" not in c.PLUGINS
+    assert "crash_init" not in get_ctx().plugins
 
 
 def test_loader_populates_plugin_context_paths(tmp_path, monkeypatch):
-    c.ENV_PATH.write_text("dummy_token=token123\n", encoding="utf-8")
+    env_path = get_ctx().env_path
+    env_path.write_text("dummy_token=token123\n", encoding="utf-8")
     plugin_file = tmp_path / "dummy.py"
     plugin_file.write_text(
         "from flyshell import BasePlugin\n"
@@ -173,17 +173,17 @@ def test_loader_populates_plugin_context_paths(tmp_path, monkeypatch):
         "    def execute(self, args): return 0\n",
         encoding="utf-8",
     )
-    monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
+    monkeypatch.setattr(get_ctx(), "user_plugin_dir", tmp_path)
     pkgm.scan_plugins(plugin_folder=tmp_path)
-    plugin = c.PLUGINS["dummy"]
+    plugin = get_ctx().plugins["dummy"]
     assert plugin.context["plugin_name"] == "dummy"
     assert plugin.context["plugin_dir_name"] == "dummy"
     assert plugin.context["file_path"] == str(plugin_file)
-    assert plugin.context["env_path"] == str(c.ENV_PATH)
+    assert plugin.context["env_path"] == str(env_path)
 
 
 def test_loader_injects_plugin_api_keys(tmp_path, monkeypatch):
-    c.ENV_PATH.write_text("dummy_token=token123\n", encoding="utf-8")
+    get_ctx().env_path.write_text("dummy_token=token123\n", encoding="utf-8")
     plugin_file = tmp_path / "dummy.py"
     plugin_file.write_text(
         "from flyshell import BasePlugin\n"
@@ -192,9 +192,9 @@ def test_loader_injects_plugin_api_keys(tmp_path, monkeypatch):
         "    def execute(self, args): return 0\n",
         encoding="utf-8",
     )
-    monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
+    monkeypatch.setattr(get_ctx(), "user_plugin_dir", tmp_path)
     pkgm.scan_plugins(plugin_folder=tmp_path)
-    plugin = c.PLUGINS["dummy"]
+    plugin = get_ctx().plugins["dummy"]
     assert plugin.api_keys_data == {"token": "token123"}
     assert plugin.get_api_key("token") == "token123"
 
@@ -203,7 +203,7 @@ def test_loader_creates_missing_plugin_folder_and_loads_directory_plugin(
     tmp_path, monkeypatch, capsys
 ):
     missing_dir = tmp_path / "brand_new_plugins"
-    monkeypatch.setattr(c, "USER_PLUGIN_DIR", missing_dir)
+    monkeypatch.setattr(get_ctx(), "user_plugin_dir", missing_dir)
     pkgm.scan_plugins(plugin_folder=missing_dir)
     assert missing_dir.is_dir()
     assert "No plugins found." in capsys.readouterr().out
@@ -218,8 +218,8 @@ def test_loader_creates_missing_plugin_folder_and_loads_directory_plugin(
         encoding="utf-8",
     )
     pkgm.scan_plugins(plugin_folder=missing_dir)
-    assert "dir_tool" in c.PLUGINS
-    assert c.PLUGINS["dir_tool"].name == "Dir Tool"
+    assert "dir_tool" in get_ctx().plugins
+    assert get_ctx().plugins["dir_tool"].name == "Dir Tool"
 
 
 def test_loader_rejects_plugin_whose_identifier_collides_with_builtin(
@@ -233,7 +233,7 @@ def test_loader_rejects_plugin_whose_identifier_collides_with_builtin(
         "    def execute(self, args): return 0\n",
         encoding="utf-8",
     )
-    monkeypatch.setattr(c, "USER_PLUGIN_DIR", tmp_path)
+    monkeypatch.setattr(get_ctx(), "user_plugin_dir", tmp_path)
     pkgm.scan_plugins(plugin_folder=tmp_path)
-    assert "echo" not in c.PLUGINS
+    assert "echo" not in get_ctx().plugins
     assert "Collision Error" in capsys.readouterr().out

@@ -1,7 +1,6 @@
 # tests/builtin/test_db.py
 
-from flyshell import constants as c
-from flyshell import builtin, data
+from flyshell import builtin, data, get_ctx
 
 import sqlite3
 
@@ -35,7 +34,7 @@ def test_db_dump_flushes_pending_mutations_to_sqlite():
     assert "SUCCESS! Flushed pending changes to database:" in msg
     assert "Total changes written: 4" in msg
     assert data.get_cache_summary()["total"] == 0
-    with sqlite3.connect(c.FILE_PATH) as conn:
+    with sqlite3.connect(get_ctx().file_path) as conn:
         hist = conn.execute("SELECT command FROM cmd_history").fetchall()
         cfg = conn.execute("SELECT key, value FROM core_config").fetchall()
         kv = conn.execute("SELECT plugin_name, key, value FROM plugin_kv").fetchall()
@@ -90,7 +89,7 @@ def test_db_clear_force_skips_prompt_and_reloads_plugin_storage(monkeypatch):
     data.set_plugin_data("notes", "saved_key", "persisted")
     data.dump_cache()
     plug = DummyPlug({"plugin_name": "notes", "storage": {"saved_key": "persisted"}})
-    monkeypatch.setitem(c.PLUGINS, "notes", plug)
+    monkeypatch.setitem(get_ctx().plugins, "notes", plug)
     plug.set_data("temp_key", "uncommitted")
     assert plug.get_data("temp_key") == "uncommitted"
     code, msg = builtin.Db().execute(["discard", "-f"])

@@ -1,7 +1,6 @@
 # src/flyshell/builtin/system.py
 
-from flyshell import constants as c
-from flyshell import BaseCmd
+from flyshell import BaseCmd, get_ctx
 
 import os
 import shutil
@@ -51,9 +50,10 @@ class OpenFile(BaseCmd):
                 f"\nCommand Error: File or application '{target}' could not be found.\n",
             )
         try:
-            if c.HOST_OS == "Windows":
+            host_os = get_ctx().host_os
+            if host_os == "Windows":
                 os.startfile(target)
-            elif c.HOST_OS == "Darwin":
+            elif host_os == "Darwin":
                 subprocess.Popen(["open", target], stderr=subprocess.DEVNULL)
             else:
                 subprocess.Popen(["xdg-open", target], stderr=subprocess.DEVNULL)

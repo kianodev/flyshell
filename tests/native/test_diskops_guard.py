@@ -1,6 +1,6 @@
 # tests/native/test_diskops_guard.py
 
-from flyshell import constants as c
+from flyshell import get_ctx
 from flyshell.native import diskops_guard as guard
 
 from pathlib import Path
@@ -14,9 +14,10 @@ def test_validate_flyshell_target_blocks_protected_dirs(tmp_path, monkeypatch):
     for d in (app_dir, pkg_root, proj_root):
         d.mkdir()
 
-    monkeypatch.setattr(c, "APP_DIR", app_dir)
-    monkeypatch.setattr(c, "PACKAGE_ROOT", pkg_root)
-    monkeypatch.setattr(c, "PROJECT_ROOT", proj_root)
+    ctx = get_ctx()
+    monkeypatch.setattr(ctx, "app_dir", app_dir)
+    monkeypatch.setattr(ctx, "package_root", pkg_root)
+    monkeypatch.setattr(ctx, "project_root", proj_root)
 
     # Exact protected dir and nested child are blocked
     res_exact = guard.validate_flyshell_target(app_dir.resolve(), "app", label="Source")
@@ -58,12 +59,12 @@ def test_validate_delete_target_blocks_os_dirs_windows_and_posix(tmp_path, monke
     fake_home.mkdir(parents=True)
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: fake_home))
 
-    monkeypatch.setattr(c, "HOST_OS", "Linux")
+    monkeypatch.setattr(get_ctx(), "host_os", "Linux")
     res_etc = guard.validate_delete_target(Path("/etc").resolve(), "/etc")
     assert res_etc is not None
     assert "protected operating system directory" in res_etc[1]
 
-    monkeypatch.setattr(c, "HOST_OS", "Windows")
+    monkeypatch.setattr(get_ctx(), "host_os", "Windows")
     monkeypatch.setenv("SystemDrive", "C:")
     res_win = guard.validate_delete_target(Path("C:\\Windows").resolve(), "C:\\Windows")
     assert res_win is not None

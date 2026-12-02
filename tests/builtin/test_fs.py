@@ -1,7 +1,7 @@
 # tests/builtin/test_fs.py
 
 from flyshell import constants as c
-from flyshell import builtin, data, misc
+from flyshell import builtin, data, get_ctx, misc
 
 
 def test_fs_dispatches_version():
@@ -33,7 +33,7 @@ def test_fs_info_displays_system_details():
     assert code == 0
     assert "Flyshell System Information:" in msg
     assert c.VERSION in msg
-    assert c.HOST_OS in msg
+    assert get_ctx().host_os in msg
 
 
 def test_fs_season_inactive_and_active(monkeypatch):
@@ -54,7 +54,7 @@ def test_fs_season_inactive_and_active(monkeypatch):
 def test_fs_status_displays_runtime_metrics(monkeypatch):
     data.set_auth("kiano", "hash", "salt")
     data.append_history("fs status", "2026-01-01T00:00:00Z")
-    monkeypatch.setattr(c, "SESSION_CMD_COUNT", 7)
+    monkeypatch.setattr(get_ctx(), "session_cmd_count", 7)
 
     code, msg = builtin.Fs().execute(["status"])
     assert code == 0

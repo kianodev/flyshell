@@ -1,35 +1,34 @@
 # src/flyshell/pkgm/keys.py
 
-from flyshell import constants as c
-from flyshell import data
+from flyshell import data, get_ctx
 
 from pathlib import Path
 
 
 def _resolve_plugin_dir_name(target_name: str) -> tuple[str, object | None]:
     target_lower = target_name.strip().lower()
-    if hasattr(c, "PLUGINS"):
-        if target_lower in c.PLUGINS:
-            plugin = c.PLUGINS[target_lower]
-            dir_name = plugin.context.get("plugin_dir_name") or target_lower
-            dir_name = (
-                Path(dir_name).stem
-                if "\\" in str(dir_name) or "/" in str(dir_name)
-                else str(dir_name)
+    plugins = get_ctx().plugins
+    if target_lower in plugins:
+        plugin = plugins[target_lower]
+        dir_name = plugin.context.get("plugin_dir_name") or target_lower
+        dir_name = (
+            Path(dir_name).stem
+            if "\\" in str(dir_name) or "/" in str(dir_name)
+            else str(dir_name)
+        )
+        return (dir_name, plugin)
+    for cmd_name, plugin in plugins.items():
+        p_display = getattr(plugin, "name", "").lower()
+        p_dir = str(plugin.context.get("plugin_dir_name", "")).lower()
+        p_dir_clean = Path(p_dir).stem
+        if target_lower in (cmd_name.lower(), p_display, p_dir, p_dir_clean):
+            resolved_dir = plugin.context.get("plugin_dir_name") or cmd_name
+            resolved_dir = (
+                Path(resolved_dir).stem
+                if "\\" in str(resolved_dir) or "/" in str(resolved_dir)
+                else str(resolved_dir)
             )
-            return (dir_name, plugin)
-        for cmd_name, plugin in c.PLUGINS.items():
-            p_display = getattr(plugin, "name", "").lower()
-            p_dir = str(plugin.context.get("plugin_dir_name", "")).lower()
-            p_dir_clean = Path(p_dir).stem
-            if target_lower in (cmd_name.lower(), p_display, p_dir, p_dir_clean):
-                resolved_dir = plugin.context.get("plugin_dir_name") or cmd_name
-                resolved_dir = (
-                    Path(resolved_dir).stem
-                    if "\\" in str(resolved_dir) or "/" in str(resolved_dir)
-                    else str(resolved_dir)
-                )
-                return (resolved_dir, plugin)
+            return (resolved_dir, plugin)
     return (target_name.strip(), None)
 
 
@@ -41,12 +40,11 @@ def get_plugin_api_keys(plugin_name_or_dir: str) -> dict[str, str]:
         f"{plugin_name_or_dir.strip().lower()}_",
     }
     other_prefixes = set()
-    if hasattr(c, "PLUGINS"):
-        for cmd_name, plugin in c.PLUGINS.items():
-            other_dir = str(plugin.context.get("plugin_dir_name") or cmd_name).lower()
-            for candidate in (f"{other_dir}_", f"{cmd_name.lower()}_"):
-                if candidate not in prefixes:
-                    other_prefixes.add(candidate)
+    for cmd_name, plugin in get_ctx().plugins.items():
+        other_dir = str(plugin.context.get("plugin_dir_name") or cmd_name).lower()
+        for candidate in (f"{other_dir}_", f"{cmd_name.lower()}_"):
+            if candidate not in prefixes:
+                other_prefixes.add(candidate)
     plugin_keys = {}
     for raw_k, val in all_env.items():
         k_lower = raw_k.lower()
@@ -130,11 +128,12 @@ def remove_plugin_api_key(plugin_name: str, key_name: str) -> tuple[int, str]:
 
 
 def check_plugin_api_keys() -> None:
-    if not c.PLUGINS:
+    plugins = get_ctx().plugins
+    if not plugins:
         return
     print("\nFlyshell will now check plugin API keys.")
     has_keys_to_report = False
-    for identifier, plugin in c.PLUGINS.items():
+    for identifier, plugin in plugins.items():
         required_keys = getattr(plugin, "api_keys", None) or []
         configured_keys = getattr(plugin, "api_keys_data", {})
         dir_name = plugin.context.get("plugin_dir_name", identifier)

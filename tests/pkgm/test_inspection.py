@@ -1,7 +1,6 @@
 # tests/pkgm/test_inspection.py
 
-from flyshell import constants as c
-from flyshell import pkgm
+from flyshell import get_ctx, pkgm
 
 from unittest.mock import MagicMock, patch
 
@@ -60,7 +59,7 @@ def test_verify_plugin_dependencies_mixed(monkeypatch):
 
 
 def test_check_all_plugin_dependencies_empty(capsys):
-    with patch.dict(c.PLUGINS, {}, clear=True):
+    with patch.dict(get_ctx().plugins, {}, clear=True):
         result = pkgm.check_all_plugin_dependencies()
         assert result == {}
         assert capsys.readouterr().out == ""
@@ -68,7 +67,7 @@ def test_check_all_plugin_dependencies_empty(capsys):
 
 def test_check_all_plugin_dependencies_no_deps_declared(capsys):
     plugin = DummyPlugin(name="CleanPlugin", libs=[])
-    with patch.dict(c.PLUGINS, {"clean": plugin}, clear=True):
+    with patch.dict(get_ctx().plugins, {"clean": plugin}, clear=True):
         result = pkgm.check_all_plugin_dependencies()
         assert result == {}
         assert (
@@ -83,7 +82,7 @@ def test_check_all_plugin_dependencies_returns_missing_map(monkeypatch):
 
     monkeypatch.setattr("importlib.util.find_spec", fake_find_spec)
     plugin = DummyPlugin(name="DataPlugin", libs=["numpy", "aura", "yis"])
-    with patch.dict(c.PLUGINS, {"data_plug": plugin}, clear=True):
+    with patch.dict(get_ctx().plugins, {"data_plug": plugin}, clear=True):
         assert pkgm.check_all_plugin_dependencies() == {"data_plug": ["aura", "yis"]}
 
 
@@ -93,7 +92,7 @@ def test_check_all_plugin_dependencies_prints_install_instructions(capsys, monke
 
     monkeypatch.setattr("importlib.util.find_spec", fake_find_spec)
     plugin = DummyPlugin(name="DataPlugin", libs=["numpy", "aura"])
-    with patch.dict(c.PLUGINS, {"data_plug": plugin}, clear=True):
+    with patch.dict(get_ctx().plugins, {"data_plug": plugin}, clear=True):
         pkgm.check_all_plugin_dependencies()
         out = capsys.readouterr().out
         assert "✅ numpy - Dependency found" in out

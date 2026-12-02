@@ -1,14 +1,17 @@
 # src/flyshell/data/env.py
 
 from pathlib import Path
-from flyshell import constants as c
+from flyshell import get_ctx
 
 
 def get_env_path() -> Path:
-    primary = c.APP_DIR / "flyshell_keys.env"
+    ctx = get_ctx()
+    assert ctx.env_path is not None
+    assert ctx.app_dir is not None
+    primary = ctx.env_path
     if primary.exists():
         return primary
-    fallback = c.APP_DIR / ".env"
+    fallback = ctx.app_dir / ".env"
     if fallback.exists():
         return fallback
     return primary

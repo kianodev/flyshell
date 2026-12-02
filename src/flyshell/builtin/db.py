@@ -1,7 +1,6 @@
 # src/flyshell/builtin/db.py
 
-from flyshell import constants as c
-from flyshell import BaseCmd, ParentCmd, data
+from flyshell import BaseCmd, ParentCmd, data, get_ctx
 
 
 class DbClear(BaseCmd):
@@ -33,7 +32,7 @@ class DbClear(BaseCmd):
             if choice != "y":
                 return (1, "\nAction cancelled.\n")
         discarded = data.clear_cache()
-        for plugin in c.PLUGINS.values():
+        for plugin in get_ctx().plugins.values():
             if hasattr(plugin, "load_storage"):
                 plugin.load_storage()
         lines = [
@@ -58,6 +57,7 @@ class DbDel(BaseCmd):
         if len(args) < 1:
             return (1, "\nCommand Error: 'db del' requires a target.\n")
         target = args[0].lower()
+        plugins = get_ctx().plugins
         match target:
             case "history":
                 choice = (
@@ -89,10 +89,10 @@ class DbDel(BaseCmd):
                 if choice == "y":
                     if data.purge_plugin(plugin_name):
                         data.dump_cache()
-                        if plugin_name in c.PLUGINS and hasattr(
-                            c.PLUGINS[plugin_name], "load_storage"
+                        if plugin_name in plugins and hasattr(
+                            plugins[plugin_name], "load_storage"
                         ):
-                            c.PLUGINS[plugin_name].load_storage()
+                            plugins[plugin_name].load_storage()
                         return (
                             0,
                             f"\nPlugin '{plugin_name}' and its storage purged successfully.\n",
@@ -114,7 +114,7 @@ class DbDel(BaseCmd):
                     data.clear_history()
                     data.purge_all_plugin_data()
                     data.dump_cache()
-                    for plugin in c.PLUGINS.values():
+                    for plugin in plugins.values():
                         if hasattr(plugin, "load_storage"):
                             plugin.load_storage()
                     return (0, "\nAll non-auth system data purged successfully.\n")

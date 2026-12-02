@@ -1,14 +1,13 @@
 # tests/data/test_db_manager.py
 
-from flyshell import constants as c
-from flyshell import data
+from flyshell import data, get_ctx
 
 import sqlite3
 
 
 def test_database_initialises_with_user_version():
     data.initialise()
-    with sqlite3.connect(c.FILE_PATH) as conn:
+    with sqlite3.connect(get_ctx().file_path) as conn:
         version = conn.execute("PRAGMA user_version;").fetchone()[0]
     assert version == 1
 

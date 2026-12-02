@@ -1,7 +1,6 @@
 # tests/builtin/test_system.py
 
-from flyshell import constants as c
-from flyshell import builtin
+from flyshell import builtin, get_ctx
 
 import os
 import subprocess
@@ -85,7 +84,7 @@ def test_open_local_file_on_linux_calls_xdg_open(tmp_path, monkeypatch):
     sample.write_text("hi", encoding="utf-8")
     launched = []
 
-    monkeypatch.setattr(c, "HOST_OS", "Linux")
+    monkeypatch.setattr(get_ctx(), "host_os", "Linux")
     monkeypatch.setattr(subprocess, "Popen", lambda cmd, **kwargs: launched.append(cmd))
 
     code, msg = builtin.OpenFile().execute([str(sample)])
@@ -96,7 +95,7 @@ def test_open_local_file_on_linux_calls_xdg_open(tmp_path, monkeypatch):
 
 def test_open_url_on_darwin_calls_open(monkeypatch):
     launched = []
-    monkeypatch.setattr(c, "HOST_OS", "Darwin")
+    monkeypatch.setattr(get_ctx(), "host_os", "Darwin")
     monkeypatch.setattr(subprocess, "Popen", lambda cmd, **kwargs: launched.append(cmd))
 
     code, msg = builtin.OpenFile().execute(["https://example.com"])
@@ -107,7 +106,7 @@ def test_open_url_on_darwin_calls_open(monkeypatch):
 
 def test_open_binary_on_windows_calls_startfile(monkeypatch):
     started = []
-    monkeypatch.setattr(c, "HOST_OS", "Windows")
+    monkeypatch.setattr(get_ctx(), "host_os", "Windows")
     monkeypatch.setattr("shutil.which", lambda name: "C:\\Windows\\notepad.exe")
     monkeypatch.setattr(
         os, "startfile", lambda target: started.append(target), raising=False
@@ -120,7 +119,7 @@ def test_open_binary_on_windows_calls_startfile(monkeypatch):
 
 
 def test_open_launch_exception_returns_system_error(monkeypatch):
-    monkeypatch.setattr(c, "HOST_OS", "Linux")
+    monkeypatch.setattr(get_ctx(), "host_os", "Linux")
 
     def raise_popen(*args, **kwargs):
         raise OSError("no display")

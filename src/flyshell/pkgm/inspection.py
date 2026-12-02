@@ -1,6 +1,6 @@
 # src/flyshell/pkgm/inspection.py
 
-from flyshell import constants as c
+from flyshell import get_ctx
 
 from typing import Any, Dict, List, Tuple
 import importlib.util
@@ -27,12 +27,13 @@ def verify_plugin_dependencies(plugin: Any) -> Tuple[List[str], List[str]]:
 
 
 def check_all_plugin_dependencies() -> Dict[str, List[str]]:
-    if not c.PLUGINS:
+    plugins = get_ctx().plugins
+    if not plugins:
         return {}
     print("\nFlyshell will now check plugin third-party dependencies.")
     plugins_with_deps = False
     all_missing: Dict[str, List[str]] = {}
-    for identifier, plugin in c.PLUGINS.items():
+    for identifier, plugin in plugins.items():
         declared = getattr(plugin, "third_pty_libs", None) or []
         if not declared:
             continue

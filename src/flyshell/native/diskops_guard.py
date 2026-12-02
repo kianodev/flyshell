@@ -1,6 +1,6 @@
 # src/flyshell/native/diskops_guard.py
 
-from flyshell import constants as c
+from flyshell import get_ctx
 
 from pathlib import Path
 import os
@@ -9,12 +9,7 @@ import os
 def validate_flyshell_target(
     target_path: Path, raw_target: str, label: str = "Target"
 ) -> tuple[int, str] | None:
-    flyshell_dirs = [
-        c.APP_DIR.resolve(),
-        c.PACKAGE_ROOT.resolve(),
-        c.PROJECT_ROOT.resolve(),
-    ]
-    for protected in flyshell_dirs:
+    for protected in get_ctx().protected_dirs():
         if target_path == protected or target_path.is_relative_to(protected):
             return (
                 1,
@@ -38,7 +33,7 @@ def validate_delete_target(
         Path.home().parent.resolve(),
         Path.home().resolve(),
     ]
-    if c.HOST_OS == "Windows":
+    if get_ctx().host_os == "Windows":
         system_drive = os.environ.get("SystemDrive", "C:")
         critical_system_dirs.extend(
             [

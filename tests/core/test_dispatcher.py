@@ -1,7 +1,6 @@
 # tests/core/test_dispatcher.py
 
-from flyshell import constants as c
-from flyshell import BaseCmd, BasePlugin, core, data
+from flyshell import BaseCmd, BasePlugin, core, data, get_ctx
 
 import pytest
 
@@ -108,8 +107,9 @@ def test_execute_single_help_and_docs_flags_for_plugins(monkeypatch, capsys):
     class BarePlugin:
         pass
 
-    monkeypatch.setitem(c.PLUGINS, "doctool", DocPlugin({"plugin_name": "doctool"}))
-    monkeypatch.setitem(c.PLUGINS, "bare", BarePlugin())
+    plugins = get_ctx().plugins
+    monkeypatch.setitem(plugins, "doctool", DocPlugin({"plugin_name": "doctool"}))
+    monkeypatch.setitem(plugins, "bare", BarePlugin())
 
     assert core.execute_single("doctool -h") == 0
     assert "Plugin: DocTool" in capsys.readouterr().out
@@ -179,11 +179,11 @@ def test_core_blocks_plugin_execution_when_keys_missing(monkeypatch, capsys):
         "plugin_name": "broken_keys",
         "plugin_dir_name": "broken_keys",
         "file_path": None,
-        "env_path": str(c.ENV_PATH),
+        "env_path": str(get_ctx().env_path),
         "api_keys": {},
     }
     instance = IncompletePlugin(ctx)
-    monkeypatch.setitem(c.PLUGINS, "broken_keys", instance)
+    monkeypatch.setitem(get_ctx().plugins, "broken_keys", instance)
     exit_code = core.execute_single("broken_keys")
     assert exit_code == 1
     assert instance.executed is False
@@ -204,7 +204,7 @@ def test_core_allows_case_insensitive_required_keys(monkeypatch):
             "api_keys": {"api_token": "secret_123"},
         }
     )
-    monkeypatch.setitem(c.PLUGINS, "caseplug", instance)
+    monkeypatch.setitem(get_ctx().plugins, "caseplug", instance)
     assert core.execute_single("caseplug") == 0
 
 
@@ -215,7 +215,9 @@ def test_execute_single_blocks_plugin_missing_dependencies(monkeypatch, capsys):
         def execute(self, args):
             return 0
 
-    monkeypatch.setitem(c.PLUGINS, "depplug", DepPlugin({"plugin_name": "depplug"}))
+    monkeypatch.setitem(
+        get_ctx().plugins, "depplug", DepPlugin({"plugin_name": "depplug"})
+    )
     assert core.execute_single("depplug") == 1
     out = capsys.readouterr().out
     assert "Missing dependency/dependencies: nonexistent_pkg_xyz" in out
@@ -233,7 +235,7 @@ def test_execute_single_plugin_exceptions_and_storage_autosave(monkeypatch, caps
             return 0
 
     plugin = StatefulPlugin({"plugin_name": "stateful", "storage": {}})
-    monkeypatch.setitem(c.PLUGINS, "stateful", plugin)
+    monkeypatch.setitem(get_ctx().plugins, "stateful", plugin)
 
     assert core.execute_single("stateful notimpl") == 1
     assert "has not implemented the execute method" in capsys.readouterr().out
@@ -266,7 +268,7 @@ def test_execute_single_does_not_unload_plugin(monkeypatch):
 
     monkeypatch.setattr(core.dispatcher, "log", lambda cmd: None)
     plugin = LifecyclePlugin({"plugin_name": "life"})
-    monkeypatch.setattr(c, "PLUGINS", {"life": plugin})
+    monkeypatch.setattr(get_ctx(), "plugins", {"life": plugin})
     code = core.execute_single("life")
     assert code == 0
     assert events == ["load", "execute"]

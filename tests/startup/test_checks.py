@@ -1,7 +1,7 @@
 # tests/startup/test_checks.py
 
 from flyshell import constants as c
-from flyshell import BaseCmd, ParentCmd, core, native, startup
+from flyshell import BaseCmd, ParentCmd, core, get_ctx, native, startup
 from flyshell.core import registry
 
 import importlib.metadata
@@ -109,7 +109,7 @@ def test_check_registry_detects_collision_and_invalid_cmd(monkeypatch, capsys):
 
 
 def test_check_environment_supported(monkeypatch, capsys):
-    monkeypatch.setattr(c, "HOST_OS", "Linux")
+    monkeypatch.setattr(get_ctx(), "host_os", "Linux")
     monkeypatch.setattr(c, "SUPPORTED_PYTHON", (3, 10))
 
     assert startup.check_environment() is True
@@ -117,7 +117,7 @@ def test_check_environment_supported(monkeypatch, capsys):
 
 
 def test_check_environment_unsupported_os(monkeypatch, capsys):
-    monkeypatch.setattr(c, "HOST_OS", "FreeBSD")
+    monkeypatch.setattr(get_ctx(), "host_os", "FreeBSD")
 
     assert startup.check_environment() is False
     out = capsys.readouterr().out
@@ -126,7 +126,7 @@ def test_check_environment_unsupported_os(monkeypatch, capsys):
 
 
 def test_check_environment_unsupported_python_version(monkeypatch, capsys):
-    monkeypatch.setattr(c, "HOST_OS", "Linux")
+    monkeypatch.setattr(get_ctx(), "host_os", "Linux")
     monkeypatch.setattr(c, "SUPPORTED_PYTHON", (99, 0))
 
     assert startup.check_environment() is False
@@ -162,9 +162,10 @@ def test_check_metadata_not_installed(monkeypatch, capsys):
 def test_check_storage_healthy(tmp_path, monkeypatch, capsys):
     app_dir = tmp_path / "Flyshell"
     db_file = app_dir / "flyshell.db"
-    monkeypatch.setattr(c, "APP_DIR", app_dir)
-    monkeypatch.setattr(c, "FILE_PATH", db_file)
-    monkeypatch.setattr(c, "INITIALISED", set())
+    ctx = get_ctx()
+    monkeypatch.setattr(ctx, "app_dir", app_dir)
+    monkeypatch.setattr(ctx, "file_path", db_file)
+    monkeypatch.setattr(ctx, "initialised_dbs", set())
 
     assert startup.check_storage() is True
     out = capsys.readouterr().out
@@ -179,9 +180,10 @@ def test_check_storage_corrupt_database_returns_false(tmp_path, monkeypatch, cap
     db_file = app_dir / "flyshell.db"
     db_file.write_bytes(b"not a valid sqlite database")
 
-    monkeypatch.setattr(c, "APP_DIR", app_dir)
-    monkeypatch.setattr(c, "FILE_PATH", db_file)
-    monkeypatch.setattr(c, "INITIALISED", set())
+    ctx = get_ctx()
+    monkeypatch.setattr(ctx, "app_dir", app_dir)
+    monkeypatch.setattr(ctx, "file_path", db_file)
+    monkeypatch.setattr(ctx, "initialised_dbs", set())
 
     assert startup.check_storage() is False
     out = capsys.readouterr().out
@@ -190,7 +192,7 @@ def test_check_storage_corrupt_database_returns_false(tmp_path, monkeypatch, cap
 
 def test_check_storage_unwritable_dir_returns_false(tmp_path, monkeypatch, capsys):
     app_dir = tmp_path / "Flyshell"
-    monkeypatch.setattr(c, "APP_DIR", app_dir)
+    monkeypatch.setattr(get_ctx(), "app_dir", app_dir)
     monkeypatch.setattr(startup.checks.os, "access", lambda path, mode: False)
 
     assert startup.check_storage() is False
@@ -225,7 +227,7 @@ def test_check_optional_features_all_available(tmp_path, monkeypatch, capsys):
     class _FakeDist:
         version = "1.0.0"
 
-    monkeypatch.setattr(c, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(get_ctx(), "project_root", tmp_path)
     monkeypatch.setattr("importlib.util.find_spec", lambda name: object())
     monkeypatch.setattr(importlib.metadata, "distribution", lambda name: _FakeDist())
     monkeypatch.setattr(core, "check_readline", lambda: True)
@@ -260,7 +262,7 @@ def test_check_optional_features_all_unavailable(tmp_path, monkeypatch, capsys):
     def _missing_dist(name):
         raise importlib.metadata.PackageNotFoundError(name)
 
-    monkeypatch.setattr(c, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(get_ctx(), "project_root", tmp_path)
     monkeypatch.setattr("importlib.util.find_spec", lambda name: None)
     monkeypatch.setattr(importlib.metadata, "distribution", _missing_dist)
     monkeypatch.setattr(core, "check_readline", lambda: False)

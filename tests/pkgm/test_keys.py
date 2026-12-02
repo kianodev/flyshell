@@ -1,14 +1,13 @@
 # tests/pkgm/test_keys.py
 
-from flyshell import constants as c
-from flyshell import BasePlugin, data, pkgm
+from flyshell import BasePlugin, data, get_ctx, pkgm
 
 import pytest
 
 
 @pytest.fixture
 def env_file():
-    return c.ENV_PATH
+    return get_ctx().env_path
 
 
 def test_get_plugin_api_keys_filters_by_plugin_prefix(env_file):
@@ -93,7 +92,7 @@ def test_set_plugin_api_key_resolves_plugin_identifier(env_file, monkeypatch):
         "env_path": str(env_file),
         "api_keys": {},
     }
-    monkeypatch.setitem(c.PLUGINS, "weather", AliasedPlugin(ctx))
+    monkeypatch.setitem(get_ctx().plugins, "weather", AliasedPlugin(ctx))
     code, _ = pkgm.set_plugin_api_key("weather", "api_key", "secret123")
     assert code == 0
     assert "weather_folder_API_KEY=secret123" in env_file.read_text(encoding="utf-8")
@@ -115,7 +114,7 @@ def test_remove_plugin_api_key_resolves_plugin_identifier(env_file, monkeypatch)
         "env_path": str(env_file),
         "api_keys": {},
     }
-    monkeypatch.setitem(c.PLUGINS, "weather", AliasedPlugin(ctx))
+    monkeypatch.setitem(get_ctx().plugins, "weather", AliasedPlugin(ctx))
     code, _ = pkgm.remove_plugin_api_key("weather", "api_key")
     assert code == 0
     assert "weather_folder_API_KEY" not in env_file.read_text(encoding="utf-8")
@@ -133,8 +132,9 @@ def test_get_plugin_api_keys_avoids_prefix_collision(env_file, monkeypatch):
 
     p1 = DummyPlugin({"plugin_name": "weather", "plugin_dir_name": "weather"})
     p2 = DummyPlugin({"plugin_name": "weather_pro", "plugin_dir_name": "weather_pro"})
-    monkeypatch.setitem(c.PLUGINS, "weather", p1)
-    monkeypatch.setitem(c.PLUGINS, "weather_pro", p2)
+    plugins = get_ctx().plugins
+    monkeypatch.setitem(plugins, "weather", p1)
+    monkeypatch.setitem(plugins, "weather_pro", p2)
     assert pkgm.get_plugin_api_keys("weather") == {"api_key": "base_secret"}
     assert pkgm.get_plugin_api_keys("weather_pro") == {"api_key": "pro_secret"}
 
@@ -150,7 +150,7 @@ def test_resolve_plugin_dir_name_by_display_name_and_nested_path(monkeypatch):
     inst = DisplayPlugin(
         {"plugin_name": "sweather", "plugin_dir_name": "plugins/weather_pkg"}
     )
-    monkeypatch.setitem(c.PLUGINS, "sweather", inst)
+    monkeypatch.setitem(get_ctx().plugins, "sweather", inst)
 
     dir_name, resolved = pkgm.keys._resolve_plugin_dir_name("Super Weather")
     assert dir_name == "weather_pkg"
@@ -175,7 +175,7 @@ def test_check_plugin_api_keys_startup_report(monkeypatch, capsys):
             "api_keys": {"req_key": "123", "extra_opt": "abc"},
         }
     )
-    monkeypatch.setitem(c.PLUGINS, "keyed", inst)
+    monkeypatch.setitem(get_ctx().plugins, "keyed", inst)
     pkgm.check_plugin_api_keys()
     out = capsys.readouterr().out
     assert "req_key - Key found [Required]" in out

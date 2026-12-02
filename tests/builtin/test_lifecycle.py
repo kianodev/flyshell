@@ -1,7 +1,6 @@
 # tests/builtin/test_lifecycle.py
 
-from flyshell import constants as c
-from flyshell import builtin
+from flyshell import builtin, get_ctx
 
 import os
 import signal
@@ -32,7 +31,7 @@ def test_kill_cancelled_returns_error_code(monkeypatch):
 
 def test_reboot_posix_calls_execv_with_python_executable(monkeypatch):
     exec_calls = []
-    monkeypatch.setattr(c, "HOST_OS", "Linux")
+    monkeypatch.setattr(get_ctx(), "host_os", "Linux")
     monkeypatch.setattr(sys, "argv", ["-m", "flyshell"])
     monkeypatch.setattr(os, "execv", lambda exe, args: exec_calls.append((exe, args)))
 
@@ -43,7 +42,7 @@ def test_reboot_posix_calls_execv_with_python_executable(monkeypatch):
 
 def test_reboot_posix_direct_script_omits_python_prefix(monkeypatch):
     exec_calls = []
-    monkeypatch.setattr(c, "HOST_OS", "Darwin")
+    monkeypatch.setattr(get_ctx(), "host_os", "Darwin")
     monkeypatch.setattr(sys, "argv", ["/usr/local/bin/flyshell", "--flag"])
     monkeypatch.setattr(os, "execv", lambda exe, args: exec_calls.append((exe, args)))
 
@@ -60,7 +59,7 @@ def test_reboot_windows_runs_subprocess_and_restores_sigint(monkeypatch):
     class DummyProc:
         returncode = 0
 
-    monkeypatch.setattr(c, "HOST_OS", "Windows")
+    monkeypatch.setattr(get_ctx(), "host_os", "Windows")
     monkeypatch.setattr(sys, "argv", ["flyshell.exe"])
     monkeypatch.setattr(
         signal,

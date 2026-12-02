@@ -1,7 +1,7 @@
 # src/flyshell/pkgm/loader.py
 
 from flyshell import constants as c
-from flyshell import BasePlugin, data
+from flyshell import BasePlugin, data, get_ctx
 from flyshell.pkgm import keys
 
 from pathlib import Path
@@ -11,8 +11,14 @@ import sys
 
 
 def scan_plugins(plugin_folder: str | Path | None = None) -> None:
-    folder = Path(plugin_folder) if plugin_folder else c.USER_PLUGIN_DIR
-    c.PLUGINS.clear()
+    ctx = get_ctx()
+    if not ctx.reserved_names:
+        from flyshell.core.registry import COMMAND_REGISTRY
+
+        ctx.reserved_names = set(COMMAND_REGISTRY.keys())
+    folder = Path(plugin_folder) if plugin_folder else ctx.user_plugin_dir
+    assert folder is not None
+    ctx.plugins.clear()
     if not folder.exists():
         folder.mkdir(parents=True, exist_ok=True)
         print("\nNo plugins found.")
@@ -34,7 +40,7 @@ def scan_plugins(plugin_folder: str | Path | None = None) -> None:
                 default_name = item.name
         if not file_path or not default_name:
             continue
-        if default_name in c.RESERVED_NAMES:
+        if default_name in ctx.reserved_names:
             print(
                 f"\n⚠️ Collision Error - Plugin '{default_name}' conflicts with a built-in Flyshell command and will not be loaded."
             )
@@ -53,14 +59,14 @@ def scan_plugins(plugin_folder: str | Path | None = None) -> None:
                     and obj.__module__ == module.__name__
                 ):
                     resolved_name = getattr(obj, "identifier", None) or default_name
-                    if resolved_name in c.RESERVED_NAMES:
+                    if resolved_name in ctx.reserved_names:
                         print(
                             f"\n⚠️ Collision Error - Plugin '{resolved_name}' conflicts with a built-in Flyshell command and will not be loaded."
                         )
                         break
-                    ctx = build_context(resolved_name, default_name, file_path)
+                    plugin_ctx = build_context(resolved_name, default_name, file_path)
                     candidates.setdefault(resolved_name, []).append(
-                        (obj, ctx, file_path)
+                        (obj, plugin_ctx, file_path)
                     )
                     break
         except Exception as e:
@@ -78,14 +84,14 @@ def scan_plugins(plugin_folder: str | Path | None = None) -> None:
                 "The above plugins will not be loaded. Please rename them to unique names."
             )
             continue
-        obj, ctx, _ = entries[0]
+        obj, plugin_ctx, _ = entries[0]
         try:
-            instance = obj(ctx)
+            instance = obj(plugin_ctx)
         except Exception as e:
             print(f"\n⚠️ Plugin Failure - Failed to initialise '{name}'")
             print(f"Exception code: {e}, Flyshell will still launch.")
             continue
-        c.PLUGINS[name] = instance
+        ctx.plugins[name] = instance
         if first_print:
             print("\nInstalled Plugins:")
             first_print = False
@@ -100,6 +106,7 @@ def scan_plugins(plugin_folder: str | Path | None = None) -> None:
 def build_context(
     plugin_name: str, default_name: str, file_path: str | Path | None = None
 ) -> dict:
+    ctx = get_ctx()
     plugin_storage = data.get_all_plugin_data(plugin_name)
     api_keys = keys.get_plugin_api_keys(str(default_name))
     context = {
@@ -108,17 +115,18 @@ def build_context(
         "file_path": str(file_path) if file_path else None,
         "env_path": str(data.get_env_path()),
         "api_keys": api_keys,
-        "metadata": {"host_os": c.HOST_OS, "version": c.VERSION, "build": c.BUILD},
+        "metadata": {"host_os": ctx.host_os, "version": c.VERSION, "build": c.BUILD},
         "storage": plugin_storage,
     }
     return context
 
 
 def unload_plugins() -> None:
-    for identifier, plugin in list(c.PLUGINS.items()):
+    plugins = get_ctx().plugins
+    for identifier, plugin in list(plugins.items()):
         try:
             if hasattr(plugin, "on_unload"):
                 plugin.on_unload()
         except Exception as e:
             print(f"\n⚠️ Plugin Unload Error - '{identifier}': {e}")
-    c.PLUGINS.clear()
+    plugins.clear()

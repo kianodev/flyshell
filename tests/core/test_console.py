@@ -1,7 +1,6 @@
 # tests/core/test_console.py
 
-from flyshell import constants as c
-from flyshell import core, data
+from flyshell import core, data, get_ctx
 from flyshell.core import console
 
 import builtins
@@ -16,6 +15,7 @@ def test_check_readline_detects_standard_readline(monkeypatch):
 
     assert console.check_readline() is True
     assert console.readline is fake_rl
+    assert get_ctx().readline is fake_rl
 
 
 def test_check_readline_falls_back_to_pyreadline3(monkeypatch):
@@ -25,6 +25,7 @@ def test_check_readline_falls_back_to_pyreadline3(monkeypatch):
 
     assert console.check_readline() is True
     assert console.readline is fake_pyrl
+    assert get_ctx().readline is fake_pyrl
 
 
 def test_check_readline_returns_false_when_unavailable(monkeypatch):
@@ -33,6 +34,7 @@ def test_check_readline_returns_false_when_unavailable(monkeypatch):
 
     assert console.check_readline() is False
     assert console.readline is None
+    assert get_ctx().readline is None
 
 
 def test_load_history_populates_readline_when_available(monkeypatch):
@@ -77,7 +79,7 @@ def test_boot_repl_executes_commands_handles_interrupt_and_exits_on_eof(
 
     assert exc_info.value.code == 0
     assert executed == ["echo hi"]
-    assert c.ENV_PATH.exists()
+    assert get_ctx().env_path.exists()
     out = capsys.readouterr().out
     assert "Boot successful, welcome to Flyshell!" in out
     assert "Flyshell session closed." in out

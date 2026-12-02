@@ -1,14 +1,24 @@
 # src/flyshell/__init__.py
 
+from flyshell.context import FlyCtx, get_ctx, reset_ctx, set_ctx
+
 try:
     from flyshell.abstract import BaseCmd, BasePlugin, ParentCmd
 
-    __all__ = ["BaseCmd", "BasePlugin", "ParentCmd"]
+    __all__ = [
+        "BaseCmd",
+        "BasePlugin",
+        "FlyCtx",
+        "ParentCmd",
+        "get_ctx",
+        "reset_ctx",
+        "set_ctx",
+    ]
 except ImportError:
     BaseCmd = None
     BasePlugin = None
     ParentCmd = None
-    __all__ = []
+    __all__ = ["FlyCtx", "get_ctx", "reset_ctx", "set_ctx"]
 
 
 try:

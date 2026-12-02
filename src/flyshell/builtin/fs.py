@@ -1,11 +1,10 @@
 # src/flyshell/builtin/fs.py
 
 from flyshell import constants as c
-from flyshell import BaseCmd, ParentCmd, data, misc
+from flyshell import BaseCmd, ParentCmd, data, get_ctx, misc
 
 import os
 import sys
-import time
 
 
 class FsInfo(BaseCmd):
@@ -16,6 +15,7 @@ class FsInfo(BaseCmd):
     aliases = []
 
     def execute(self, args: list[str]) -> tuple[int, str]:
+        ctx = get_ctx()
         return (
             0,
             (
@@ -23,8 +23,8 @@ class FsInfo(BaseCmd):
                 "System Name: Flyshell\n"
                 f"System Version: {c.VERSION}\n"
                 f"System Build: {c.BUILD}\n"
-                f"Host Operating System: '{c.HOST_OS}'\n"
-                f"Installed Plugin Count: {len(c.PLUGINS)}\n"
+                f"Host Operating System: '{ctx.host_os}'\n"
+                f"Installed Plugin Count: {len(ctx.plugins)}\n"
                 "Original Release Date: 8th August 2026\n"
             ),
         )
@@ -74,7 +74,8 @@ class FsStatus(BaseCmd):
     aliases = []
 
     def execute(self, args: list[str]) -> tuple[int, str]:
-        uptime = int(time.time() - c.SESSION_START_TIME)
+        ctx = get_ctx()
+        uptime = ctx.uptime()
         mins, secs = divmod(uptime, 60)
         hours, mins = divmod(mins, 60)
         uptime_str = f"{hours}h {mins}m {secs}s"
@@ -89,7 +90,7 @@ class FsStatus(BaseCmd):
                 "\nFlyshell System Status:\n"
                 f"User: '{current_user}'\n"
                 f"Session Uptime: {uptime_str}\n"
-                f"Commands (Session): {c.SESSION_CMD_COUNT}\n"
+                f"Commands (Session): {ctx.session_cmd_count}\n"
                 f"Commands (Lifetime): {total_history_count}\n"
                 f"Working Directory: '{os.getcwd()}'\n"
                 f"Storage File Size: {storage_size_str}\n"

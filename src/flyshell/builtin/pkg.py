@@ -1,7 +1,6 @@
 # src/flyshell/builtin/pkg.py
 
-from flyshell import constants as c
-from flyshell import BaseCmd, ParentCmd, pkgm
+from flyshell import BaseCmd, ParentCmd, get_ctx, pkgm
 
 from typing import List, Tuple
 
@@ -57,15 +56,16 @@ class PkgPlugins(BaseCmd):
     aliases = ["plugin"]
 
     def execute(self, args: list[str]) -> tuple[int, str]:
+        plugins = get_ctx().plugins
         lines = ["\nInstalled Plugins:"]
-        if c.PLUGINS:
-            for name, plugin in c.PLUGINS.items():
+        if plugins:
+            for name, plugin in plugins.items():
                 p_name = getattr(plugin, "name", name)
                 p_desc = getattr(plugin, "description", "No description provided.")
                 lines.append(f"Plugin '{name}' [{p_name}]: {p_desc}")
         else:
             lines.append("No plugins installed.")
-        lines.append(f"\nTotal available plugins: {len(c.PLUGINS)}\n")
+        lines.append(f"\nTotal available plugins: {len(plugins)}\n")
         return (0, "\n".join(lines))
 
 

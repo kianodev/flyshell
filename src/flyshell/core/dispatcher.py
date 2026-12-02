@@ -1,7 +1,6 @@
 # src/flyshell/core/dispatcher.py
 
-from flyshell import constants as c
-from flyshell import ParentCmd, data, pkgm
+from flyshell import ParentCmd, data, get_ctx, pkgm
 from flyshell.core import parser
 from flyshell.core.registry import COMMAND_REGISTRY
 
@@ -17,8 +16,9 @@ def log(cmd: str) -> None:
 
 
 def execute_single(raw_cmd: str) -> int:
+    ctx = get_ctx()
     try:
-        posix_mode = False if c.HOST_OS == "Windows" else True
+        posix_mode = False if ctx.host_os == "Windows" else True
         cmd = shlex.split(raw_cmd, posix=posix_mode)
     except ValueError as e:
         print("\nCommand Error: Invalid syntax.")
@@ -38,8 +38,8 @@ def execute_single(raw_cmd: str) -> int:
                 return code
             command.help()
             return 0
-        elif cmd_name in c.PLUGINS:
-            plugin = c.PLUGINS[cmd_name]
+        elif cmd_name in ctx.plugins:
+            plugin = ctx.plugins[cmd_name]
             if hasattr(plugin, "help"):
                 plugin.help()
                 print()
@@ -50,8 +50,8 @@ def execute_single(raw_cmd: str) -> int:
                 )
                 return 1
     if "-d" in args or "--docs" in args:
-        if cmd_name in c.PLUGINS:
-            plugin = c.PLUGINS[cmd_name]
+        if cmd_name in ctx.plugins:
+            plugin = ctx.plugins[cmd_name]
             if hasattr(plugin, "show_docs") and plugin.show_docs():
                 return 0
             print(
@@ -73,7 +73,7 @@ def execute_single(raw_cmd: str) -> int:
             print(f"\nCommand Error: Failed during execution of '{cmd_name}'.")
             print(f"Details: {e}\n")
             return 1
-        c.SESSION_CMD_COUNT += 1
+        ctx.session_cmd_count += 1
         if isinstance(result, tuple):
             code, message = result
             if message:
@@ -86,9 +86,9 @@ def execute_single(raw_cmd: str) -> int:
         else:
             print("\nCommand Error: Unknown exit code error occurred.\n")
             return 1
-    elif cmd_name in c.PLUGINS:
+    elif cmd_name in ctx.plugins:
         log(raw_cmd)
-        plugin = c.PLUGINS[cmd_name]
+        plugin = ctx.plugins[cmd_name]
         required_keys = getattr(plugin, "api_keys", None) or []
         available_keys = getattr(plugin, "api_keys_data", {})
         available_lower = {k.lower() for k in available_keys}
@@ -110,7 +110,7 @@ def execute_single(raw_cmd: str) -> int:
         storage_before = copy.deepcopy(getattr(plugin, "storage", {}))
         try:
             result = plugin.execute(args)
-            c.SESSION_CMD_COUNT += 1
+            ctx.session_cmd_count += 1
             return result if isinstance(result, int) else 0
         except NotImplementedError:
             print(
