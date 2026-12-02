@@ -5,9 +5,9 @@ import os
 import platform
 import time
 
-BUILD = 258
-VERFULL = "1.7.0d"
-VERSION = "1.7.0"
+BUILD = 259
+VERFULL = "1.7.1a"
+VERSION = "1.7.1"
 
 
 def _resolve_app_dir() -> Path:
