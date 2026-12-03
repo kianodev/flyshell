@@ -188,3 +188,180 @@ def test_stderr_closed_raises_on_bind():
 
 def test_stderr_proxy_repr_includes_fd_and_target():
     assert "fd=2" in repr(stderr)
+
+
+def _make_tty_sink() -> tuple[io.StringIO, types.SimpleNamespace]:
+    buf = io.StringIO()
+    sink = types.SimpleNamespace(
+        write=buf.write,
+        flush=buf.flush,
+        isatty=lambda: True,
+    )
+    return buf, sink
+
+
+def test_stderr_warn_prefixes_warning_badge_when_tty():
+    buf, sink = _make_tty_sink()
+    stream = Stderr(sink)
+    stream.warn("deprecated flag")
+    assert buf.getvalue() == "⚠️ Warning: deprecated flag\n"
+
+
+def test_stderr_err_prefixes_error_label_when_tty():
+    buf, sink = _make_tty_sink()
+    stream = Stderr(sink)
+    stream.err("file not found")
+    assert buf.getvalue() == "Error: file not found\n"
+
+
+def test_stderr_criterr_prefixes_critical_badge_when_tty():
+    buf, sink = _make_tty_sink()
+    stream = Stderr(sink)
+    stream.criterr("database corrupted")
+    assert buf.getvalue() == "❌ CRITICAL ERROR: database corrupted\n"
+
+
+def test_stderr_call_with_explicit_level_kwarg_formats_when_tty():
+    buf, sink = _make_tty_sink()
+    stream = Stderr(sink)
+    stream("disk low", level="warn")
+    assert buf.getvalue() == "⚠️ Warning: disk low\n"
+
+
+def test_stderr_severity_helpers_join_multiple_values_with_sep():
+    buf, sink = _make_tty_sink()
+    stream = Stderr(sink)
+    stream.err("code", 404, sep=": ", end="!\n")
+    assert buf.getvalue() == "Error: code: 404!\n"
+
+
+def test_stderr_proxy_forwards_warn_err_and_criterr():
+    buf, sink = _make_tty_sink()
+    stderr.bind(sink)
+    stderr.warn("w")
+    stderr.err("e")
+    stderr.criterr("c")
+    assert buf.getvalue() == ("⚠️ Warning: w\n" "Error: e\n" "❌ CRITICAL ERROR: c\n")
+
+
+def test_stderr_tee_mode_applies_severity_prefix_when_sys_stderr_is_tty(
+    monkeypatch, capsys
+):
+    monkeypatch.setattr(sys.stderr, "isatty", lambda: True)
+    buf = io.StringIO()
+    stream = Stderr(buf, routing="tee")
+    stream.warn("mirrored warning")
+    assert (buf.getvalue(), capsys.readouterr().err) == (
+        "⚠️ Warning: mirrored warning\n",
+        "⚠️ Warning: mirrored warning\n",
+    )
+
+
+def test_stderr_warn_omits_prefix_when_not_tty():
+    buf = io.StringIO()
+    stream = Stderr(buf)
+    stream.warn("raw warning")
+    assert buf.getvalue() == "raw warning\n"
+
+
+def test_stderr_err_omits_prefix_when_not_tty():
+    buf = io.StringIO()
+    stream = Stderr(buf)
+    stream.err("raw error")
+    assert buf.getvalue() == "raw error\n"
+
+
+def test_stderr_criterr_omits_prefix_when_not_tty():
+    buf = io.StringIO()
+    stream = Stderr(buf)
+    stream.criterr("raw critical")
+    assert buf.getvalue() == "raw critical\n"
+
+
+def test_stderr_capture_mode_omits_prefix_even_when_sink_is_tty():
+    buf, sink = _make_tty_sink()
+    stream = Stderr(sink, routing="capture")
+    stream.criterr("captured critical")
+    assert buf.getvalue() == "captured critical\n"
+
+
+def test_stderr_silent_mode_suppresses_severity_helpers():
+    buf, sink = _make_tty_sink()
+    stream = Stderr(sink, routing="silent")
+    stream.warn("w")
+    stream.err("e")
+    stream.criterr("c")
+    assert buf.getvalue() == ""
+
+
+def test_stderr_call_rejects_unknown_level_value():
+    stream = Stderr(io.StringIO())
+    with pytest.raises(ValueError, match="Invalid error severity level 'fatal'"):
+        stream("boom", level="fatal")
+
+
+def test_stderr_call_rejects_unknown_level_even_when_not_tty():
+    stream = Stderr(io.StringIO())
+    with pytest.raises(ValueError, match="Invalid error severity level 'info'"):
+        stream("note", level="info")
+
+
+def test_stderr_warn_with_empty_message_still_renders_prefix_when_tty():
+    buf, sink = _make_tty_sink()
+    stream = Stderr(sink)
+    stream.warn("")
+    assert buf.getvalue() == "⚠️ Warning: \n"
+
+
+def test_stderr_err_with_no_arguments_renders_prefix_and_newline_when_tty():
+    buf, sink = _make_tty_sink()
+    stream = Stderr(sink)
+    stream.err()
+    assert buf.getvalue() == "Error: \n"
+
+
+def test_stderr_criterr_preserves_unicode_and_newlines_in_payload():
+    buf, sink = _make_tty_sink()
+    stream = Stderr(sink)
+    stream.criterr("line 1\nline 2 café")
+    assert buf.getvalue() == "❌ CRITICAL ERROR: line 1\nline 2 café\n"
+
+
+def test_stderr_warn_with_flush_false_defers_flush():
+    flushed = []
+    sink = types.SimpleNamespace(
+        write=lambda s: len(s),
+        flush=lambda: flushed.append(True),
+        isatty=lambda: True,
+    )
+    stream = Stderr(sink)
+    stream.warn("deferred", flush=False)
+    assert flushed == []
+
+
+def test_stderr_warn_raises_when_closed():
+    stream = Stderr(io.StringIO())
+    stream.close()
+    with pytest.raises(ValueError, match="closed descriptor 'stderr'"):
+        stream.warn("fail")
+
+
+def test_stderr_err_raises_when_closed():
+    stream = Stderr(io.StringIO())
+    stream.close()
+    with pytest.raises(ValueError, match="closed descriptor 'stderr'"):
+        stream.err("fail")
+
+
+def test_stderr_criterr_raises_when_closed():
+    stream = Stderr(io.StringIO())
+    stream.close()
+    with pytest.raises(ValueError, match="closed descriptor 'stderr'"):
+        stream.criterr("fail")
+
+
+def test_stderr_call_with_level_raises_when_closed():
+    stream = Stderr(io.StringIO())
+    stream.close()
+    with pytest.raises(ValueError, match="closed descriptor 'stderr'"):
+        stream("fail", level="err")
