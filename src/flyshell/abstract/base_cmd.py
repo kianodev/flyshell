@@ -16,6 +16,19 @@ class BaseCmd:
         else:
             self.aliases = list(self.aliases)
 
+    def header(self, args: List[str]) -> Optional[str]:
+        return None
+
+    def footer(self, args: List[str]) -> Optional[str]:
+        return None
+
+    def render_frame(
+        self, args: List[str], *, is_tty: bool
+    ) -> Tuple[Optional[str], Optional[str]]:
+        if not is_tty:
+            return (None, None)
+        return (self.header(args), self.footer(args))
+
     def execute(self, args: List[str]) -> Tuple[int, str]:
         raise NotImplementedError(
             f"Command '{self.__class__.__name__}' has not implemented the execute method"
