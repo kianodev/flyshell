@@ -6,7 +6,7 @@
 ![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)
 ![Tests](https://github.com/kianodev/flyshell/actions/workflows/ci.yml/badge.svg)
 
-> Documentation last updated: v1.7.2
+> Documentation last updated: v1.7.4
 
 A modular, zero-dependency command-line environment and extensible runtime interface built in Python with compiled C-extensions.
 
@@ -33,70 +33,22 @@ No extra packages required, just install and enjoy!
 ## System Architecture
 
 ```
-src/
-└── flyshell/
-    ├── abstract/
-    │   ├── __init__.py
-    │   ├── base_cmd.py
-    │   ├── base_descriptor.py
-    │   ├── base_plugin.py
-    │   └── parent_cmd.py
-    ├── accounts/
-    │   ├── __init__.py
-    │   └── auth.py
-    ├── bin/
-    │   └── __init__.py
-    ├── builtin/
-    │   ├── __init__.py
-    │   ├── db.py
-    │   ├── fs.py
-    │   ├── lifecycle.py
-    │   ├── pkg.py
-    │   ├── system.py
-    │   └── utils.py
-    ├── core/
-    │   ├── __init__.py
-    │   ├── console.py
-    │   ├── dispatcher.py
-    │   ├── parser.py
-    │   └── registry.py
-    ├── data/
-    │   ├── __init__.py
-    │   ├── auth.py
-    │   ├── cache.py
-    │   ├── config.py
-    │   ├── db_manager.py
-    │   ├── env.py
-    │   ├── history.py
-    │   └── plugins.py
-    ├── descriptors/
-    │   ├── __init__.py
-    │   └── stdin.py
-    ├── misc/
-    │   ├── __init__.py
-    │   └── seasonal.py
-    ├── native/
-    │   ├── legacy/
-    │   │   ├── __init__.py
-    │   │   └── diskops.py
-    │   ├── __init__.py
-    │   ├── diskops_bridge.py
-    │   ├── diskops_guard.py
-    │   ├── diskops_read.py
-    │   └── diskops_write.py
-    ├── pkgm/
-    │   ├── __init__.py
-    │   ├── inspection.py
-    │   ├── keys.py
-    │   └── loader.py
-    ├── startup/
-    │   ├── __init__.py
-    │   ├── boot.py
-    │   └── checks.py
-    ├── __init__.py
-    ├── constants.py
-    ├── context.py
-    └── main.py
+flyshell/
+├── .github/
+├── c_src/
+├── docs/
+├── src/
+├── tests/
+├── .clang-format
+├── .clang-tidy
+├── .flake8
+├── .gitattributes
+├── .gitignore
+├── LICENSE
+├── MANIFEST.in
+├── README.md
+├── pyproject.toml
+└── setup.py
 ```
 
 For full trees, please see `docs/architectural_diagrams/`.
