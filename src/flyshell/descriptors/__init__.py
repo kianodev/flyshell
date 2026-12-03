@@ -1,8 +1,9 @@
 # src/flyshell/descriptors/__init__.py
 
 from flyshell import get_ctx
+from flyshell.descriptors.output import OutputMode, OutputStream
 from flyshell.descriptors.stdin import Stdin
-from flyshell.descriptors.stdout import OutputMode, Stdout
+from flyshell.descriptors.stdout import Stdout
 
 from typing import Any, Iterable, TextIO, cast
 
@@ -106,6 +107,7 @@ stdout = _StdoutProxy()
 
 __all__ = [
     "OutputMode",
+    "OutputStream",
     "Stdin",
     "Stdout",
     "stdin",
