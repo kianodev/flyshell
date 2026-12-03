@@ -103,8 +103,92 @@ class _StdoutProxy:
         return f"<DescriptorProxy fd=1 target={self.descriptor!r}>"
 
 
+class _StderrProxy:
+    @property
+    def descriptor(self) -> Stderr:
+        return cast(Stderr, get_ctx().get_fd(2))
+
+    @property
+    def fd(self) -> int:
+        return self.descriptor.fd
+
+    @property
+    def name(self) -> str:
+        return self.descriptor.name
+
+    @property
+    def closed(self) -> bool:
+        return self.descriptor.closed
+
+    @property
+    def routing(self) -> OutputMode:
+        return self.descriptor.routing
+
+    def set_routing(self, routing: OutputMode) -> None:
+        self.descriptor.set_routing(routing)
+
+    def bind(self, sink: TextIO | None, routing: OutputMode | None = None) -> None:
+        self.descriptor.bind(sink, routing=routing)
+
+    def isatty(self) -> bool:
+        return self.descriptor.isatty()
+
+    def write(self, data: str) -> int:
+        return self.descriptor.write(data)
+
+    def writelines(self, lines: Iterable[str]) -> None:
+        self.descriptor.writelines(lines)
+
+    def flush(self) -> None:
+        self.descriptor.flush()
+
+    def close(self) -> None:
+        self.descriptor.close()
+
+    def warn(
+        self,
+        *values: Any,
+        sep: str = " ",
+        end: str = "\n",
+        flush: bool = True,
+    ) -> None:
+        self.descriptor.warn(*values, sep=sep, end=end, flush=flush)
+
+    def err(
+        self,
+        *values: Any,
+        sep: str = " ",
+        end: str = "\n",
+        flush: bool = True,
+    ) -> None:
+        self.descriptor.err(*values, sep=sep, end=end, flush=flush)
+
+    def criterr(
+        self,
+        *values: Any,
+        sep: str = " ",
+        end: str = "\n",
+        flush: bool = True,
+    ) -> None:
+        self.descriptor.criterr(*values, sep=sep, end=end, flush=flush)
+
+    def __call__(
+        self,
+        *values: Any,
+        sep: str = " ",
+        end: str = "\n",
+        flush: bool = True,
+        level: ErrorLevel | None = None,
+    ) -> None:
+        self.descriptor(*values, sep=sep, end=end, flush=flush, level=level)
+
+    def __repr__(self) -> str:
+        return f"<DescriptorProxy fd=2 target={self.descriptor!r}>"
+
+
 stdin = _StdinProxy()
 stdout = _StdoutProxy()
+stderr = _StderrProxy()
 
 __all__ = [
     "ErrorLevel",
@@ -113,6 +197,7 @@ __all__ = [
     "Stderr",
     "Stdin",
     "Stdout",
+    "stderr",
     "stdin",
     "stdout",
 ]

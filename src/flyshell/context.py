@@ -34,12 +34,14 @@ def _resolve_app_dir(host_os: str) -> Path:
 
 
 def _default_fds() -> dict[int, "BaseDescriptor"]:
+    from flyshell.descriptors.stderr import Stderr
     from flyshell.descriptors.stdin import Stdin
     from flyshell.descriptors.stdout import Stdout
 
     return {
         0: Stdin(),
         1: Stdout(),
+        2: Stderr(),
     }
 
 
