@@ -2,7 +2,7 @@
 
 from flyshell import get_ctx
 from flyshell.descriptors.stdin import Stdin
-from flyshell.descriptors.stdout import Stdout
+from flyshell.descriptors.stdout import OutputMode, Stdout
 
 from typing import Any, Iterable, TextIO, cast
 
@@ -63,8 +63,15 @@ class _StdoutProxy:
     def closed(self) -> bool:
         return self.descriptor.closed
 
-    def bind(self, sink: TextIO | None) -> None:
-        self.descriptor.bind(sink)
+    @property
+    def routing(self) -> OutputMode:
+        return self.descriptor.routing
+
+    def set_routing(self, routing: OutputMode) -> None:
+        self.descriptor.set_routing(routing)
+
+    def bind(self, sink: TextIO | None, routing: OutputMode | None = None) -> None:
+        self.descriptor.bind(sink, routing=routing)
 
     def isatty(self) -> bool:
         return self.descriptor.isatty()
@@ -98,6 +105,7 @@ stdin = _StdinProxy()
 stdout = _StdoutProxy()
 
 __all__ = [
+    "OutputMode",
     "Stdin",
     "Stdout",
     "stdin",
