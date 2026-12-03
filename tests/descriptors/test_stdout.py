@@ -251,3 +251,143 @@ def test_stdout_proxy_isolates_separate_flyctx_instances(tmp_path):
 
 def test_stdout_proxy_repr_includes_fd_and_target():
     assert "fd=1" in repr(stdout)
+
+
+def test_stdout_default_routing_is_console():
+    stream = Stdout()
+    assert stream.routing == "console"
+
+
+def test_stdout_capture_routing_writes_only_to_bound_sink(capsys):
+    buf = io.StringIO()
+    stream = Stdout(buf, routing="capture")
+    stream("captured_only")
+    assert (buf.getvalue(), capsys.readouterr().out) == ("captured_only\n", "")
+
+
+def test_stdout_silent_routing_suppresses_console_output(capsys):
+    stream = Stdout(routing="silent")
+    stream("dropped")
+    assert capsys.readouterr().out == ""
+
+
+def test_stdout_tee_routing_writes_to_both_sink_and_sys_stdout(capsys):
+    buf = io.StringIO()
+    stream = Stdout(buf, routing="tee")
+    stream("mirrored")
+    assert (buf.getvalue(), capsys.readouterr().out) == ("mirrored\n", "mirrored\n")
+
+
+def test_stdout_bind_with_routing_switches_sink_and_mode_atomically():
+    buf = io.StringIO()
+    stream = Stdout()
+    stream.bind(buf, routing="capture")
+    assert (stream.routing, stream.isatty()) == ("capture", False)
+
+
+def test_stdout_proxy_exposes_routing_and_set_routing():
+    buf = io.StringIO()
+    stdout.bind(buf)
+    stdout.set_routing("tee")
+    assert stdout.routing == "tee"
+
+
+def test_stdout_set_routing_rejects_unknown_mode():
+    stream = Stdout()
+    with pytest.raises(ValueError, match="Invalid output routing mode 'crap'"):
+        stream.set_routing("crap")
+
+
+def test_stdout_capture_routing_without_sink_raises_value_error():
+    stream = Stdout()
+    with pytest.raises(
+        ValueError, match="Routing mode 'capture' requires a bound sink"
+    ):
+        stream.set_routing("capture")
+
+
+def test_stdout_tee_routing_without_sink_raises_value_error():
+    stream = Stdout()
+    with pytest.raises(ValueError, match="Routing mode 'tee' requires a bound sink"):
+        stream.set_routing("tee")
+
+
+def test_stdout_init_with_capture_and_no_sink_raises_value_error():
+    with pytest.raises(
+        ValueError, match="Routing mode 'capture' requires a bound sink"
+    ):
+        Stdout(routing="capture")
+
+
+def test_stdout_silent_routing_suppresses_bound_sink_writes():
+    buf = io.StringIO()
+    stream = Stdout(buf, routing="silent")
+    stream("ignored")
+    assert buf.getvalue() == ""
+
+
+def test_stdout_silent_write_still_returns_character_count():
+    stream = Stdout(routing="silent")
+    assert stream.write("payload") == 7
+
+
+def test_stdout_silent_flush_skips_underlying_target_flush():
+    flushed = []
+    fake_sink = types.SimpleNamespace(
+        write=lambda s: len(s),
+        flush=lambda: flushed.append(True),
+    )
+    stream = Stdout(fake_sink, routing="silent")
+    stream.flush()
+    assert flushed == []
+
+
+def test_stdout_tee_flush_flushes_both_sink_and_sys_stdout(monkeypatch):
+    events = []
+    fake_sink = types.SimpleNamespace(
+        write=lambda s: len(s),
+        flush=lambda: events.append("sink"),
+    )
+    monkeypatch.setattr(sys.stdout, "flush", lambda: events.append("sys"))
+    stream = Stdout(fake_sink, routing="tee")
+    stream.flush()
+    assert events == ["sink", "sys"]
+
+
+def test_stdout_capture_isatty_is_false_even_when_sink_is_tty():
+    tty_sink = types.SimpleNamespace(
+        write=lambda s: len(s),
+        flush=lambda: None,
+        isatty=lambda: True,
+    )
+    stream = Stdout(tty_sink, routing="capture")
+    assert stream.isatty() is False
+
+
+def test_stdout_silent_isatty_is_false_even_when_sink_is_tty():
+    tty_sink = types.SimpleNamespace(
+        write=lambda s: len(s),
+        flush=lambda: None,
+        isatty=lambda: True,
+    )
+    stream = Stdout(tty_sink, routing="silent")
+    assert stream.isatty() is False
+
+
+def test_stdout_tee_isatty_reflects_sys_stdout_not_buffer(monkeypatch):
+    monkeypatch.setattr(sys.stdout, "isatty", lambda: True)
+    stream = Stdout(io.StringIO(), routing="tee")
+    assert stream.isatty() is True
+
+
+def test_stdout_bind_none_resets_capture_routing_back_to_console():
+    stream = Stdout(io.StringIO(), routing="capture")
+    stream.bind(None)
+    assert stream.routing == "console"
+
+
+def test_stdout_set_routing_raises_when_closed():
+    stream = Stdout()
+    stream.close()
+    with pytest.raises(ValueError, match="closed descriptor 'stdout'"):
+        stream.set_routing("silent")
