@@ -2,6 +2,7 @@
 
 from flyshell import get_ctx
 from flyshell.descriptors.stdin import Stdin
+from flyshell.descriptors.stdout import Stdout
 
 from typing import TextIO, cast
 
@@ -49,5 +50,6 @@ stdin = _StdinProxy()
 
 __all__ = [
     "Stdin",
+    "Stdout",
     "stdin",
 ]
