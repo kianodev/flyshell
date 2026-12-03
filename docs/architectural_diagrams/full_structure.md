@@ -1,6 +1,6 @@
 # Full Repository Structure
 
-> Documentation last updated: v1.7.1
+> Documentation last updated: v1.7.2
 
 This document shows the directory structure of the entire Flyshell repository.
 
@@ -63,6 +63,7 @@ flyshell/
 │       ├── abstract/
 │       │   ├── __init__.py
 │       │   ├── base_cmd.py
+│       │   ├── base_descriptor.py
 │       │   ├── base_plugin.py
 │       │   └── parent_cmd.py
 │       ├── accounts/
@@ -93,6 +94,9 @@ flyshell/
 │       │   ├── env.py
 │       │   ├── history.py
 │       │   └── plugins.py
+│       ├── descriptors/
+│       │   ├── __init__.py
+│       │   └── stdin.py
 │       ├── misc/
 │       │   ├── __init__.py
 │       │   └── seasonal.py
@@ -121,6 +125,7 @@ flyshell/
 ├── tests/
 │   ├── abstract/
 │   │   ├── test_base_cmd.py
+│   │   ├── test_base_descriptor.py
 │   │   ├── test_base_plugin.py
 │   │   └── test_parent_cmd.py
 │   ├── accounts/
@@ -145,6 +150,8 @@ flyshell/
 │   │   ├── test_env.py
 │   │   ├── test_history.py
 │   │   └── test_plugins.py
+│   ├── descriptors/
+│   │   └── test_stdin.py
 │   ├── misc/
 │   │   └── test_seasonal.py
 │   ├── native/
@@ -179,6 +186,7 @@ flyshell/
 ├── .clang-format
 ├── .clang-tidy
 ├── .flake8
+├── .gitattributes
 ├── .gitignore
 ├── LICENSE
 ├── MANIFEST.in

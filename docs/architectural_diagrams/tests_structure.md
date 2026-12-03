@@ -1,6 +1,6 @@
 # Tests Directory Structure
 
-> Documentation last updated: v1.7.1
+> Documentation last updated: v1.7.2
 
 This document shows the directory structure of the test suite directories.
 
@@ -11,6 +11,7 @@ flyshell/
 └── tests/
     ├── abstract/
     │   ├── test_base_cmd.py
+    │   ├── test_base_descriptor.py
     │   ├── test_base_plugin.py
     │   └── test_parent_cmd.py
     ├── accounts/
@@ -35,6 +36,8 @@ flyshell/
     │   ├── test_env.py
     │   ├── test_history.py
     │   └── test_plugins.py
+    ├── descriptors/
+    │   └── test_stdin.py
     ├── misc/
     │   └── test_seasonal.py
     ├── native/

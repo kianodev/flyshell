@@ -1,6 +1,6 @@
 # Root Files & Folders Structure
 
-> Documentation last updated: v1.7.1
+> Documentation last updated: v1.7.2
 
 This document shows the directory structure of the top-level files and directories in the repository root.
 
@@ -16,6 +16,7 @@ flyshell/
 ├── .clang-format
 ├── .clang-tidy
 ├── .flake8
+├── .gitattributes
 ├── .gitignore
 ├── LICENSE
 ├── MANIFEST.in
