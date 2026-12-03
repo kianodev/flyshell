@@ -1,6 +1,6 @@
 # Source Directory Structure
 
-> Documentation last updated: v1.7.4
+> Documentation last updated: v1.7.6
 
 This document shows the directory structure of the `src/` directory.
 
@@ -45,6 +45,8 @@ src/
     │   └── plugins.py
     ├── descriptors/
     │   ├── __init__.py
+    │   ├── output.py
+    │   ├── stderr.py
     │   ├── stdin.py
     │   └── stdout.py
     ├── misc/
