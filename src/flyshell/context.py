@@ -9,6 +9,7 @@ import platform
 import time
 
 if TYPE_CHECKING:
+    from flyshell.abstract.base_descriptor import BaseDescriptor
     from flyshell.abstract.base_plugin import BasePlugin
     from flyshell.data.cache import StorageBuffer
 
@@ -32,6 +33,14 @@ def _resolve_app_dir(host_os: str) -> Path:
     return base / "Flyshell"
 
 
+def _default_fds() -> dict[int, "BaseDescriptor"]:
+    from flyshell.descriptors.stdin import Stdin
+
+    return {
+        0: Stdin(),
+    }
+
+
 @dataclass
 class FlyCtx:
     host_os: str = field(default_factory=platform.system)
@@ -50,6 +59,7 @@ class FlyCtx:
     reserved_names: set[str] = field(default_factory=set)
     initialised_dbs: set[str] = field(default_factory=set)
     db_buffers: dict[str, "StorageBuffer"] = field(default_factory=dict)
+    fds: dict[int, "BaseDescriptor"] = field(default_factory=_default_fds)
     readline: Any = None
 
     def __post_init__(self) -> None:
@@ -78,6 +88,11 @@ class FlyCtx:
             self.project_root.resolve(),
         ]
 
+    def get_fd(self, fd: int) -> "BaseDescriptor":
+        if fd not in self.fds:
+            raise KeyError(f"File descriptor {fd} is not registered in active context.")
+        return self.fds[fd]
+
     def reset(self) -> None:
         for buf in self.db_buffers.values():
             buf.reset_state()
@@ -85,6 +100,10 @@ class FlyCtx:
         self.plugins.clear()
         self.initialised_dbs.clear()
         self.session_cmd_count = 0
+        for desc in self.fds.values():
+            if not desc.closed:
+                desc.close()
+        self.fds = _default_fds()
 
 
 _active_ctx: ContextVar[FlyCtx | None] = ContextVar("_active_ctx", default=None)
