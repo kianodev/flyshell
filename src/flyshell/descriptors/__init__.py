@@ -7,7 +7,7 @@ from flyshell.descriptors.stderr import ErrorLevel, Stderr
 from flyshell.descriptors.stdin import Stdin
 from flyshell.descriptors.stdout import Stdout
 
-from typing import Any, Iterable, TextIO, cast
+from typing import Any, Callable, Iterable, TextIO, cast
 
 
 class _StdinProxy:
@@ -187,9 +187,59 @@ class _StderrProxy:
         return f"<DescriptorProxy fd=2 target={self.descriptor!r}>"
 
 
+class _ConfirmProxy:
+    @property
+    def descriptor(self) -> Confirm:
+        return cast(Confirm, get_ctx().get_fd(3))
+
+    @property
+    def fd(self) -> int:
+        return self.descriptor.fd
+
+    @property
+    def name(self) -> str:
+        return self.descriptor.name
+
+    @property
+    def closed(self) -> bool:
+        return self.descriptor.closed
+
+    def bind(
+        self,
+        source: TextIO | str | None,
+        prompt_fn: Callable[[str], str] | None = None,
+    ) -> None:
+        self.descriptor.bind(source, prompt_fn=prompt_fn)
+
+    def isatty(self) -> bool:
+        return self.descriptor.isatty()
+
+    def close(self) -> None:
+        self.descriptor.close()
+
+    def __call__(
+        self,
+        prompt: str = "Are you sure?",
+        *,
+        default: bool | None = False,
+        force: bool = False,
+        strict: bool = False,
+    ) -> bool:
+        return self.descriptor(
+            prompt,
+            default=default,
+            force=force,
+            strict=strict,
+        )
+
+    def __repr__(self) -> str:
+        return f"<DescriptorProxy fd=3 target={self.descriptor!r}>"
+
+
 stdin = _StdinProxy()
 stdout = _StdoutProxy()
 stderr = _StderrProxy()
+confirm = _ConfirmProxy()
 
 __all__ = [
     "Confirm",
@@ -199,6 +249,7 @@ __all__ = [
     "Stderr",
     "Stdin",
     "Stdout",
+    "confirm",
     "stderr",
     "stdin",
     "stdout",
