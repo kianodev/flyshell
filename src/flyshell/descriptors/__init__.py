@@ -1,6 +1,7 @@
 # src/flyshell/descriptors/__init__.py
 
 from flyshell import get_ctx
+from flyshell.descriptors.confirm import Confirm
 from flyshell.descriptors.output import OutputMode, OutputStream
 from flyshell.descriptors.stderr import ErrorLevel, Stderr
 from flyshell.descriptors.stdin import Stdin
@@ -191,6 +192,7 @@ stdout = _StdoutProxy()
 stderr = _StderrProxy()
 
 __all__ = [
+    "Confirm",
     "ErrorLevel",
     "OutputMode",
     "OutputStream",
