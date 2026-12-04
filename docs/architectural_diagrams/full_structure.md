@@ -1,6 +1,6 @@
 # Full Repository Structure
 
-> Documentation last updated: v1.7.6
+> Documentation last updated: v1.7.7
 
 This document shows the directory structure of the entire Flyshell repository.
 
@@ -96,6 +96,7 @@ flyshell/
 │       │   └── plugins.py
 │       ├── descriptors/
 │       │   ├── __init__.py
+│       │   ├── confirm.py
 │       │   ├── output.py
 │       │   ├── stderr.py
 │       │   ├── stdin.py
@@ -154,6 +155,7 @@ flyshell/
 │   │   ├── test_history.py
 │   │   └── test_plugins.py
 │   ├── descriptors/
+│   │   ├── test_confirm.py
 │   │   ├── test_output.py
 │   │   ├── test_stderr.py
 │   │   ├── test_stdin.py
