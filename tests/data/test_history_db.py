@@ -1,4 +1,4 @@
-# tests/data/test_history.py
+# tests/data/test_history_db.py
 
 from flyshell import data
 

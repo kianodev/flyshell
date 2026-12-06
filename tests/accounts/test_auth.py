@@ -1,4 +1,4 @@
-# tests/accounts/test_accauth.py
+# tests/accounts/test_auth.py
 
 from flyshell import accounts, data
 

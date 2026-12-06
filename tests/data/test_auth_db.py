@@ -1,4 +1,4 @@
-# tests/data/test_auth.py
+# tests/data/test_auth_db.py
 
 from flyshell import data
 
