@@ -17,7 +17,7 @@ import sys
 try:
     import tomllib
 # Python 3.10 fallback
-# Flyshell will no longer support 3.10 from v1.8.0
+# remove v1.8.0b now 3.10 is deprecated
 except ModuleNotFoundError:
     tomllib = None
 
@@ -121,7 +121,10 @@ def check_environment() -> bool:
         print(
             "\nCRITICAL ERROR: Your Python version is too old to be supported by Flyshell."
         )
-        print("Flyshell cannot launch because it requires Python 3.10 or newer.")
+        print("Flyshell cannot launch because it requires Python 3.11 or newer.")
+        print(
+            "Note: Python 3.10 users can still run Flyshell builds prior to v1.8.0a-b320."
+        )
         return False
     print(f"\nYour OS '{host_os}' is compatible with Flyshell.")
     return True
