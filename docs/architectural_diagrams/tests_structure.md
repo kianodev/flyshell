@@ -1,6 +1,6 @@
 # Tests Directory Structure
 
-> Documentation last updated: v1.7.10
+> Documentation last updated: v1.7.11
 
 This document shows the directory structure of the test suite directories.
 
@@ -66,8 +66,17 @@ flyshell/
     │   └── test_seasonal.py
     ├── native/
     │   ├── legacy/
-    │   │   ├── test_diskops_lgc_read.py
-    │   │   └── test_diskops_lgc_write.py
+    │   │   ├── read/
+    │   │   │   ├── test_lgc_cat.py
+    │   │   │   ├── test_lgc_dir.py
+    │   │   │   ├── test_lgc_mkdir.py
+    │   │   │   └── test_lgc_touch.py
+    │   │   └── write/
+    │   │       ├── test_lgc_cp.py
+    │   │       ├── test_lgc_mv.py
+    │   │       ├── test_lgc_rename.py
+    │   │       ├── test_lgc_rm.py
+    │   │       └── test_lgc_rmdir.py
     │   ├── read/
     │   │   ├── test_cat.py
     │   │   ├── test_dir.py
@@ -83,9 +92,15 @@ flyshell/
     │   ├── test_diskops_guard.py
     │   └── test_diskops_parity.py
     ├── pkgm/
-    │   ├── test_inspection.py
-    │   ├── test_keys.py
-    │   └── test_loader.py
+    │   ├── keys/
+    │   │   ├── test_keys_formatting.py
+    │   │   ├── test_keys_lookup.py
+    │   │   └── test_keys_mutation.py
+    │   ├── loader/
+    │   │   ├── test_loader_collisions.py
+    │   │   ├── test_loader_ctx_unload.py
+    │   │   └── test_loader_discovery.py
+    │   └── test_inspection.py
     ├── startup/
     │   ├── checks/
     │   │   ├── test_checks_core.py
