@@ -1,6 +1,6 @@
 # Tests Directory Structure
 
-> Documentation last updated: v1.7.7
+> Documentation last updated: v1.7.8
 
 This document shows the directory structure of the test suite directories.
 
@@ -37,11 +37,25 @@ flyshell/
     │   ├── test_history.py
     │   └── test_plugins.py
     ├── descriptors/
-    │   ├── test_confirm.py
-    │   ├── test_output.py
-    │   ├── test_stderr.py
-    │   ├── test_stdin.py
-    │   └── test_stdout.py
+    │   ├── confirm/
+    │   │   ├── test_confirm_lifecycle.py
+    │   │   ├── test_confirm_prompt.py
+    │   │   └── test_confirm_tty.py
+    │   ├── output/
+    │   │   ├── test_output_io.py
+    │   │   ├── test_output_lifecycle.py
+    │   │   └── test_output_routing.py
+    │   ├── stderr/
+    │   │   ├── test_stderr_levels.py
+    │   │   ├── test_stderr_proxy.py
+    │   │   └── test_stderr_stream.py
+    │   ├── stdin/
+    │   │   ├── test_stdin_buffered.py
+    │   │   ├── test_stdin_lifecycle.py
+    │   │   └── test_stdin_tty.py
+    │   └── stdout/
+    │       ├── test_stdout_proxy.py
+    │       └── test_stdout_stream.py
     ├── misc/
     │   └── test_seasonal.py
     ├── native/
