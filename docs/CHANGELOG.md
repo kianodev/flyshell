@@ -1,10 +1,31 @@
 # Flyshell Changelog
 
-> Documentation last updated: v1.7.0
+> Documentation last updated: v1.8.0
 
 ##  Release Notes
 
 The below section details all releases since v1.0.0 (12 October 2026).
+
+### Flyshell v1.8.0 - The File Descriptors Update 📁
+
+> This update was released on 6th December 2026.
+
+Welcome to **Flyshell v1.8.0**! This release has brought a range of new and exciting features to the table, and a large overhaul of Flyshell's testing system.
+
+#### 🌟 What's New?
+
+Many changes have occurred:
+* File descriptors have been added, but not yet implemented:
+    * File descriptor 0 (`stdin`)
+    * File descriptor 1 (`stdout`)
+    * File descriptor 2 (`stderr`)
+    * File descriptor 3 (`confirm` - non-standard used to avoid confirmations clashing with `stdin`)
+* All descriptors inherit from `BaseDescriptor`, a new abstract class defined in `abstract/`
+* Hardcoded constants have been largely removed and replaced with `FlyCtx`, a dynamic context object
+* The test suite has been expanded to more than 600+ unit tests across all domains, split into subfolders
+* Python 3.10 has been dropped
+
+**In line with the deprecation warning issued on the release of v1.7.0, I am sorry to announce that Python 3.10 is no longer compatible with Flyshell.** Please upgrade your installation of Python to continue using Flyshell.
 
 ### Flyshell v1.7.0 - The Structural Optimisation Update 🏗️ 
 
@@ -50,7 +71,7 @@ In addition, other changes have occurred:
 
 ### Flyshell v1.5.0 - The C Extensions Expansion Update ⚙️
 
-> This update was released on 18 November 2026.
+> This update was released on 18th November 2026.
 
 Welcome to **Flyshell v1.5.0**! This release has completed Flyshell's first native compiled C-binary, converting the remaining 6 `diskops.py` operations to C.
 
@@ -67,7 +88,7 @@ Flyshell has been heavily refactored with a huge increase in the proportion of C
 
 ### Flyshell v1.4.0 - The Native C Extensions Update ⚡
 
-> This update was released on 13 November 2026.
+> This update was released on 13th November 2026.
 
 Welcome to **Flyshell v1.4.0**! This release has officially made Flyshell a polyglot ecosystem, introducing C binaries for three former `diskops.py` commands and paving the way for a major transition.
 
@@ -87,7 +108,7 @@ In addition, CI workflows have been expanded:
 
 ### Flyshell v1.3.0 - The Plugin Suite Update 🔗
 
-> This update was released on 9 November 2026.
+> This update was released on 9th November 2026.
 
 Welcome to **Flyshell v1.3.0**! This release has added many new features to Flyshell's plugin suite, enabling developers to add more complex features with more control over their plugins.
 
@@ -105,7 +126,7 @@ This leaves Flyshell's plugin architecture with a wide range of new and exciting
 
 ### Flyshell v1.2.0 - The Great Refactoring Update 🔨
 
-> This update was released on 23 October 2026.
+> This update was released on 23rd October 2026.
 
 Welcome to **Flyshell v1.2.0**! This release has fundamentally altered how several Flyshell internals work, removing redundant and poor-quality code in favour of modern and sleek solutions ready for future building.
 
@@ -122,7 +143,7 @@ Furthermore, many system bugs have been fixed and the system has been left more 
 
 ### Flyshell v1.1.0 - Filesystem Suite Update 💾
 
-> This update was released on 18 October 2026.
+> This update was released on 18th October 2026.
 
 Welcome to Flyshell v1.1.0! This release introduces a suite of native filesystem commands, eliminating the reliance on sys for basic Bash commands and reinforcing application security boundaries.
 
@@ -145,7 +166,7 @@ In addition, several general bug fixes have occurred.
 
 ### Flyshell v1.0.0 - Initial Stable Release 🚀
 
-> This update was Flyshell's first stable release, released on 12 October 2026.
+> This update was Flyshell's first stable release, released on 12th October 2026.
 
 I'm excited to announce the first official stable release of **Flyshell**! Flyshell is a modular, zero-dependency command-line environment and extensible runtime interface built entirely using Python's standard library.
 
@@ -157,3 +178,5 @@ I'm excited to announce the first official stable release of **Flyshell**! Flysh
 * **PBKDF2 HMAC Security**: Salted SHA-256 password hashing (600,000 iterations) with constant-time comparison to prevent timing attacks.
 * **Command Chaining**: Built-in support for POSIX-style command operators (`;`, `&&`, `||`).
 * **Cross-Platform Support**: Full native support for Windows, macOS, and Linux.
+
+It seems like you've reached the end of the changelog...
