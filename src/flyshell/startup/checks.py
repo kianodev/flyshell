@@ -13,13 +13,7 @@ import os
 import pkgutil
 import re
 import sys
-
-try:
-    import tomllib
-# Python 3.10 fallback
-# remove v1.8.0b now 3.10 is deprecated
-except ModuleNotFoundError:
-    tomllib = None
+import tomllib
 
 _SKIP_PREFIXES = ("flyshell.bin",)
 _PKG_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*")
@@ -176,7 +170,7 @@ def check_storage() -> bool:
 
 
 def _extract_dev_dependencies(pyproject_path: Path) -> list[str]:
-    if tomllib is None or not pyproject_path.exists():
+    if not pyproject_path.exists():
         return []
     try:
         parsed = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))

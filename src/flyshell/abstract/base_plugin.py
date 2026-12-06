@@ -3,6 +3,8 @@
 from flyshell import data
 
 from pathlib import Path
+
+# TODO: Remove legacy typing imports here
 from typing import Any, Optional
 
 

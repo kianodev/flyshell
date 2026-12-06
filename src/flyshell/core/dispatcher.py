@@ -1,5 +1,6 @@
 # src/flyshell/core/dispatcher.py
 
+# TODO: Move the parsing elements here to parser for an overhaul
 from flyshell import ParentCmd, data, get_ctx, pkgm
 from flyshell.core import parser
 from flyshell.core.registry import COMMAND_REGISTRY

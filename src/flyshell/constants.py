@@ -1,7 +1,7 @@
 # src/flyshell/constants.py
 
-BUILD = 320
-VERFULL = "1.8.0a"
+BUILD = 321
+VERFULL = "1.8.0b"
 VERSION = "1.8.0"
 
 SUPPORTED_OS = frozenset({"Windows", "Darwin", "Linux"})

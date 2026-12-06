@@ -1,5 +1,6 @@
 # src/flyshell/abstract/base_cmd.py
 
+# TODO: Remove legacy typing imports here
 from typing import List, Optional, Tuple
 
 

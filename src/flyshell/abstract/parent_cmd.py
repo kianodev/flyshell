@@ -2,6 +2,7 @@
 
 from flyshell.abstract.base_cmd import BaseCmd
 
+# TODO: Remove legacy typing imports here
 from typing import Dict, List, Tuple
 
 
