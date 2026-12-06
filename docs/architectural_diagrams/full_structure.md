@@ -1,6 +1,6 @@
 # Full Repository Structure
 
-> Documentation last updated: v1.7.9
+> Documentation last updated: v1.7.10
 
 This document shows the directory structure of the entire Flyshell repository.
 
@@ -150,8 +150,11 @@ flyshell/
 │   │   ├── test_parser.py
 │   │   └── test_registry.py
 │   ├── data/
+│   │   ├── cache/
+│   │   │   ├── test_cache_core.py
+│   │   │   ├── test_cache_dump.py
+│   │   │   └── test_cache_plugins_auth.py
 │   │   ├── test_auth.py
-│   │   ├── test_cache.py
 │   │   ├── test_config.py
 │   │   ├── test_db_manager.py
 │   │   ├── test_env.py
@@ -195,7 +198,8 @@ flyshell/
 │   │   │   ├── test_rm.py
 │   │   │   └── test_rmdir.py
 │   │   ├── test_diskops_bridge.py
-│   │   └── test_diskops_guard.py
+│   │   ├── test_diskops_guard.py
+│   │   └── test_diskops_parity.py
 │   ├── pkgm/
 │   │   ├── test_inspection.py
 │   │   ├── test_keys.py
