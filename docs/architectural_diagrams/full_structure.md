@@ -1,6 +1,6 @@
 # Full Repository Structure
 
-> Documentation last updated: v1.7.8
+> Documentation last updated: v1.7.9
 
 This document shows the directory structure of the entire Flyshell repository.
 
@@ -142,8 +142,11 @@ flyshell/
 │   │   ├── test_system.py
 │   │   └── test_utils.py
 │   ├── core/
+│   │   ├── dispatcher/
+│   │   │   ├── test_dispatcher_cmds.py
+│   │   │   ├── test_dispatcher_line.py
+│   │   │   └── test_dispatcher_plugins.py
 │   │   ├── test_console.py
-│   │   ├── test_dispatcher.py
 │   │   ├── test_parser.py
 │   │   └── test_registry.py
 │   ├── data/
@@ -198,8 +201,11 @@ flyshell/
 │   │   ├── test_keys.py
 │   │   └── test_loader.py
 │   ├── startup/
-│   │   ├── test_boot.py
-│   │   └── test_checks.py
+│   │   ├── checks/
+│   │   │   ├── test_checks_core.py
+│   │   │   ├── test_checks_opt.py
+│   │   │   └── test_preflight.py
+│   │   └── test_boot.py
 │   ├── conftest.py
 │   ├── test_constants.py
 │   ├── test_context.py
