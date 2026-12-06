@@ -90,6 +90,40 @@ def test_execute_single_blocks_plugin_missing_dependencies(monkeypatch, capsys):
     assert "sys pip install nonexistent_pkg_xyz" in out
 
 
+def test_execute_single_plugin_return_codes_and_nested_storage_autosave(monkeypatch):
+    saves = []
+
+    class ReturnAndNestedPlugin(BasePlugin):
+        def execute(self, args):
+            if args == ["code"]:
+                return 7
+            if args == ["non_int"]:
+                return "truthy-string"
+            if args == ["nested"]:
+                self.storage["nested"]["items"].append("b")
+                return 0
+            return 0
+
+        def save_storage(self):
+            saves.append(dict(self.storage))
+            super().save_storage()
+
+    plugin = ReturnAndNestedPlugin(
+        {"plugin_name": "retplug", "storage": {"nested": {"items": ["a"]}}}
+    )
+    monkeypatch.setitem(get_ctx().plugins, "retplug", plugin)
+
+    assert core.execute_single("retplug code") == 7
+    assert saves == []
+
+    assert core.execute_single("retplug non_int") == 0
+    assert saves == []
+
+    assert core.execute_single("retplug nested") == 0
+    assert len(saves) == 1
+    assert data.get_plugin_data("retplug", "nested") == {"items": ["a", "b"]}
+
+
 def test_execute_single_plugin_exceptions_and_storage_autosave(monkeypatch, capsys):
     class StatefulPlugin(BasePlugin):
         def execute(self, args):

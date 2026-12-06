@@ -1,6 +1,6 @@
 # tests/core/dispatcher/test_dispatcher_cmds.py
 
-from flyshell import BaseCmd, core, data
+from flyshell import BaseCmd, core, data, get_ctx
 
 import pytest
 
@@ -18,6 +18,23 @@ def test_execute_single_invalid_shlex_syntax_returns_error(capsys):
     assert "Command Error: Invalid syntax." in capsys.readouterr().out
 
 
+def test_execute_single_windows_preserves_backslashes_in_shlex(monkeypatch):
+    received = []
+
+    class CaptureCmd(BaseCmd):
+        name = "capwin"
+
+        def execute(self, args):
+            received.extend(args)
+            return (0, "")
+
+    monkeypatch.setattr(get_ctx(), "host_os", "Windows")
+    monkeypatch.setitem(core.COMMAND_REGISTRY, "capwin", CaptureCmd())
+
+    assert core.execute_single(r"capwin C:\Users\kiano\file.txt") == 0
+    assert received == [r"C:\Users\kiano\file.txt"]
+
+
 def test_execute_single_empty_input_returns_zero():
     assert core.execute_single("   ") == 0
 
@@ -25,9 +42,17 @@ def test_execute_single_empty_input_returns_zero():
 def test_execute_single_help_flags_for_command_and_parent_cmd(capsys):
     assert core.execute_single("echo -h") == 0
     assert "Command: echo" in capsys.readouterr().out
+    assert get_ctx().session_cmd_count == 0
 
     assert core.execute_single("fs --help") == 0
     assert "Command Family: fs" in capsys.readouterr().out
+    assert get_ctx().session_cmd_count == 0
+
+
+def test_execute_single_executes_command_alias_and_increments_session_count(capsys):
+    assert core.execute_single("cls") == 0
+    assert get_ctx().session_cmd_count == 1
+    assert capsys.readouterr().out != ""
 
 
 def test_execute_single_command_min_args_exception_and_exit_codes(monkeypatch, capsys):
@@ -48,12 +73,14 @@ def test_execute_single_command_min_args_exception_and_exit_codes(monkeypatch, c
 
     assert core.execute_single("broken") == 1
     assert "requires at least 1 parameter" in capsys.readouterr().out
+    assert get_ctx().session_cmd_count == 0
 
     assert core.execute_single("broken crash") == 1
     assert "Failed during execution of 'broken'" in capsys.readouterr().out
 
     assert core.execute_single("broken badret") == 1
     assert "Unknown exit code error occurred" in capsys.readouterr().out
+    assert get_ctx().session_cmd_count == 1
 
     with pytest.raises(SystemExit) as exc0:
         core.execute_single("broken exit0")
