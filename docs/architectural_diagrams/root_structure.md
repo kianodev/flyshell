@@ -1,6 +1,6 @@
 # Root Files & Folders Structure
 
-> Documentation last updated: v1.7.11
+> Documentation last updated: v1.8.0
 
 This document shows the directory structure of the top-level files and directories in the repository root.
 

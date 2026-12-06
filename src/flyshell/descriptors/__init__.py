@@ -1,5 +1,7 @@
 # src/flyshell/descriptors/__init__.py
 
+# TODO: Actually hook these descriptors up
+# TODO: Once above todo is done pipes / redirection before v1.10.0
 from flyshell import get_ctx
 from flyshell.descriptors.confirm import Confirm
 from flyshell.descriptors.output import OutputMode, OutputStream

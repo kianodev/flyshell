@@ -1,6 +1,6 @@
 # Full Repository Structure
 
-> Documentation last updated: v1.7.11
+> Documentation last updated: v1.8.0
 
 This document shows the directory structure of the entire Flyshell repository.
 
@@ -133,14 +133,29 @@ flyshell/
 │   │   ├── test_base_plugin.py
 │   │   └── test_parent_cmd.py
 │   ├── accounts/
-│   │   └── test_accauth.py
+│   │   └── test_auth.py
 │   ├── builtin/
-│   │   ├── test_db.py
-│   │   ├── test_fs.py
-│   │   ├── test_lifecycle.py
-│   │   ├── test_pkg.py
-│   │   ├── test_system.py
-│   │   └── test_utils.py
+│   │   ├── db/
+│   │   │   ├── test_db_clear.py
+│   │   │   ├── test_db_core.py
+│   │   │   └── test_db_del.py
+│   │   ├── fs/
+│   │   │   ├── test_fs_core.py
+│   │   │   └── test_fs_runtime.py
+│   │   ├── lifecycle/
+│   │   │   ├── test_kill.py
+│   │   │   ├── test_reboot.py
+│   │   │   └── test_sleep.py
+│   │   ├── pkg/
+│   │   │   ├── test_pkg_api.py
+│   │   │   └── test_pkg_core.py
+│   │   ├── system/
+│   │   │   ├── test_cd.py
+│   │   │   ├── test_open.py
+│   │   │   └── test_sysexe.py
+│   │   └── utils/
+│   │       ├── test_clear_echo.py
+│   │       └── test_history.py
 │   ├── core/
 │   │   ├── dispatcher/
 │   │   │   ├── test_dispatcher_cmds.py
@@ -154,11 +169,11 @@ flyshell/
 │   │   │   ├── test_cache_core.py
 │   │   │   ├── test_cache_dump.py
 │   │   │   └── test_cache_plugins_auth.py
-│   │   ├── test_auth.py
+│   │   ├── test_auth_db.py
 │   │   ├── test_config.py
 │   │   ├── test_db_manager.py
 │   │   ├── test_env.py
-│   │   ├── test_history.py
+│   │   ├── test_history_db.py
 │   │   └── test_plugins.py
 │   ├── descriptors/
 │   │   ├── confirm/
