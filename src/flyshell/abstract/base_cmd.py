@@ -9,6 +9,7 @@ class BaseCmd:
     min_args: int = 0
     options: str | None = None
     aliases: list[str] | None = None
+    streamed: bool = False
 
     def __init__(self) -> None:
         if self.aliases is None:
@@ -29,7 +30,7 @@ class BaseCmd:
             return (None, None)
         return (self.header(args), self.footer(args))
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int | tuple[int, str]:
         raise NotImplementedError(
             f"Command '{self.__class__.__name__}' has not implemented the execute method"
         )
