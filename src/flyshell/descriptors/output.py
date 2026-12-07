@@ -1,6 +1,6 @@
 # src/flyshell/descriptors/output.py
 
-from flyshell import BaseDescriptor
+from flyshell.abstract.base_descriptor import BaseDescriptor
 
 from collections.abc import Iterable
 from typing import Any, Literal, TextIO

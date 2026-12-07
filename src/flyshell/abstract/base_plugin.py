@@ -1,6 +1,7 @@
 # src/flyshell/abstract/base_plugin.py
 
 from flyshell import data
+from flyshell.descriptors import stdout
 
 from pathlib import Path
 from typing import Any
@@ -60,7 +61,7 @@ class BasePlugin:
             lines.append("\nThis plugin requires one or more API keys.")
         if self.third_pty_libs:
             lines.append("\nThis plugin requires third party dependencies.")
-        print("\n".join(lines))
+        stdout("\n".join(lines))
 
     def show_docs(self) -> bool:
         plugin_path = self.context.get("file_path")

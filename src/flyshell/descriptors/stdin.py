@@ -1,6 +1,6 @@
 # src/flyshell/descriptors/stdin.py
 
-from flyshell import BaseDescriptor
+from flyshell.abstract.base_descriptor import BaseDescriptor
 
 from typing import TextIO
 import getpass

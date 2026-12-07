@@ -1,6 +1,6 @@
 # src/flyshell/descriptors/confirm.py
 
-from flyshell import BaseDescriptor
+from flyshell.abstract.base_descriptor import BaseDescriptor
 
 from collections.abc import Callable
 from typing import TextIO
