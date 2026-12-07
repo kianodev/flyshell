@@ -3,9 +3,7 @@
 from flyshell import data
 
 from pathlib import Path
-
-# TODO: Remove legacy typing imports here
-from typing import Any, Optional
+from typing import Any
 
 
 class BasePlugin:
@@ -16,8 +14,8 @@ class BasePlugin:
     identifier: str = ""
     usage: str = ""
     extended_help: str = ""
-    api_keys: Optional[list] = None
-    third_pty_libs: Optional[list] = None
+    api_keys: list[str] | None = None
+    third_pty_libs: list[str] | None = None
 
     def __init__(self, context: dict) -> None:
         self.api_keys = list(self.api_keys) if self.api_keys else []
