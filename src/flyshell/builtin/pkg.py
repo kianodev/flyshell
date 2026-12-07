@@ -2,17 +2,15 @@
 
 from flyshell import BaseCmd, ParentCmd, get_ctx, pkgm
 
-from typing import List, Tuple
-
 
 class PkgApi(BaseCmd):
     name: str = "api"
     description: str = "View configured package/plugin API keys"
     min_args: int = 1
     options: str = "'add'/'del'/'edit'/'view', then package name and key name details"
-    aliases: List[str] = ["keys"]
+    aliases: list[str] = ["keys"]
 
-    def execute(self, args: List[str]) -> Tuple[int, str]:
+    def execute(self, args: list[str]) -> tuple[int, str]:
         arg = args[0]
         remaining_args = args[1:]
         match arg:
@@ -72,9 +70,9 @@ class PkgPlugins(BaseCmd):
 class Pkg(ParentCmd):
     name: str = "pkg"
     description: str = "Manage Flyshell packages, plugins, and dependencies"
-    aliases: List[str] = ["package"]
+    aliases: list[str] = ["package"]
 
-    def get_subcommands(self) -> List[BaseCmd]:
+    def get_subcommands(self) -> list[BaseCmd]:
         return [
             PkgApi(),
             PkgPlugins(),
