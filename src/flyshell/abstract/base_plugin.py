@@ -69,14 +69,14 @@ class BasePlugin:
             p = Path(plugin_path)
             doc_file = (p.parent / "README.md") if p.is_file() else (p / "README.md")
             if doc_file.exists():
-                print(f"\nDocumentation: {self.name}")
-                print(doc_file.read_text(encoding="utf-8"))
-                print("-" * 40)
+                stdout(f"\nDocumentation: {self.name}")
+                stdout(doc_file.read_text(encoding="utf-8"))
+                stdout("-" * 40)
                 return True
         if self.__doc__:
-            print(f"\nDocumentation: {self.name}")
-            print(self.__doc__.strip())
-            print("-" * 40)
+            stdout(f"\nDocumentation: {self.name}")
+            stdout(self.__doc__.strip())
+            stdout("-" * 40)
             return True
         return False
 
