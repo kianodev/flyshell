@@ -1,15 +1,12 @@
 # src/flyshell/abstract/base_cmd.py
 
-# TODO: Remove legacy typing imports here
-from typing import List, Optional, Tuple
-
 
 class BaseCmd:
     name: str = ""
     description: str = ""
     min_args: int = 0
-    options: Optional[str] = None
-    aliases: Optional[List[str]] = None
+    options: str | None = None
+    aliases: list[str] | None = None
 
     def __init__(self) -> None:
         if self.aliases is None:
@@ -17,20 +14,20 @@ class BaseCmd:
         else:
             self.aliases = list(self.aliases)
 
-    def header(self, args: List[str]) -> Optional[str]:
+    def header(self, args: list[str]) -> str | None:
         return None
 
-    def footer(self, args: List[str]) -> Optional[str]:
+    def footer(self, args: list[str]) -> str | None:
         return None
 
     def render_frame(
-        self, args: List[str], *, is_tty: bool
-    ) -> Tuple[Optional[str], Optional[str]]:
+        self, args: list[str], *, is_tty: bool
+    ) -> tuple[str | None, str | None]:
         if not is_tty:
             return (None, None)
         return (self.header(args), self.footer(args))
 
-    def execute(self, args: List[str]) -> Tuple[int, str]:
+    def execute(self, args: list[str]) -> tuple[int, str]:
         raise NotImplementedError(
             f"Command '{self.__class__.__name__}' has not implemented the execute method"
         )
