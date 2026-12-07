@@ -1,6 +1,7 @@
 # src/flyshell/abstract/parent_cmd.py
 
 from flyshell.abstract.base_cmd import BaseCmd
+from flyshell.descriptors import stdout
 
 
 class ParentCmd(BaseCmd):
@@ -21,9 +22,9 @@ class ParentCmd(BaseCmd):
         return []
 
     def help(self) -> None:
-        print(f"\nCommand Family: {self.name}")
-        print(f"Description: {self.description}")
-        print(f"\nSubcommands of '{self.name}':")
+        stdout(f"\nCommand Family: {self.name}")
+        stdout(f"Description: {self.description}")
+        stdout(f"\nSubcommands of '{self.name}':")
         seen = set()
         for sub in self._sub_registry.values():
             if sub in seen:
@@ -35,8 +36,8 @@ class ParentCmd(BaseCmd):
                 else sub.name
             )
             opt = f" [args: {sub.options}]" if sub.options else ""
-            print(f"{label} - {sub.description}{opt}")
-        print(
+            stdout(f"{label} - {sub.description}{opt}")
+        stdout(
             f"\nFor subcommand assistance use '{self.name} <subcmd> -h' or '--help'\n"
         )
 
