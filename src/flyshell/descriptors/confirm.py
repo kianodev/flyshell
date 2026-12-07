@@ -2,7 +2,8 @@
 
 from flyshell import BaseDescriptor
 
-from typing import Callable, TextIO
+from collections.abc import Callable
+from typing import TextIO
 import io
 
 
