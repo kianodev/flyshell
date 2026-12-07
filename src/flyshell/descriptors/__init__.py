@@ -9,7 +9,8 @@ from flyshell.descriptors.stderr import ErrorLevel, Stderr
 from flyshell.descriptors.stdin import Stdin
 from flyshell.descriptors.stdout import Stdout
 
-from typing import Any, Callable, Iterable, TextIO, cast
+from collections.abc import Callable, Iterable
+from typing import Any, TextIO, cast
 
 
 class _StdinProxy:
