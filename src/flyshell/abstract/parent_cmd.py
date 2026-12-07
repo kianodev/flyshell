@@ -41,7 +41,7 @@ class ParentCmd(BaseCmd):
             f"\nFor subcommand assistance use '{self.name} <subcmd> -h' or '--help'\n"
         )
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int | tuple[int, str]:
         if not args or args[0] in ("-h", "--help"):
             self.help()
             return (0, "")
