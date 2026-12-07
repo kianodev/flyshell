@@ -2,8 +2,7 @@
 
 from flyshell import get_ctx
 
-# TODO: Remove legacy typing imports here
-from typing import Any, Dict, List, Tuple
+from typing import Any
 import importlib.util
 
 
@@ -15,7 +14,7 @@ def check_module_installed(module_name: str) -> bool:
         return False
 
 
-def verify_plugin_dependencies(plugin: Any) -> Tuple[List[str], List[str]]:
+def verify_plugin_dependencies(plugin: Any) -> tuple[list[str], list[str]]:
     declared = getattr(plugin, "third_pty_libs", None) or []
     installed = []
     missing = []
@@ -27,13 +26,13 @@ def verify_plugin_dependencies(plugin: Any) -> Tuple[List[str], List[str]]:
     return installed, missing
 
 
-def check_all_plugin_dependencies() -> Dict[str, List[str]]:
+def check_all_plugin_dependencies() -> dict[str, list[str]]:
     plugins = get_ctx().plugins
     if not plugins:
         return {}
     print("\nFlyshell will now check plugin third-party dependencies.")
     plugins_with_deps = False
-    all_missing: Dict[str, List[str]] = {}
+    all_missing: dict[str, list[str]] = {}
     for identifier, plugin in plugins.items():
         declared = getattr(plugin, "third_pty_libs", None) or []
         if not declared:
