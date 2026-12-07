@@ -1,5 +1,7 @@
 # src/flyshell/abstract/base_cmd.py
 
+from flyshell.descriptors import stdout
+
 
 class BaseCmd:
     name: str = ""
@@ -34,13 +36,13 @@ class BaseCmd:
 
     def help(self, prefix: str = "") -> None:
         full_name = f"{prefix} {self.name}".strip() if prefix else self.name
-        print(f"\nCommand: {full_name}")
+        stdout(f"\nCommand: {full_name}")
         if prefix:
-            print(f"Parent: Part of the '{prefix}' family of commands")
+            stdout(f"Parent: Part of the '{prefix}' family of commands")
         if self.aliases:
-            print(f"Aliases: {', '.join(self.aliases)}")
-        print(f"Description: {self.description}")
-        print(f"Required Arguments: {self.min_args}")
+            stdout(f"Aliases: {', '.join(self.aliases)}")
+        stdout(f"Description: {self.description}")
+        stdout(f"Required Arguments: {self.min_args}")
         if self.options:
-            print(f"Accepted Arguments: {self.options}")
-        print()
+            stdout(f"Accepted Arguments: {self.options}")
+        stdout()
