@@ -2,16 +2,13 @@
 
 from flyshell.abstract.base_cmd import BaseCmd
 
-# TODO: Remove legacy typing imports here
-from typing import Dict, List, Tuple
-
 
 class ParentCmd(BaseCmd):
     min_args: int = 1
 
     def __init__(self) -> None:
         super().__init__()
-        self._sub_registry: Dict[str, BaseCmd] = {}
+        self._sub_registry: dict[str, BaseCmd] = {}
         self._build_registry()
 
     def _build_registry(self) -> None:
@@ -20,7 +17,7 @@ class ParentCmd(BaseCmd):
             for alias in getattr(cmd_obj, "aliases", []):
                 self._sub_registry[alias] = cmd_obj
 
-    def get_subcommands(self) -> List[BaseCmd]:
+    def get_subcommands(self) -> list[BaseCmd]:
         return []
 
     def help(self) -> None:
@@ -43,7 +40,7 @@ class ParentCmd(BaseCmd):
             f"\nFor subcommand assistance use '{self.name} <subcmd> -h' or '--help'\n"
         )
 
-    def execute(self, args: List[str]) -> Tuple[int, str]:
+    def execute(self, args: list[str]) -> tuple[int, str]:
         if not args or args[0] in ("-h", "--help"):
             self.help()
             return (0, "")
