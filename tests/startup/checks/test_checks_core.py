@@ -65,6 +65,13 @@ def test_check_modules_import_failure_returns_false(monkeypatch, capsys):
     assert "❌ flyshell.broken - IMPORT FAILED" in captured.err
 
 
+def test_check_registry_valid(capsys):
+    assert startup.check_registry() is True
+    out = capsys.readouterr().out
+    assert "✅ cmds - Command verified" in out
+    assert "❌" not in out
+
+
 def test_check_registry_detects_collision_and_invalid_cmd(monkeypatch, capsys):
     class GoodCmd(BaseCmd):
         name = "alpha"
@@ -112,9 +119,7 @@ def test_check_environment_unsupported_os(monkeypatch, capsys):
     monkeypatch.setattr(get_ctx(), "host_os", "FreeBSD")
 
     assert startup.check_environment() is False
-    out = capsys.readouterr().out
-    assert "CRITICAL ERROR" in out
-    assert "FreeBSD" in out
+    assert "FreeBSD" in capsys.readouterr().err
 
 
 def test_check_environment_unsupported_python_version(monkeypatch, capsys):
@@ -122,4 +127,4 @@ def test_check_environment_unsupported_python_version(monkeypatch, capsys):
     monkeypatch.setattr(c, "SUPPORTED_PYTHON", (99, 0))
 
     assert startup.check_environment() is False
-    assert "Python version is too old" in capsys.readouterr().out
+    assert "Python version is too old" in capsys.readouterr().err

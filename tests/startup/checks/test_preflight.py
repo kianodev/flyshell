@@ -9,7 +9,7 @@ def test_run_preflight_stops_when_modules_fail(monkeypatch, capsys):
     assert startup.run_preflight() is False
     assert (
         "Flyshell cannot launch until the above module errors are resolved."
-        in capsys.readouterr().out
+        in capsys.readouterr().err
     )
 
 
@@ -20,7 +20,7 @@ def test_run_preflight_stops_when_registry_fails(monkeypatch, capsys):
     assert startup.run_preflight() is False
     assert (
         "Flyshell cannot launch until command registry errors are resolved."
-        in capsys.readouterr().out
+        in capsys.readouterr().err
     )
 
 
@@ -42,7 +42,7 @@ def test_run_preflight_stops_when_storage_fails(monkeypatch, capsys):
     assert startup.run_preflight() is False
     assert (
         "Flyshell cannot launch until application storage issues are resolved."
-        in capsys.readouterr().out
+        in capsys.readouterr().err
     )
 
 

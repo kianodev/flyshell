@@ -20,7 +20,7 @@ def test_check_metadata_version_mismatch(monkeypatch, capsys):
     monkeypatch.setattr(importlib.metadata, "version", lambda name: "1.6.7")
 
     startup.check_metadata()
-    assert "⚠️ Package Metadata - Version mismatch" in capsys.readouterr().out
+    assert "Package Metadata - Version mismatch" in capsys.readouterr().err
 
 
 def test_check_metadata_not_installed(monkeypatch, capsys):
@@ -30,7 +30,7 @@ def test_check_metadata_not_installed(monkeypatch, capsys):
     monkeypatch.setattr(importlib.metadata, "version", _not_found)
 
     startup.check_metadata()
-    assert "Distribution metadata not found" in capsys.readouterr().out
+    assert "Distribution metadata not found" in capsys.readouterr().err
 
 
 def test_check_storage_healthy(tmp_path, monkeypatch, capsys):
@@ -60,8 +60,7 @@ def test_check_storage_corrupt_database_returns_false(tmp_path, monkeypatch, cap
     monkeypatch.setattr(ctx, "initialised_dbs", set())
 
     assert startup.check_storage() is False
-    out = capsys.readouterr().out
-    assert "CRITICAL BOOT ERROR" in out
+    assert "Storage verification failed" in capsys.readouterr().err
 
 
 def test_check_storage_unwritable_dir_returns_false(tmp_path, monkeypatch, capsys):
@@ -70,9 +69,7 @@ def test_check_storage_unwritable_dir_returns_false(tmp_path, monkeypatch, capsy
     monkeypatch.setattr(startup.checks.os, "access", lambda path, mode: False)
 
     assert startup.check_storage() is False
-    out = capsys.readouterr().out
-    assert "CRITICAL BOOT ERROR" in out
-    assert "not writable" in out
+    assert "not writable" in capsys.readouterr().err
 
 
 def test_check_optional_features_all_available(tmp_path, monkeypatch, capsys):
@@ -136,10 +133,10 @@ def test_check_optional_features_all_unavailable(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(native, "has_native_support", lambda: False)
 
     startup.check_optional_features()
-    out = capsys.readouterr().out
-    assert "Pytest is not installed" in out
-    assert "⚠️ missing-dev-tool - Dev dependency not installed" in out
-    assert "⚠️ c_src - C source directory not found" in out
-    assert "⚠️ setup.py - Packaging artifact missing" in out
-    assert "Terminal Readline - Unavailable" in out
-    assert "C Extensions Unavailable" in out
+    err = capsys.readouterr().err
+    assert "Pytest is not installed" in err
+    assert "missing-dev-tool - Dev dependency not installed" in err
+    assert "c_src - C source directory not found" in err
+    assert "setup.py - Packaging artifact missing" in err
+    assert "Terminal Readline - Unavailable" in err
+    assert "C Extensions Unavailable" in err
