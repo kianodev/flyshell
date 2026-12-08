@@ -2,6 +2,7 @@
 
 # TODO: Merge this parser with dispatcher's one
 from flyshell import get_ctx
+from flyshell.descriptors import stderr
 
 
 def parse_commands(raw_cmd: str) -> list:
@@ -66,10 +67,10 @@ def parse_commands(raw_cmd: str) -> list:
         i += 1
     if in_single_quote or in_double_quote:
         quote_char = "'" if in_single_quote else '"'
-        print(f"\nSyntax Error: Unclosed {quote_char} quote detected.\n")
+        stderr.err(f"Unclosed {quote_char} quote detected.\n")
         return []
     if escape:
-        print("\nSyntax Error: Dangling '\\' escape character at end of command.\n")
+        stderr.err("Dangling '\\' escape character at end of command.\n")
         return []
     final_cmd = "".join(current).strip()
     if final_cmd:

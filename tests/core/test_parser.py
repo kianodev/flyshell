@@ -58,10 +58,10 @@ def test_parse_preserves_operators_and_nested_quotes():
 
 def test_parse_unclosed_quotes_return_empty(capsys):
     assert core.parse_commands('echo "unterminated quote') == []
-    assert 'Unclosed " quote detected' in capsys.readouterr().out
+    assert 'Unclosed " quote detected' in capsys.readouterr().err
 
     assert core.parse_commands("echo 'unterminated single") == []
-    assert "Unclosed ' quote detected" in capsys.readouterr().out
+    assert "Unclosed ' quote detected" in capsys.readouterr().err
 
 
 def test_parse_posix_backslash_escapes_operator_and_dangling_slash(monkeypatch, capsys):
@@ -69,7 +69,7 @@ def test_parse_posix_backslash_escapes_operator_and_dangling_slash(monkeypatch, 
     assert core.parse_commands(r"echo a \; b") == [(None, "echo a ; b")]
 
     assert core.parse_commands("echo trailing\\") == []
-    assert "Dangling '\\' escape character" in capsys.readouterr().out
+    assert "Dangling '\\' escape character" in capsys.readouterr().err
 
 
 def test_parse_windows_backslashes_and_quote_escapes(monkeypatch):
