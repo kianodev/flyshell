@@ -1,6 +1,7 @@
 # src/flyshell/pkgm/inspection.py
 
 from flyshell import get_ctx
+from flyshell.descriptors import stderr, stdout
 
 from typing import Any
 import importlib.util
@@ -30,7 +31,7 @@ def check_all_plugin_dependencies() -> dict[str, list[str]]:
     plugins = get_ctx().plugins
     if not plugins:
         return {}
-    print("\nFlyshell will now check plugin third-party dependencies.")
+    stdout("\nFlyshell will now check plugin third-party dependencies.")
     plugins_with_deps = False
     all_missing: dict[str, list[str]] = {}
     for identifier, plugin in plugins.items():
@@ -39,14 +40,14 @@ def check_all_plugin_dependencies() -> dict[str, list[str]]:
             continue
         plugins_with_deps = True
         installed, missing = verify_plugin_dependencies(plugin)
-        print(f"\nPlugin: {plugin.name} ({identifier})")
+        stdout(f"\nPlugin: {plugin.name} ({identifier})")
         for dep in installed:
-            print(f"✅ {dep} - Dependency found")
+            stdout(f"✅ {dep} - Dependency found")
         for dep in missing:
-            print(f"⚠️ {dep} - DEPENDENCY NOT FOUND")
-            print(f"Install using: 'sys pip install {dep}' once system has booted.")
+            stderr.warn(f"{dep} - DEPENDENCY NOT FOUND")
+            stderr(f"Install using: 'sys pip install {dep}' once system has booted.")
         if missing:
             all_missing[identifier] = missing
     if not plugins_with_deps:
-        print("✅ No third-party dependencies required for any loaded plugins.")
+        stdout("✅ No third-party dependencies required for any loaded plugins.")
     return all_missing

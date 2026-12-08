@@ -94,7 +94,10 @@ def test_check_all_plugin_dependencies_prints_install_instructions(capsys, monke
     plugin = DummyPlugin(name="DataPlugin", libs=["numpy", "aura"])
     with patch.dict(get_ctx().plugins, {"data_plug": plugin}, clear=True):
         pkgm.check_all_plugin_dependencies()
-        out = capsys.readouterr().out
-        assert "✅ numpy - Dependency found" in out
-        assert "⚠️ aura - DEPENDENCY NOT FOUND" in out
-        assert "Install using: 'sys pip install aura' once system has booted." in out
+        captured = capsys.readouterr()
+        assert "✅ numpy - Dependency found" in captured.out
+        assert "aura - DEPENDENCY NOT FOUND" in captured.err
+        assert (
+            "Install using: 'sys pip install aura' once system has booted."
+            in captured.err
+        )
