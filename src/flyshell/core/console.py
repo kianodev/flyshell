@@ -3,6 +3,7 @@
 from flyshell import constants as c
 from flyshell import data, get_ctx, misc
 from flyshell.core.dispatcher import execute_line
+from flyshell.descriptors import stdin, stdout
 
 import os
 import random
@@ -40,26 +41,26 @@ def load_history() -> None:
 def boot() -> None:
     load_history()
     data.create_env()
-    print(c.CLEAR_SCREEN, end="")
+    stdout(c.CLEAR_SCREEN, end="")
     icon = misc.get_season(return_icons=True)
     badge = f" {icon}" if icon else ""
-    print(f"\nBoot successful, welcome to Flyshell! (Version {c.VERSION}){badge}")
+    stdout(f"\nBoot successful, welcome to Flyshell! (Version {c.VERSION}){badge}")
     user_info = data.get_auth() or {}
     username = user_info.get("username")
     greeting = random.choice(c.GREETINGS).format(username=username)
-    print(f"\n{greeting}\n")
+    stdout(f"\n{greeting}\n")
     while True:
         try:
             folder = os.path.basename(os.getcwd())
             icon = misc.get_season(return_icons=True)
             badge = f" {icon}" if icon else ""
-            print(f"Flyshell [v{c.VERSION}]{badge} ({folder})>>", end="", flush=True)
-            raw_cmd = input()
+            stdout(f"Flyshell [v{c.VERSION}]{badge} ({folder})>>", end="", flush=True)
+            raw_cmd = stdin()
             if not raw_cmd.strip():
                 continue
             execute_line(raw_cmd)
         except KeyboardInterrupt:
-            print()
+            stdout()
         except EOFError:
-            print("\n\nFlyshell session closed.\n")
+            stdout("\n\nFlyshell session closed.\n")
             sys.exit(0)

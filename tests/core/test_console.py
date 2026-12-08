@@ -63,7 +63,7 @@ def test_boot_repl_executes_commands_handles_interrupt_and_exits_on_eof(
 
     events = iter(["   ", "echo hi", KeyboardInterrupt(), EOFError()])
 
-    def fake_input():
+    def fake_input(prompt=""):
         item = next(events)
         if isinstance(item, BaseException):
             raise item
