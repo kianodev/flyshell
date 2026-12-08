@@ -27,7 +27,7 @@ def test_loader_rejects_command_alias_collision(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(get_ctx(), "user_plugin_dir", tmp_path)
     pkgm.scan_plugins(plugin_folder=tmp_path)
     assert "ls" not in get_ctx().plugins
-    assert "Collision Error" in capsys.readouterr().out
+    assert "conflicts with a built-in Flyshell command" in capsys.readouterr().err
 
 
 def test_loader_does_not_execute_code_in_reserved_plugin(tmp_path, monkeypatch):
@@ -57,7 +57,7 @@ def test_loader_rejects_plugin_whose_identifier_collides_with_builtin(
     monkeypatch.setattr(get_ctx(), "user_plugin_dir", tmp_path)
     pkgm.scan_plugins(plugin_folder=tmp_path)
     assert "echo" not in get_ctx().plugins
-    assert "Collision Error" in capsys.readouterr().out
+    assert "conflicts with a built-in Flyshell command" in capsys.readouterr().err
 
 
 def test_loader_rejects_duplicate_plugin_identifiers(tmp_path, monkeypatch):
