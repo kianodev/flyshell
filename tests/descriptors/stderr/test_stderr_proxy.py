@@ -30,7 +30,9 @@ def test_stderr_proxy_forwards_warn_err_and_criterr():
     stderr.warn("w")
     stderr.err("e")
     stderr.criterr("c")
-    assert buf.getvalue() == ("⚠️ Warning: w\n" "Error: e\n" "❌ CRITICAL ERROR: c\n")
+    assert buf.getvalue() == (
+        "\n⚠️ Warning: w\n" "\nError: e\n" "\n❌ CRITICAL ERROR: c\n"
+    )
 
 
 def test_context_registers_stderr_at_fd_2():

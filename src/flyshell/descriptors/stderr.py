@@ -9,9 +9,9 @@ ErrorLevel = Literal["warn", "err", "criterr"]
 VALID_ERROR_LEVELS: frozenset[str] = frozenset({"warn", "err", "criterr"})
 
 _LEVEL_PREFIXES: dict[ErrorLevel, str] = {
-    "warn": "⚠️ Warning: ",
-    "err": "Error: ",
-    "criterr": "❌ CRITICAL ERROR: ",
+    "warn": "\n⚠️ Warning: ",
+    "err": "\nError: ",
+    "criterr": "\n❌ CRITICAL ERROR: ",
 }
 
 
