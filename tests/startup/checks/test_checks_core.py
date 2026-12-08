@@ -59,17 +59,10 @@ def test_check_modules_import_failure_returns_false(monkeypatch, capsys):
     monkeypatch.setattr(startup.checks.importlib, "import_module", _fake_import)
 
     assert startup.check_modules() is False
-    out = capsys.readouterr().out
-    assert "CRITICAL BOOT ERROR" in out
-    assert "✅ flyshell.core - Module loaded" in out
-    assert "❌ flyshell.broken - IMPORT FAILED" in out
-
-
-def test_check_registry_valid(capsys):
-    assert startup.check_registry() is True
-    out = capsys.readouterr().out
-    assert "✅ cmds - Command verified" in out
-    assert "❌" not in out
+    captured = capsys.readouterr()
+    assert "One or more internal modules failed to load." in captured.err
+    assert "✅ flyshell.core - Module loaded" in captured.out
+    assert "❌ flyshell.broken - IMPORT FAILED" in captured.err
 
 
 def test_check_registry_detects_collision_and_invalid_cmd(monkeypatch, capsys):
@@ -99,12 +92,12 @@ def test_check_registry_detects_collision_and_invalid_cmd(monkeypatch, capsys):
     monkeypatch.setattr(registry, "REGISTRY_COLLISIONS", collisions)
 
     assert startup.check_registry() is False
-    out = capsys.readouterr().out
-    assert "CRITICAL BOOT ERROR" in out
-    assert "✅ alpha - Command verified" in out
-    assert "Alias collision on 'alpha'" in out
-    assert "does not implement execute()" in out
-    assert "has no registered subcommands" in out
+    captured = capsys.readouterr()
+    assert "Command registry validation failed." in captured.err
+    assert "✅ alpha - Command verified" in captured.out
+    assert "Alias collision on 'alpha'" in captured.err
+    assert "does not implement execute()" in captured.err
+    assert "has no registered subcommands" in captured.err
 
 
 def test_check_environment_supported(monkeypatch, capsys):

@@ -3,6 +3,7 @@
 from flyshell import constants as c
 from flyshell import BaseCmd, ParentCmd, core, data, get_ctx, native
 from flyshell.core import registry
+from flyshell.descriptors import stderr, stdout
 import flyshell
 
 from pathlib import Path
@@ -20,7 +21,7 @@ _PKG_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
 def check_modules() -> bool:
-    print("\nFlyshell will now verify internal modules.")
+    stdout("\nFlyshell will now verify internal modules.")
     src_dir = get_ctx().src_dir
     if src_dir is not None and str(src_dir) not in sys.path:
         sys.path.insert(0, str(src_dir))
@@ -45,11 +46,11 @@ def check_modules() -> bool:
         except Exception as e:
             failed.append((mod_name, e))
     if failed:
-        print("\nCRITICAL BOOT ERROR: One or more internal modules failed to load.")
+        stderr.criterr("One or more internal modules failed to load.")
     for mod_name in loaded:
-        print(f"✅ {mod_name} - Module loaded")
+        stdout(f"✅ {mod_name} - Module loaded")
     for mod_name, err in failed:
-        print(f"❌ {mod_name} - IMPORT FAILED ({err})")
+        stderr(f"❌ {mod_name} - IMPORT FAILED ({err})")
     return len(failed) == 0
 
 
@@ -79,7 +80,7 @@ def _validate_command(cmd_obj: object, label: str) -> list[str]:
 
 
 def check_registry() -> bool:
-    print("\nFlyshell will now verify the command registry.")
+    stdout("\nFlyshell will now verify the command registry.")
     issues: list[str] = list(registry.REGISTRY_COLLISIONS)
     verified: list[str] = []
     if not registry.COMMAND_REGISTRY:
@@ -95,13 +96,13 @@ def check_registry() -> bool:
         else:
             verified.append(cmd_obj.name)
     if issues:
-        print("\nCRITICAL BOOT ERROR: Command registry validation failed.")
+        stderr.criterr("Command registry validation failed.")
     else:
         get_ctx().reserved_names = set(registry.COMMAND_REGISTRY.keys())
     for cmd_name in verified:
-        print(f"✅ {cmd_name} - Command verified")
+        stdout(f"✅ {cmd_name} - Command verified")
     for issue in issues:
-        print(f"❌ {issue}")
+        stderr(f"❌ {issue}")
     return len(issues) == 0
 
 
