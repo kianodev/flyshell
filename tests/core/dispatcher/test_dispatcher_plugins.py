@@ -23,13 +23,13 @@ def test_execute_single_help_and_docs_flags_for_plugins(monkeypatch, capsys):
     assert "Plugin: DocTool" in capsys.readouterr().out
 
     assert core.execute_single("bare -h") == 1
-    assert "does not provide help details" in capsys.readouterr().out
+    assert "does not provide help details" in capsys.readouterr().err
 
     assert core.execute_single("doctool --docs") == 0
     assert "Inline plugin docs." in capsys.readouterr().out
 
     assert core.execute_single("bare --docs") == 1
-    assert "has not provided documentation" in capsys.readouterr().out
+    assert "has not provided documentation" in capsys.readouterr().err
 
 
 def test_core_blocks_plugin_execution_when_keys_missing(monkeypatch, capsys):
@@ -53,7 +53,7 @@ def test_core_blocks_plugin_execution_when_keys_missing(monkeypatch, capsys):
     exit_code = core.execute_single("broken_keys")
     assert exit_code == 1
     assert instance.executed is False
-    assert "Missing required API key(s): secret_key" in capsys.readouterr().out
+    assert "Missing required API key(s): secret_key" in capsys.readouterr().err
 
 
 def test_core_allows_case_insensitive_required_keys(monkeypatch):
@@ -85,9 +85,9 @@ def test_execute_single_blocks_plugin_missing_dependencies(monkeypatch, capsys):
         get_ctx().plugins, "depplug", DepPlugin({"plugin_name": "depplug"})
     )
     assert core.execute_single("depplug") == 1
-    out = capsys.readouterr().out
-    assert "Missing dependency/dependencies: nonexistent_pkg_xyz" in out
-    assert "sys pip install nonexistent_pkg_xyz" in out
+    err = capsys.readouterr().err
+    assert "Missing dependency/dependencies: nonexistent_pkg_xyz" in err
+    assert "sys pip install nonexistent_pkg_xyz" in err
 
 
 def test_execute_single_plugin_return_codes_and_nested_storage_autosave(monkeypatch):
@@ -138,10 +138,10 @@ def test_execute_single_plugin_exceptions_and_storage_autosave(monkeypatch, caps
     monkeypatch.setitem(get_ctx().plugins, "stateful", plugin)
 
     assert core.execute_single("stateful notimpl") == 1
-    assert "has not implemented the execute method" in capsys.readouterr().out
+    assert "has not implemented the execute method" in capsys.readouterr().err
 
     assert core.execute_single("stateful crash") == 1
-    assert "crashed unexpectedly" in capsys.readouterr().out
+    assert "crashed unexpectedly" in capsys.readouterr().err
 
     assert core.execute_single("stateful ok") == 0
     assert data.get_plugin_data("stateful", "count") == 1

@@ -15,7 +15,7 @@ def test_log_appends_utc_history_entry():
 
 def test_execute_single_invalid_shlex_syntax_returns_error(capsys):
     assert core.execute_single('echo "unclosed') == 1
-    assert "Command Error: Invalid syntax." in capsys.readouterr().out
+    assert "Invalid syntax." in capsys.readouterr().err
 
 
 def test_execute_single_windows_preserves_backslashes_in_shlex(monkeypatch):
@@ -72,14 +72,14 @@ def test_execute_single_command_min_args_exception_and_exit_codes(monkeypatch, c
     monkeypatch.setitem(core.COMMAND_REGISTRY, "broken", BrokenCmd())
 
     assert core.execute_single("broken") == 1
-    assert "requires at least 1 parameter" in capsys.readouterr().out
+    assert "requires at least 1 parameter" in capsys.readouterr().err
     assert get_ctx().session_cmd_count == 0
 
     assert core.execute_single("broken crash") == 1
-    assert "Failed during execution of 'broken'" in capsys.readouterr().out
+    assert "Failed during execution of 'broken'" in capsys.readouterr().err
 
     assert core.execute_single("broken badret") == 1
-    assert "Unknown exit code error occurred" in capsys.readouterr().out
+    assert "Unknown exit code error occurred" in capsys.readouterr().err
     assert get_ctx().session_cmd_count == 1
 
     with pytest.raises(SystemExit) as exc0:
@@ -101,4 +101,4 @@ def test_execute_single_does_not_log_history_command(monkeypatch):
 
 def test_execute_single_unknown_command_returns_error(capsys):
     assert core.execute_single("totally_unknown_cmd") == 1
-    assert "is not a recognised command" in capsys.readouterr().out
+    assert "is not a recognised command" in capsys.readouterr().err

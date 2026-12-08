@@ -4,6 +4,7 @@
 from flyshell import ParentCmd, data, get_ctx, pkgm
 from flyshell.core import parser
 from flyshell.core.registry import COMMAND_REGISTRY
+from flyshell.descriptors import stderr, stdout
 
 from datetime import datetime, timezone
 import copy
@@ -22,8 +23,8 @@ def execute_single(raw_cmd: str) -> int:
         posix_mode = False if ctx.host_os == "Windows" else True
         cmd = shlex.split(raw_cmd, posix=posix_mode)
     except ValueError as e:
-        print("\nCommand Error: Invalid syntax.")
-        print(f"Details: {e}\n")
+        stderr.err("Invalid syntax.")
+        stderr(f"Details: {e}\n")
         return 1
     if not cmd:
         return 0
@@ -35,7 +36,10 @@ def execute_single(raw_cmd: str) -> int:
             if isinstance(command, ParentCmd):
                 code, message = command.execute(args)
                 if message:
-                    print(message)
+                    if code == 0:
+                        stdout(message)
+                    else:
+                        stderr.err(message.lstrip("\n"))
                 return code
             command.help()
             return 0
@@ -43,27 +47,23 @@ def execute_single(raw_cmd: str) -> int:
             plugin = ctx.plugins[cmd_name]
             if hasattr(plugin, "help"):
                 plugin.help()
-                print()
+                stdout()
                 return 0
             else:
-                print(
-                    f"\nPlugin Error: Plugin '{cmd_name}' does not provide help details.\n"
-                )
+                stderr.err(f"Plugin '{cmd_name}' does not provide help details.\n")
                 return 1
     if "-d" in args or "--docs" in args:
         if cmd_name in ctx.plugins:
             plugin = ctx.plugins[cmd_name]
             if hasattr(plugin, "show_docs") and plugin.show_docs():
                 return 0
-            print(
-                f"\nPlugin Error: Plugin '{cmd_name}' has not provided documentation.\n"
-            )
+            stderr.err(f"Plugin '{cmd_name}' has not provided documentation.\n")
             return 1
     if cmd_name in COMMAND_REGISTRY:
         command = COMMAND_REGISTRY[cmd_name]
         if len(args) < command.min_args:
-            print(
-                f"\nCommand Error: '{cmd_name}' requires at least {command.min_args} parameter(s).\n"
+            stderr.err(
+                f"'{cmd_name}' requires at least {command.min_args} parameter(s).\n"
             )
             return 1
         if cmd[0] != "history":
@@ -71,21 +71,21 @@ def execute_single(raw_cmd: str) -> int:
         try:
             result = command.execute(args)
         except Exception as e:
-            print(f"\nCommand Error: Failed during execution of '{cmd_name}'.")
-            print(f"Details: {e}\n")
+            stderr.err(f"Failed during execution of '{cmd_name}'.")
+            stderr(f"Details: {e}\n")
             return 1
         ctx.session_cmd_count += 1
         if isinstance(result, tuple):
             code, message = result
             if message:
-                print(message)
+                stdout(message)
             if code == -1:
                 sys.exit(0)
             elif code == -2:
                 sys.exit(1)
             return code
         else:
-            print("\nCommand Error: Unknown exit code error occurred.\n")
+            stderr.err("Unknown exit code error occurred.\n")
             return 1
     elif cmd_name in ctx.plugins:
         log(raw_cmd)
@@ -96,17 +96,17 @@ def execute_single(raw_cmd: str) -> int:
         missing = [k for k in required_keys if k.lower() not in available_lower]
         if missing:
             env_path = getattr(plugin, "env_file_path", "flyshell_keys.env")
-            print(
-                f"\nPlugin Error: Cannot execute '{cmd_name}'. Missing required API key(s): {', '.join(missing)}"
+            stderr.err(
+                f"Cannot execute '{cmd_name}'. Missing required API key(s): {', '.join(missing)}"
             )
-            print(f"Define them in {env_path} and retry.\n")
+            stderr(f"Define them in {env_path} and retry.\n")
             return 1
         _, missing_deps = pkgm.verify_plugin_dependencies(plugin)
         if missing_deps:
-            print(
-                f"\nPlugin Error: Cannot execute '{cmd_name}'. Missing dependency/dependencies: {', '.join(missing_deps)}"
+            stderr.err(
+                f"Cannot execute '{cmd_name}'. Missing dependency/dependencies: {', '.join(missing_deps)}"
             )
-            print(f"Please run 'sys pip install {' '.join(missing_deps)}'\n")
+            stderr(f"Please run 'sys pip install {' '.join(missing_deps)}'\n")
             return 1
         storage_before = copy.deepcopy(getattr(plugin, "storage", {}))
         try:
@@ -114,14 +114,12 @@ def execute_single(raw_cmd: str) -> int:
             ctx.session_cmd_count += 1
             return result if isinstance(result, int) else 0
         except NotImplementedError:
-            print(
-                f"\nPlugin Error: '{cmd_name}' has not implemented the execute method.\n"
-            )
+            stderr.err(f"'{cmd_name}' has not implemented the execute method.\n")
             return 1
         except Exception as e:
-            print(f"\nPlugin Error: '{cmd_name}' crashed unexpectedly.")
-            print(f"Details: {e}")
-            print("Returning to main Flyshell interface...\n")
+            stderr.err(f"'{cmd_name}' crashed unexpectedly.")
+            stderr(f"Details: {e}")
+            stderr("Returning to main Flyshell interface...\n")
             return 1
         finally:
             if (
@@ -130,9 +128,7 @@ def execute_single(raw_cmd: str) -> int:
             ):
                 plugin.save_storage()
     else:
-        print(
-            f"\nCommand Error: '{cmd_name}' is not a recognised command. Use 'cmds' for help.\n"
-        )
+        stderr.err(f"'{cmd_name}' is not a recognised command. Use 'cmds' for help.\n")
         return 1
 
 
@@ -159,7 +155,7 @@ def execute_line(raw_cmd: str) -> None:
                 should_run = False
         if should_run:
             if i > 0:
-                print("-" * 40)
+                stdout("-" * 40)
             last_code = execute_single(cmd_str)
             skipped_last = False
         else:
