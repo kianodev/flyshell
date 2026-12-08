@@ -1,8 +1,8 @@
 # src/flyshell/accounts/auth.py
 
 from flyshell import BaseCmd, data
+from flyshell.descriptors import stderr, stdin, stdout
 
-import getpass
 import hashlib
 import re
 import secrets
@@ -29,32 +29,32 @@ def verify_password(stored_hash: str, stored_salt: str, password: str) -> bool:
 
 
 def setup_acc() -> bool:
-    print("\nWelcome to Flyshell, New User!")
-    print("Please follow the prompts to create your Flyshell profile.")
+    stdout("\nWelcome to Flyshell, New User!")
+    stdout("Please follow the prompts to create your Flyshell profile.")
     while True:
-        username = input("Create Username: ").strip()
+        username = stdin("Create Username: ").strip()
         if not username:
-            print("\nAccount Error: Username cannot be empty.\n")
+            stderr.err("Username cannot be empty.\n")
         else:
-            print(f"\nUsername set as '{username}'\n")
+            stdout(f"\nUsername set as '{username}'\n")
             break
     i = 5
-    print("Your password MUST:")
-    print("- Contain at least 10 total characters")
-    print("- Contain 1 or more upper case letters")
-    print("- Contain 1 or more lower case letters")
-    print("- Contain 1 or more numbers")
-    print("- Contain 1 or more special characters\n")
+    stdout("Your password MUST:")
+    stdout("- Contain at least 10 total characters")
+    stdout("- Contain 1 or more upper case letters")
+    stdout("- Contain 1 or more lower case letters")
+    stdout("- Contain 1 or more numbers")
+    stdout("- Contain 1 or more special characters\n")
     while i > 0:
-        password = getpass.getpass("Create Password: ")
-        confirm = getpass.getpass("Confirm Password: ")
+        password = stdin("Create Password: ", secret=True)
+        confirm = stdin("Confirm Password: ", secret=True)
         if password != confirm:
-            print("\nAccount Error: Passwords do not match.")
+            stderr.err("Passwords do not match.")
             i -= 1
             if i == 0:
-                print("Too many attempts.\n")
+                stderr.err("Too many attempts.\n")
                 return False
-            print(f"You have {i} attempts remaining.\n")
+            stdout(f"You have {i} attempts remaining.\n")
             continue
         has_upper = any(char.isupper() for char in password)
         has_lower = any(char.islower() for char in password)
@@ -63,16 +63,16 @@ def setup_acc() -> bool:
         if len(password) >= 10 and has_upper and has_lower and has_digit and has_speci:
             break
         else:
-            print("\nAccount Error: Password does not meet required conditions.\n")
+            stderr.err("Password does not meet required conditions.\n")
             i -= 1
             if i == 0:
-                print("Too many attempts.\n")
+                stderr.err("Too many attempts.\n")
                 return False
-            print(f"You have {i} attempts remaining.\n")
+            stdout(f"You have {i} attempts remaining.\n")
             continue
     pwd_hash, salt = hash_password(password)
     data.set_auth(username, pwd_hash, salt)
-    print("\nSUCCESS: Account created successfully!")
+    stdout("\nSUCCESS: Account created successfully!")
     return True
 
 
@@ -86,23 +86,24 @@ def login_flow(is_lock: bool = False) -> bool:
     stored_hash = auth_info.get("hash")
     stored_salt = auth_info.get("salt")
     if is_lock:
-        input("\nFlyshell is locked. To unlock, press ENTER.")
-        print(f"\nWelcome back, {stored_user}!")
+        stdin("\nFlyshell is locked. To unlock, press ENTER.")
+        stdout(f"\nWelcome back, {stored_user}!")
     else:
-        print(f"\nWelcome, {stored_user}!")
+        stdout(f"\nWelcome, {stored_user}!")
     i = 5
     while i > 0:
-        entered_pwd = getpass.getpass("Enter Password: ")
+        entered_pwd = stdin("Enter Password: ", secret=True)
         if verify_password(stored_hash, stored_salt, entered_pwd):
             if is_lock:
-                print()
+                stdout()
             return True
         i -= 1
-        print("\nAccount Error: Password does not match.")
+        stderr.err("Password does not match.")
         if i == 0:
-            print("Too many attempts.")
+            stderr.err("Too many attempts.")
             return False
-        print(f"You have {i} attempts remaining.\n")
+        stdout(f"You have {i} attempts remaining.\n")
+    return False
 
 
 class Lock(BaseCmd):
