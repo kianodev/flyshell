@@ -3,6 +3,8 @@
 from flyshell import main as main_mod
 from flyshell import startup
 
+import builtins
+import sys
 import pytest
 
 
@@ -27,6 +29,26 @@ def test_main_exits_with_code_1_when_preflight_fails(monkeypatch):
 
     assert exc_info.value.code == 1
     assert events == ["shutdown"]
+
+
+def test_main_exits_with_code_1_when_descriptors_fail_to_import(monkeypatch, capsys):
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name == "flyshell.descriptors":
+            raise ImportError("missing descriptors")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+    monkeypatch.setattr(sys.stderr, "isatty", lambda: True)
+
+    with pytest.raises(SystemExit) as exc_info:
+        main_mod.main()
+
+    assert exc_info.value.code == 1
+    err = capsys.readouterr().err
+    assert "❌ CRITICAL ERROR: Flyshell lacks the required modules to start." in err
+    assert "missing descriptors" in err
 
 
 def test_main_handles_keyboard_interrupt_cleanly(monkeypatch, capsys):
@@ -60,10 +82,10 @@ def test_main_handles_unexpected_exception_without_traceback(monkeypatch, capsys
         main_mod.main()
 
     assert exc_info.value.code == 1
-    out = capsys.readouterr().out
-    assert "Oops! An unexpected error occurred." in out
-    assert "kaboom" in out
-    assert "Traceback details:" not in out
+    err = capsys.readouterr().err
+    assert "An unexpected error occurred." in err
+    assert "kaboom" in err
+    assert "Traceback details:" not in err
     assert events == ["shutdown"]
 
 
@@ -79,6 +101,6 @@ def test_main_handles_unexpected_exception_with_traceback(monkeypatch, capsys):
         main_mod.main()
 
     assert exc_info.value.code == 1
-    out = capsys.readouterr().out
-    assert "Traceback details:" in out
-    assert "Exception message: 'bad value'" in out
+    err = capsys.readouterr().err
+    assert "Traceback details:" in err
+    assert "Exception message: 'bad value'" in err
