@@ -115,8 +115,8 @@ def test_check_plugin_api_keys_startup_report(monkeypatch, capsys):
     monkeypatch.setitem(get_ctx().plugins, "keyless", keyless)
     monkeypatch.setitem(get_ctx().plugins, "keyed", inst)
     pkgm.check_plugin_api_keys()
-    out = capsys.readouterr().out
-    assert "KeylessTool" not in out
-    assert "req_key - Key found [Required]" in out
-    assert "MISSING_KEY - KEY NOT FOUND [Required]" in out
-    assert "extra_opt - Key found [Optional/Extra]" in out
+    captured = capsys.readouterr()
+    assert "KeylessTool" not in captured.out
+    assert "req_key - Key found [Required]" in captured.out
+    assert "MISSING_KEY - KEY NOT FOUND [Required]" in captured.err
+    assert "extra_opt - Key found [Optional/Extra]" in captured.out

@@ -1,6 +1,7 @@
 # src/flyshell/pkgm/keys.py
 
 from flyshell import data, get_ctx
+from flyshell.descriptors import stderr, stdout
 
 from pathlib import Path
 
@@ -131,7 +132,7 @@ def check_plugin_api_keys() -> None:
     plugins = get_ctx().plugins
     if not plugins:
         return
-    print("\nFlyshell will now check plugin API keys.")
+    stdout("\nFlyshell will now check plugin API keys.")
     has_keys_to_report = False
     for identifier, plugin in plugins.items():
         required_keys = getattr(plugin, "api_keys", None) or []
@@ -142,18 +143,20 @@ def check_plugin_api_keys() -> None:
         has_keys_to_report = True
         configured_lookup = {k.lower(): (k, v) for k, v in configured_keys.items()}
         seen_keys = set()
-        print(f"\nPlugin: {plugin.name} ({identifier})")
+        stdout(f"\nPlugin: {plugin.name} ({identifier})")
         for req in required_keys:
             req_lower = req.lower()
             seen_keys.add(req_lower)
             if req_lower in configured_lookup:
                 orig_k, _ = configured_lookup[req_lower]
-                print(f"✅ {orig_k} - Key found [Required]")
+                stdout(f"✅ {orig_k} - Key found [Required]")
             else:
-                print(f"⚠️ {req} - KEY NOT FOUND [Required]")
-                print(f"Please define in the .env file as: {dir_name}_{req}=<your_key>")
+                stderr.warn(f"{req} - KEY NOT FOUND [Required]")
+                stderr(
+                    f"Please define in the .env file as: {dir_name}_{req}=<your_key>"
+                )
         for k_lower, (orig_k, _) in sorted(configured_lookup.items()):
             if k_lower not in seen_keys:
-                print(f"✅ {orig_k} - Key found [Optional/Extra]")
+                stdout(f"✅ {orig_k} - Key found [Optional/Extra]")
     if not has_keys_to_report:
-        print("✅ No API keys required for any loaded plugins.")
+        stdout("✅ No API keys required for any loaded plugins.")
