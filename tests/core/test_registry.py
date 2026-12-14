@@ -3,13 +3,18 @@
 from flyshell import core, get_ctx, startup
 
 
-def test_cmds_lists_unique_installed_commands_and_aliases():
-    code, msg = core.Cmds().execute([])
-    assert code == 0
-    assert "Available Commands:" in msg
-    assert "cmds (alias: help):" in msg
-    assert "dir (alias: ls):" in msg
-    assert f"Total available commands: {len(core.INSTALLED_COMMANDS)}" in msg
+def test_cmds_lists_unique_installed_commands_and_aliases(capsys):
+    cmd = core.Cmds()
+    assert cmd.execute([]) == 0
+    out = capsys.readouterr().out
+    assert "cmds (alias: help):" in out
+    assert "dir (alias: ls):" in out
+    assert "Available Commands:" not in out
+
+    assert cmd.header([]) == "\nAvailable Commands:"
+    footer = cmd.footer([])
+    assert footer is not None
+    assert f"Total available commands: {len(core.INSTALLED_COMMANDS)}" in footer
 
 
 def test_command_registry_registers_names_aliases_and_reserved_names():

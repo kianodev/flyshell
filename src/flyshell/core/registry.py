@@ -1,6 +1,7 @@
 # src/flyshell/core/registry.py
 
 from flyshell import BaseCmd, accounts, builtin, get_ctx, native
+from flyshell.descriptors import stdout
 
 
 class Cmds(BaseCmd):
@@ -10,8 +11,18 @@ class Cmds(BaseCmd):
     options = None
     aliases = ["help"]
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
-        lines = ["\nAvailable Commands:"]
+    def header(self, args: list[str]) -> str | None:
+        return "\nAvailable Commands:"
+
+    def footer(self, args: list[str]) -> str | None:
+        unique_count = len(set(COMMAND_REGISTRY.values()))
+        return (
+            f"\nTotal available commands: {unique_count}\n"
+            "Use '-h' or '--help' after any command to reveal its specific help list.\n"
+            "Flyshell also supports ;, && and || command chaining. Give it a go!\n"
+        )
+
+    def execute(self, args: list[str]) -> int:
         seen_cmds = set()
         for cmd in COMMAND_REGISTRY.values():
             if cmd in seen_cmds:
@@ -23,21 +34,14 @@ class Cmds(BaseCmd):
                 else cmd.name
             )
             if not cmd.options:
-                lines.append(
+                stdout(
                     f"{cmd_label}: {cmd.description} (Requires {cmd.min_args} parameter(s))"
                 )
             else:
-                lines.append(
+                stdout(
                     f"{cmd_label}: {cmd.description} (Requires {cmd.min_args} parameter(s)) [args: {cmd.options}]"
                 )
-        lines.append(f"\nTotal available commands: {len(seen_cmds)}")
-        lines.append(
-            "Use '-h' or '--help' after any command to reveal its specific help list."
-        )
-        lines.append(
-            "Flyshell also supports ;, && and || command chaining. Give it a go!\n"
-        )
-        return (0, "\n".join(lines))
+        return 0
 
 
 INSTALLED_COMMANDS: list[BaseCmd] = [
