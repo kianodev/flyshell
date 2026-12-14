@@ -3,7 +3,9 @@
 from flyshell import BaseCmd, ParentCmd, core, data, get_ctx
 from flyshell.descriptors import stderr, stdout
 
+import io
 import pytest
+import types
 
 
 def test_log_appends_utc_history_entry():
@@ -179,3 +181,113 @@ def test_execute_single_parent_cmd_help_supports_int_returns(monkeypatch, capsys
 
     assert core.execute_single("intfam sub -h") == 1
     assert "intfam bad help flag" in capsys.readouterr().err
+
+
+def _make_tty_sink() -> tuple[io.StringIO, types.SimpleNamespace]:
+    buf = io.StringIO()
+    sink = types.SimpleNamespace(
+        write=buf.write,
+        flush=buf.flush,
+        isatty=lambda: True,
+    )
+    return buf, sink
+
+
+def test_execute_single_emits_render_frame_when_stdout_is_tty(monkeypatch):
+    class FramedStreamCmd(BaseCmd):
+        name = "framed_stream"
+
+        def header(self, args):
+            return f"=== HEADER ({args[0]}) ==="
+
+        def footer(self, args):
+            return "=== FOOTER ==="
+
+        def execute(self, args):
+            stdout(f"body:{args[0]}")
+            return 0
+
+    class FramedLegacyCmd(BaseCmd):
+        name = "framed_legacy"
+
+        def header(self, args):
+            return "--- START ---"
+
+        def footer(self, args):
+            return "--- END ---"
+
+        def execute(self, args):
+            return (0, "legacy body")
+
+    monkeypatch.setitem(core.COMMAND_REGISTRY, "framed_stream", FramedStreamCmd())
+    monkeypatch.setitem(core.COMMAND_REGISTRY, "framed_legacy", FramedLegacyCmd())
+
+    buf, tty_sink = _make_tty_sink()
+    stdout.bind(tty_sink)
+
+    assert core.execute_single("framed_stream item.txt") == 0
+    assert buf.getvalue() == (
+        "=== HEADER (item.txt) ===\n" "body:item.txt\n" "=== FOOTER ===\n"
+    )
+
+    buf.seek(0)
+    buf.truncate(0)
+
+    assert core.execute_single("framed_legacy") == 0
+    assert buf.getvalue() == ("--- START ---\n" "legacy body\n" "--- END ---\n")
+
+
+def test_execute_single_suppresses_render_frame_in_capture_mode(monkeypatch):
+    called = []
+
+    class FramedCmd(BaseCmd):
+        name = "framed_cap"
+
+        def header(self, args):
+            called.append("header")
+            return "=== HEADER ==="
+
+        def footer(self, args):
+            called.append("footer")
+            return "=== FOOTER ==="
+
+        def execute(self, args):
+            stdout("captured body")
+            return 0
+
+    monkeypatch.setitem(core.COMMAND_REGISTRY, "framed_cap", FramedCmd())
+
+    capture_buf = io.StringIO()
+    stdout.bind(capture_buf, routing="capture")
+
+    assert core.execute_single("framed_cap") == 0
+    assert capture_buf.getvalue() == "captured body\n"
+    assert called == []
+
+
+def test_execute_single_skips_render_frame_for_parent_cmd(monkeypatch):
+    framed = []
+
+    class FramedParent(ParentCmd):
+        name = "framed_fam"
+
+        def header(self, args):
+            framed.append("header")
+            return "PARENT HEADER"
+
+        def footer(self, args):
+            framed.append("footer")
+            return "PARENT FOOTER"
+
+        def execute(self, args):
+            stdout("subcommand output")
+            return 0
+
+    monkeypatch.setitem(core.COMMAND_REGISTRY, "framed_fam", FramedParent())
+
+    buf, tty_sink = _make_tty_sink()
+    stdout.bind(tty_sink)
+
+    assert core.execute_single("framed_fam sub") == 0
+    assert buf.getvalue() == "subcommand output\n"
+    assert framed == []
