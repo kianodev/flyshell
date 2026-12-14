@@ -5,10 +5,10 @@ from flyshell import builtin, get_ctx
 import pytest
 
 
-def test_pkg_api_requires_subcommand_argument():
-    code, msg = builtin.Pkg().execute(["api"])
-    assert code == 1
-    assert "'pkg api' requires at least 1 argument(s)." in msg
+def test_pkg_api_requires_subcommand_argument(capsys):
+    assert builtin.Pkg().execute(["api"]) == 1
+    out = capsys.readouterr().err
+    assert "'pkg api' requires at least 1 argument(s)." in out
 
 
 def test_pkg_api_unknown_target():

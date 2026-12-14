@@ -3,10 +3,10 @@
 from flyshell import BasePlugin, builtin, data, get_ctx
 
 
-def test_db_del_requires_target():
-    code, msg = builtin.Db().execute(["del"])
-    assert code == 1
-    assert "requires at least 1 argument" in msg
+def test_db_del_requires_target(capsys):
+    assert builtin.Db().execute(["del"]) == 1
+    out = capsys.readouterr().err
+    assert "requires at least 1 argument" in out
 
 
 def test_db_del_history_confirmed_and_cancelled(monkeypatch):

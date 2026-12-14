@@ -6,9 +6,7 @@ from flyshell import builtin, get_ctx
 
 def test_fs_dispatches_help_on_empty_args_and_help_flags(capsys):
     for args in ([], ["-h"], ["--help"]):
-        code, msg = builtin.Fs().execute(args)
-        assert code == 0
-        assert msg == ""
+        assert builtin.Fs().execute(args) == 0
         out = capsys.readouterr().out
         assert "Command Family: fs" in out
         assert "info - Display Flyshell system information" in out
@@ -17,18 +15,16 @@ def test_fs_dispatches_help_on_empty_args_and_help_flags(capsys):
 
 
 def test_fs_subcommand_help_delegates_with_prefix(capsys):
-    code, msg = builtin.Fs().execute(["status", "--help"])
-    assert code == 0
-    assert msg == ""
+    assert builtin.Fs().execute(["status", "--help"]) == 0
     out = capsys.readouterr().out
     assert "Command: fs status" in out
     assert "Parent: Part of the 'fs' family of commands" in out
 
 
-def test_fs_unknown_subcommand():
-    code, msg = builtin.Fs().execute(["unknown_cmd"])
-    assert code == 1
-    assert "Unknown subcommand 'unknown_cmd'" in msg
+def test_fs_unknown_subcommand(capsys):
+    assert builtin.Fs().execute(["unknown_cmd"]) == 1
+    out = capsys.readouterr().err
+    assert "Unknown subcommand" in out
 
 
 def test_fs_info_displays_system_details(monkeypatch):

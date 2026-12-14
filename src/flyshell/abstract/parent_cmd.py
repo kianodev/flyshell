@@ -1,7 +1,7 @@
 # src/flyshell/abstract/parent_cmd.py
 
 from flyshell.abstract.base_cmd import BaseCmd
-from flyshell.descriptors import stdout
+from flyshell.descriptors import stderr, stdout
 
 
 class ParentCmd(BaseCmd):
@@ -44,25 +44,23 @@ class ParentCmd(BaseCmd):
     def execute(self, args: list[str]) -> int | tuple[int, str]:
         if not args or args[0] in ("-h", "--help"):
             self.help()
-            return (0, "")
+            return 0
         sub_name = args[0].lower()
         sub_args = args[1:]
         if sub_name not in self._sub_registry:
-            err = (
-                f"\nCommand Error: Unknown subcommand '{sub_name}' for '{self.name}'\n"
-                f"Use '{self.name} -h' or '--help' to see all valid subcommands.\n"
+            stderr.err(
+                f"Unknown subcommand '{sub_name}' for '{self.name}'. "
+                f"Use '{self.name} -h' or '--help' to see all valid subcommands."
             )
-            return (1, err)
+            return 1
         target = self._sub_registry[sub_name]
         if "-h" in sub_args or "--help" in sub_args:
             target.help(prefix=self.name)
-            return (0, "")
+            return 0
         if len(sub_args) < target.min_args:
-            err_lines = [
-                f"\nCommand Error: '{self.name} {target.name}' requires at least {target.min_args} argument(s)."
-            ]
+            err_msg = f"'{self.name} {target.name}' requires at least {target.min_args} argument(s)."
             if target.options:
-                err_lines.append(f"Accepted arguments: {target.options}")
-            err_lines.append("")
-            return (1, "\n".join(err_lines))
+                err_msg += f" Accepted arguments: {target.options}"
+            stderr.err(err_msg)
+            return 1
         return target.execute(sub_args)

@@ -7,9 +7,7 @@ import sqlite3
 
 def test_db_dispatches_help_on_empty_args_and_help_flags(capsys):
     for args in ([], ["-h"], ["--help"]):
-        code, msg = builtin.Db().execute(args)
-        assert code == 0
-        assert msg == ""
+        assert builtin.Db().execute(args) == 0
         out = capsys.readouterr().out
         assert "Command Family: db" in out
         assert "dump (alias: flush, save)" in out
@@ -19,16 +17,14 @@ def test_db_family_alias_database_is_configured():
     assert "database" in builtin.Db.aliases
 
 
-def test_db_unknown_subcommand():
-    code, msg = builtin.Db().execute(["unknown_sub"])
-    assert code == 1
-    assert "Unknown subcommand 'unknown_sub'" in msg
+def test_db_unknown_subcommand(capsys):
+    assert builtin.Db().execute(["unknown_sub"]) == 1
+    out = capsys.readouterr().err
+    assert "Unknown subcommand" in out
 
 
 def test_db_subcommand_help_delegates_with_prefix(capsys):
-    code, msg = builtin.Db().execute(["dump", "--help"])
-    assert code == 0
-    assert msg == ""
+    assert builtin.Db().execute(["dump", "--help"]) == 0
     out = capsys.readouterr().out
     assert "Command: db dump" in out
     assert "Parent: Part of the 'db' family of commands" in out
