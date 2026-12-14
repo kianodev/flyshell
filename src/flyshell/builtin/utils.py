@@ -2,7 +2,7 @@
 
 from flyshell import constants as c
 from flyshell import BaseCmd, data
-from flyshell.descriptors import stdout
+from flyshell.descriptors import stderr, stdout
 
 import codecs
 import re
@@ -58,7 +58,7 @@ class History(BaseCmd):
     options = "Entry count (default is 10)"
     aliases = []
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         limit = 10
         if args:
             sub_arg = args[0].lower()
@@ -67,20 +67,21 @@ class History(BaseCmd):
             elif sub_arg.isdigit():
                 limit = int(sub_arg)
                 if limit <= 0:
-                    return (1, f"\nCommand Error: Invalid argument '{args[0]}'\n")
+                    stderr.err(f"Invalid argument '{args[0]}'")
+                    return 1
             else:
-                return (1, f"\nCommand Error: Invalid argument '{args[0]}'\n")
+                stderr.err(f"Invalid argument '{args[0]}'")
+                return 1
         history_entries = data.get_history(limit)
         if not history_entries:
-            return (0, "\nHistory is empty.\n")
-        lines = [
-            "\nCommand History:",
-            f"Showing last {len(history_entries)} entries.\n",
-        ]
+            stdout("History is empty.")
+            return 0
+        stdout("\nCommand History:")
+        stdout(f"Showing last {len(history_entries)} entries.\n")
         for i, entry in enumerate(history_entries, start=1):
             cmd = entry.get("command", "")
             time_str = entry.get("timestamp", "")
             date_part, time_part = time_str.rstrip("Z").split("T")
-            lines.append(f"#{i}: {cmd} [at {date_part} @ {time_part} UTC]")
-        lines.append("")
-        return (0, "\n".join(lines))
+            stdout(f"#{i}: {cmd} [at {date_part} @ {time_part} UTC]")
+        stdout()
+        return 0
