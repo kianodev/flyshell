@@ -32,7 +32,13 @@ class Echo(BaseCmd):
     options = "Message"
     aliases = []
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def header(self, args: list[str]) -> str | None:
+        return ""
+
+    def footer(self, args: list[str]) -> str | None:
+        return ""
+
+    def execute(self, args: list[str]) -> int:
         text = " ".join(args)
         try:
             text = _ESCAPE_SEQ_RE.sub(
@@ -41,7 +47,8 @@ class Echo(BaseCmd):
             )
         except Exception:
             pass
-        return (0, f"\n{text}\n")
+        stdout(text)
+        return 0
 
 
 class History(BaseCmd):
