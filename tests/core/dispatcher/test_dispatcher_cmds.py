@@ -1,6 +1,7 @@
 # tests/core/dispatcher/test_dispatcher_cmds.py
 
-from flyshell import BaseCmd, core, data, get_ctx
+from flyshell import BaseCmd, ParentCmd, core, data, get_ctx
+from flyshell.descriptors import stderr, stdout
 
 import pytest
 
@@ -102,3 +103,79 @@ def test_execute_single_does_not_log_history_command(monkeypatch):
 def test_execute_single_unknown_command_returns_error(capsys):
     assert core.execute_single("totally_unknown_cmd") == 1
     assert "is not a recognised command" in capsys.readouterr().err
+
+
+def test_execute_single_int_return_codes_and_no_double_print(monkeypatch, capsys):
+    class MigratedCmd(BaseCmd):
+        name = "migrated"
+        min_args = 1
+
+        def execute(self, args):
+            if args[0] == "ok":
+                stdout("direct stream output")
+                return 0
+            if args[0] == "fail":
+                stderr.err("direct error output")
+                return 1
+            if args[0] == "exit0":
+                return -1
+            if args[0] == "exit1":
+                return -2
+            return 0
+
+    monkeypatch.setitem(core.COMMAND_REGISTRY, "migrated", MigratedCmd())
+
+    assert core.execute_single("migrated ok") == 0
+    captured = capsys.readouterr()
+    assert captured.out == "direct stream output\n"
+    assert get_ctx().session_cmd_count == 1
+
+    assert core.execute_single("migrated fail") == 1
+    captured_err = capsys.readouterr()
+    assert captured_err.out == ""
+    assert "direct error output" in captured_err.err
+    assert get_ctx().session_cmd_count == 2
+
+    with pytest.raises(SystemExit) as exc0:
+        core.execute_single("migrated exit0")
+    assert exc0.value.code == 0
+
+    with pytest.raises(SystemExit) as exc1:
+        core.execute_single("migrated exit1")
+    assert exc1.value.code == 1
+
+
+@pytest.mark.parametrize(
+    "bad_return", ["not-a-tuple", True, False, None, 3.14, [0, ""]]
+)
+def test_execute_single_rejects_invalid_return_types(monkeypatch, capsys, bad_return):
+    class BadReturnCmd(BaseCmd):
+        name = "badret"
+
+        def execute(self, args):
+            return bad_return
+
+    monkeypatch.setitem(core.COMMAND_REGISTRY, "badret", BadReturnCmd())
+
+    assert core.execute_single("badret") == 1
+    assert "Unknown exit code error occurred" in capsys.readouterr().err
+
+
+def test_execute_single_parent_cmd_help_supports_int_returns(monkeypatch, capsys):
+    class IntParent(ParentCmd):
+        name = "intfam"
+
+        def execute(self, args):
+            if args == ["--help"]:
+                stdout("intfam help output")
+                return 0
+            stderr.err("intfam bad help flag")
+            return 1
+
+    monkeypatch.setitem(core.COMMAND_REGISTRY, "intfam", IntParent())
+
+    assert core.execute_single("intfam --help") == 0
+    assert capsys.readouterr().out == "intfam help output\n"
+
+    assert core.execute_single("intfam sub -h") == 1
+    assert "intfam bad help flag" in capsys.readouterr().err

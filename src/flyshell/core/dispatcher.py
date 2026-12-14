@@ -34,7 +34,10 @@ def execute_single(raw_cmd: str) -> int:
         if cmd_name in COMMAND_REGISTRY:
             command = COMMAND_REGISTRY[cmd_name]
             if isinstance(command, ParentCmd):
-                code, message = command.execute(args)
+                result = command.execute(args)
+                if isinstance(result, int):
+                    return result
+                code, message = result
                 if message:
                     if code == 0:
                         stdout(message)
@@ -75,7 +78,13 @@ def execute_single(raw_cmd: str) -> int:
             stderr(f"Details: {e}\n")
             return 1
         ctx.session_cmd_count += 1
-        if isinstance(result, tuple):
+        if isinstance(result, int) and not isinstance(result, bool):
+            if result == -1:
+                sys.exit(0)
+            elif result == -2:
+                sys.exit(1)
+            return result
+        elif isinstance(result, tuple):
             code, message = result
             if message:
                 stdout(message)
