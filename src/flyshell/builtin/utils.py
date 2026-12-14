@@ -2,6 +2,7 @@
 
 from flyshell import constants as c
 from flyshell import BaseCmd, data
+from flyshell.descriptors import stdout
 
 import codecs
 import re
@@ -14,8 +15,9 @@ class Clear(BaseCmd):
     options = None
     aliases = ["cls"]
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
-        return (0, c.CLEAR_SCREEN)
+    def execute(self, args: list[str]) -> int:
+        stdout(c.CLEAR_SCREEN, end="")
+        return 0
 
 
 _ESCAPE_SEQ_RE = re.compile(

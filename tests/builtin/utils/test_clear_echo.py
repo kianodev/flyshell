@@ -7,12 +7,11 @@ import codecs
 import pytest
 
 
-def test_clear_returns_escape_code_and_has_cls_alias():
+def test_clear_writes_escape_code_and_has_cls_alias(capsys):
     cmd = builtin.Clear()
     assert "cls" in cmd.aliases
-    code, msg = cmd.execute([])
-    assert code == 0
-    assert msg == c.CLEAR_SCREEN
+    assert cmd.execute([]) == 0
+    assert capsys.readouterr().out == c.CLEAR_SCREEN
 
 
 def test_echo_joins_arguments_with_spaces():
