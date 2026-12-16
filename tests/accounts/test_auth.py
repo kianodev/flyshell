@@ -106,21 +106,21 @@ def test_login_flow_lock_mode_and_wrong_password_lockout(monkeypatch):
     assert any("Flyshell is locked" in p for p in prompts)
 
 
-def test_lock_command_returns_zero_on_unlock(monkeypatch):
+def test_lock_command_returns_zero_on_unlock(monkeypatch, capsys):
     calls = []
     monkeypatch.setattr(
         accounts.auth,
         "login_flow",
         lambda is_lock=False: calls.append(is_lock) or True,
     )
-    code, msg = accounts.Lock().execute([])
-    assert code == 0
-    assert msg == ""
+    assert accounts.Lock().execute([]) == 0
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == ""
     assert calls == [True]
 
 
-def test_lock_command_returns_shutdown_on_failed_unlock(monkeypatch):
+def test_lock_command_returns_shutdown_on_failed_unlock(monkeypatch, capsys):
     monkeypatch.setattr(accounts.auth, "login_flow", lambda is_lock=False: False)
-    code, msg = accounts.Lock().execute([])
-    assert code == -1
-    assert "Shutting down..." in msg
+    assert accounts.Lock().execute([]) == -1
+    assert "Shutting down..." in capsys.readouterr().err

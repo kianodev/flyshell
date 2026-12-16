@@ -113,8 +113,8 @@ class Lock(BaseCmd):
     options = None
     aliases = []
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         if login_flow(is_lock=True):
-            return (0, "")
-        else:
-            return (-1, "\nShutting down...\n")
+            return 0
+        stderr.err("Shutting down...")
+        return -1
