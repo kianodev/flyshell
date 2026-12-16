@@ -1,6 +1,7 @@
 # src/flyshell/builtin/system.py
 
 from flyshell import BaseCmd, get_ctx
+from flyshell.descriptors import stderr, stdout
 
 import os
 import shutil
@@ -14,20 +15,21 @@ class Cd(BaseCmd):
     options = "Directory name (default is Home)"
     aliases = []
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         target = os.path.expanduser(" ".join(args)) if args else os.path.expanduser("~")
         try:
             os.chdir(target)
-            return (0, f"\nSwitched directory to '{os.getcwd()}'\n")
+            stdout(f"\nSwitched directory to '{os.getcwd()}'\n")
+            return 0
         except FileNotFoundError:
-            return (1, f"\nCommand Error: Directory '{target}' not found.\n")
+            stderr.err(f"Directory '{target}' not found.")
+            return 1
         except PermissionError:
-            return (1, f"\nSystem Error: Permission denied. Cannot access '{target}'\n")
+            stderr.err(f"Permission denied. Cannot access '{target}'")
+            return 1
         except OSError as e:
-            return (
-                1,
-                f"\nCommand Error: Invalid path syntax '{target}' ({e.strerror})\n",
-            )
+            stderr.err(f"Invalid path syntax '{target}' ({e.strerror})")
+            return 1
 
 
 class OpenFile(BaseCmd):
