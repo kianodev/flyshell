@@ -13,15 +13,15 @@ def test_reboot_alias_restart_is_configured():
     assert "restart" in builtin.Reboot.aliases
 
 
-def test_reboot_posix_calls_execv_with_python_executable(monkeypatch):
+def test_reboot_posix_calls_execv_with_python_executable(monkeypatch, capsys):
     exec_calls = []
     monkeypatch.setattr(get_ctx(), "host_os", "Linux")
     monkeypatch.setattr(sys, "argv", ["-m", "flyshell"])
     monkeypatch.setattr(os, "execv", lambda exe, args: exec_calls.append((exe, args)))
 
-    code, _ = builtin.Reboot().execute([])
-    assert code == 0
+    assert builtin.Reboot().execute([]) == 0
     assert exec_calls == [(sys.executable, [sys.executable, "-m", "flyshell"])]
+    assert "Restarting Flyshell..." in capsys.readouterr().out
 
 
 def test_reboot_posix_direct_script_omits_python_prefix(monkeypatch):

@@ -1,6 +1,7 @@
 # src/flyshell/builtin/lifecycle.py
 
 from flyshell import BaseCmd, data, get_ctx, pkgm
+from flyshell.descriptors import stdout
 
 import os
 import signal
@@ -30,8 +31,8 @@ class Reboot(BaseCmd):
     options = None
     aliases = ["restart"]
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
-        print("\nRestarting Flyshell...\n")
+    def execute(self, args: list[str]) -> int:
+        stdout("\nRestarting Flyshell...\n")
         is_direct_script = (
             sys.argv[0].lower().endswith(".exe")
             or os.path.basename(sys.argv[0]) == "flyshell"
@@ -51,7 +52,7 @@ class Reboot(BaseCmd):
                 signal.signal(signal.SIGINT, old_handler)
         else:
             os.execv(cmd[0], cmd)
-        return (0, "")
+        return 0
 
 
 class Sleep(BaseCmd):
