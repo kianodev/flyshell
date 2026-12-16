@@ -1,5 +1,6 @@
 # src/flyshell/builtin/system.py
 
+# TODO: Unfinished sysexe migration to std FDs
 from flyshell import BaseCmd, get_ctx
 from flyshell.descriptors import stderr, stdout
 
@@ -39,18 +40,16 @@ class OpenFile(BaseCmd):
     options = "File path"
     aliases = []
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         target = " ".join(args).strip().strip('"')
         if not target:
-            return (0, "")
+            return 0
         is_path = os.path.exists(target)
         is_url = target.startswith(("http://", "https://"))
         is_bin = shutil.which(target) is not None
         if not (is_path or is_url or is_bin):
-            return (
-                1,
-                f"\nCommand Error: File or application '{target}' could not be found.\n",
-            )
+            stderr.err(f"File or application '{target}' could not be found.")
+            return 1
         try:
             host_os = get_ctx().host_os
             if host_os == "Windows":
@@ -59,9 +58,11 @@ class OpenFile(BaseCmd):
                 subprocess.Popen(["open", target], stderr=subprocess.DEVNULL)
             else:
                 subprocess.Popen(["xdg-open", target], stderr=subprocess.DEVNULL)
-            return (0, f"\nSUCCESS! Launched '{target}' application or file.\n")
+            stdout(f"\nSUCCESS! Launched '{target}' application or file.\n")
+            return 0
         except Exception as e:
-            return (1, f"\nSystem Error: Failed to open '{target}': {e}\n")
+            stderr.err(f"Failed to open '{target}': {e}")
+            return 1
 
 
 class SysExe(BaseCmd):
