@@ -14,24 +14,22 @@ import pytest
         ("2", 2.0),
     ],
 )
-def test_sleep_valid_durations(monkeypatch, raw_arg, expected):
+def test_sleep_valid_durations(monkeypatch, capsys, raw_arg, expected):
     slept = []
     monkeypatch.setattr(time, "sleep", lambda s: slept.append(s))
 
-    code, msg = builtin.Sleep().execute([raw_arg])
-    assert code == 0
-    assert "Returning..." in msg
+    assert builtin.Sleep().execute([raw_arg]) == 0
+    assert "Returning..." in capsys.readouterr().out
     assert slept == [expected]
 
 
-def test_sleep_cancelled_on_keyboard_interrupt(monkeypatch):
+def test_sleep_cancelled_on_keyboard_interrupt(monkeypatch, capsys):
     def raise_interrupt(_):
         raise KeyboardInterrupt()
 
     monkeypatch.setattr(time, "sleep", raise_interrupt)
-    code, msg = builtin.Sleep().execute(["5"])
-    assert code == 1
-    assert "Sleep cancelled." in msg
+    assert builtin.Sleep().execute(["5"]) == 1
+    assert "Sleep cancelled." in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
@@ -44,13 +42,11 @@ def test_sleep_cancelled_on_keyboard_interrupt(monkeypatch):
         "",
     ],
 )
-def test_sleep_rejects_invalid_arguments(bad_arg):
-    code, msg = builtin.Sleep().execute([bad_arg])
-    assert code == 1
-    assert f"Invalid argument '{bad_arg}'" in msg
+def test_sleep_rejects_invalid_arguments(capsys, bad_arg):
+    assert builtin.Sleep().execute([bad_arg]) == 1
+    assert f"Invalid argument '{bad_arg}'" in capsys.readouterr().err
 
 
-def test_sleep_rejects_missing_argument():
-    code, msg = builtin.Sleep().execute([])
-    assert code == 1
-    assert "Invalid argument ''" in msg
+def test_sleep_rejects_missing_argument(capsys):
+    assert builtin.Sleep().execute([]) == 1
+    assert "Invalid argument ''" in capsys.readouterr().err

@@ -73,17 +73,17 @@ class Sleep(BaseCmd):
     options = "Duration (secs)"
     aliases = []
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         if not args or not args[0].replace(".", "", 1).isdigit():
-            return (
-                1,
-                f"\nCommand Error: Invalid argument '{args[0] if args else ''}'\n",
-            )
+            stderr.err(f"Invalid argument '{args[0] if args else ''}'")
+            return 1
         secs = float(args[0])
         try:
-            print(f"\nPausing Flyshell for {secs} second(s).")
-            print("Press Ctrl+C to cancel.\n")
+            stdout(f"\nPausing Flyshell for {secs} second(s).")
+            stdout("Press Ctrl+C to cancel.\n")
             time.sleep(secs)
-            return (0, "\nReturning...\n")
+            stdout("\nReturning...\n")
+            return 0
         except KeyboardInterrupt:
-            return (1, "\nSleep cancelled.\n")
+            stderr.err("Sleep cancelled.")
+            return 1
