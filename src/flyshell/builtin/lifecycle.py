@@ -1,7 +1,7 @@
 # src/flyshell/builtin/lifecycle.py
 
 from flyshell import BaseCmd, data, get_ctx, pkgm
-from flyshell.descriptors import stdout
+from flyshell.descriptors import confirm, stderr, stdout
 
 import os
 import signal
@@ -14,14 +14,25 @@ class Kill(BaseCmd):
     name = "kill"
     description = "Shut down the Flyshell system"
     min_args = 0
-    options = None
+    options = "'-f'/'--force' to skip confirmation"
     aliases = []
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
-        choice = input("\nAre you sure [y/n]?: ").strip().lower()
-        if choice == "y":
-            return (-1, "\nShutting down...\n")
-        return (1, "\nAction cancelled.\n")
+    def execute(self, args: list[str]) -> int:
+        force = any(arg in ("-f", "--force") for arg in args)
+        invalid = [arg for arg in args if arg not in ("-f", "--force")]
+        if invalid:
+            stderr.err(f"Unknown argument '{invalid[0]}'")
+            return 1
+        try:
+            confirmed = confirm("\nAre you sure", default=False, force=force)
+        except RuntimeError as e:
+            stderr.err(str(e))
+            return 1
+        if confirmed:
+            stdout("\nShutting down...\n")
+            return -1
+        stdout("\nAction cancelled.\n")
+        return 1
 
 
 class Reboot(BaseCmd):
