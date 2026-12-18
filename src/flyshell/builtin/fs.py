@@ -74,7 +74,7 @@ class FsStatus(BaseCmd):
     options = None
     aliases = []
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         ctx = get_ctx()
         uptime = ctx.uptime()
         mins, secs = divmod(uptime, 60)
@@ -85,20 +85,16 @@ class FsStatus(BaseCmd):
         cmd_history = data.get_history()
         total_history_count = len(cmd_history) if isinstance(cmd_history, list) else 0
         storage_size_str = data.get_storage_size()
-        return (
-            0,
-            (
-                "\nFlyshell System Status:\n"
-                f"User: '{current_user}'\n"
-                f"Session Uptime: {uptime_str}\n"
-                f"Commands (Session): {ctx.session_cmd_count}\n"
-                f"Commands (Lifetime): {total_history_count}\n"
-                f"Working Directory: '{os.getcwd()}'\n"
-                f"Storage File Size: {storage_size_str}\n"
-                f"Python Environment: v{sys.version.split()[0]}\n"
-                f"\nFlyshell Version {c.VERSION} (Build {c.BUILD})\n"
-            ),
-        )
+        stdout("\nFlyshell System Status:")
+        stdout(f"User: '{current_user}'")
+        stdout(f"Session Uptime: {uptime_str}")
+        stdout(f"Commands (Session): {ctx.session_cmd_count}")
+        stdout(f"Commands (Lifetime): {total_history_count}")
+        stdout(f"Working Directory: '{os.getcwd()}'")
+        stdout(f"Storage File Size: {storage_size_str}")
+        stdout(f"Python Environment: v{sys.version.split()[0]}")
+        stdout(f"\nFlyshell Version {c.VERSION} (Build {c.BUILD})\n")
+        return 0
 
 
 class FsVersion(BaseCmd):
