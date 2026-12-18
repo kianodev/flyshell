@@ -8,11 +8,10 @@ import sys
 import pytest
 
 
-def test_fs_season_inactive(monkeypatch):
+def test_fs_season_inactive(monkeypatch, capsys):
     monkeypatch.setattr(misc, "get_season", lambda return_icons=False: "")
-    code, msg = builtin.Fs().execute(["season"])
-    assert code == 0
-    assert "No seasonal modes are active at present." in msg
+    assert builtin.Fs().execute(["season"]) == 0
+    assert "No seasonal modes are active at present." in capsys.readouterr().out
 
 
 @pytest.mark.parametrize(
@@ -23,14 +22,13 @@ def test_fs_season_inactive(monkeypatch):
         ("Easter", "🐣🐰"),
     ],
 )
-def test_fs_season_active_modes(monkeypatch, season_name, icons):
+def test_fs_season_active_modes(monkeypatch, capsys, season_name, icons):
     def fake_season(return_icons=False):
         return icons if return_icons else season_name
 
     monkeypatch.setattr(misc, "get_season", fake_season)
-    code, msg = builtin.Fs().execute(["season"])
-    assert code == 0
-    assert f"Current seasonal mode: {season_name} {icons}" in msg
+    assert builtin.Fs().execute(["season"]) == 0
+    assert f"Current seasonal mode: {season_name} {icons}" in capsys.readouterr().out
 
 
 def test_fs_status_defaults_when_unauthenticated_and_no_db_file(monkeypatch, tmp_path):

@@ -57,12 +57,14 @@ class FsSeason(BaseCmd):
     options = None
     aliases = []
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         season = misc.get_season(return_icons=False)
         if not season:
-            return (0, "\nNo seasonal modes are active at present.\n")
+            stdout("\nNo seasonal modes are active at present.\n")
+            return 0
         icon = misc.get_season(return_icons=True)
-        return (0, f"\nCurrent seasonal mode: {season} {icon}\n")
+        stdout(f"\nCurrent seasonal mode: {season} {icon}\n")
+        return 0
 
 
 class FsStatus(BaseCmd):
