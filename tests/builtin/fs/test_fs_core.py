@@ -27,15 +27,15 @@ def test_fs_unknown_subcommand(capsys):
     assert "Unknown subcommand" in out
 
 
-def test_fs_info_displays_system_details(monkeypatch):
+def test_fs_info_displays_system_details(monkeypatch, capsys):
     monkeypatch.setitem(get_ctx().plugins, "demo", object())
-    code, msg = builtin.Fs().execute(["info"])
-    assert code == 0
-    assert "Flyshell System Information:" in msg
-    assert f"System Version: {c.VERSION}" in msg
-    assert f"System Build: {c.BUILD}" in msg
-    assert f"Host Operating System: '{get_ctx().host_os}'" in msg
-    assert "Installed Plugin Count: 1" in msg
+    assert builtin.Fs().execute(["info"]) == 0
+    out = capsys.readouterr().out
+    assert "Flyshell System Information:" in out
+    assert f"System Version: {c.VERSION}" in out
+    assert f"System Build: {c.BUILD}" in out
+    assert f"Host Operating System: '{get_ctx().host_os}'" in out
+    assert "Installed Plugin Count: 1" in out
 
 
 def test_fs_dispatches_licence_and_license_alias():

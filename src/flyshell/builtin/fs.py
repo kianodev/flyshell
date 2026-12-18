@@ -2,6 +2,7 @@
 
 from flyshell import constants as c
 from flyshell import BaseCmd, ParentCmd, data, get_ctx, misc
+from flyshell.descriptors import stdout
 
 import os
 import sys
@@ -14,20 +15,16 @@ class FsInfo(BaseCmd):
     options = None
     aliases = []
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         ctx = get_ctx()
-        return (
-            0,
-            (
-                "\nFlyshell System Information:\n"
-                "System Name: Flyshell\n"
-                f"System Version: {c.VERSION}\n"
-                f"System Build: {c.BUILD}\n"
-                f"Host Operating System: '{ctx.host_os}'\n"
-                f"Installed Plugin Count: {len(ctx.plugins)}\n"
-                "Original Release Date: 8th August 2026\n"
-            ),
-        )
+        stdout("\nFlyshell System Information:")
+        stdout("System Name: Flyshell")
+        stdout(f"System Version: {c.VERSION}")
+        stdout(f"System Build: {c.BUILD}")
+        stdout(f"Host Operating System: '{ctx.host_os}'")
+        stdout(f"Installed Plugin Count: {len(ctx.plugins)}")
+        stdout("Original Release Date: 8th August 2026\n")
+        return 0
 
 
 class FsLicence(BaseCmd):
