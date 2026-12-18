@@ -104,16 +104,12 @@ class FsVersion(BaseCmd):
     options = None
     aliases = []
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
-        return (
-            0,
-            (
-                f"\nYou are on Flyshell Version {c.VERSION}\n"
-                f"Increment Identifier: {c.VERFULL}\n"
-                f"Build: {c.BUILD}\n"
-                f"\nFull Version Name: {c.VERFULL}-b{c.BUILD}\n"
-            ),
-        )
+    def execute(self, args: list[str]) -> int:
+        stdout(f"\nYou are on Flyshell Version {c.VERSION}")
+        stdout(f"Increment Identifier: {c.VERFULL}")
+        stdout(f"Build: {c.BUILD}")
+        stdout(f"\nFull Version Name: {c.VERFULL}-b{c.BUILD}\n")
+        return 0
 
 
 class Fs(ParentCmd):

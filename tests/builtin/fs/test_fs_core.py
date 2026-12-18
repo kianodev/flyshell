@@ -47,10 +47,10 @@ def test_fs_dispatches_licence_and_license_alias(capsys):
         assert "Copyright (c) 2026 kianodev" in out
 
 
-def test_fs_dispatches_version():
-    code, msg = builtin.Fs().execute(["version"])
-    assert code == 0
-    assert f"You are on Flyshell Version {c.VERSION}" in msg
-    assert f"Increment Identifier: {c.VERFULL}" in msg
-    assert f"Build: {c.BUILD}" in msg
-    assert f"Full Version Name: {c.VERFULL}-b{c.BUILD}" in msg
+def test_fs_dispatches_version(capsys):
+    assert builtin.Fs().execute(["version"]) == 0
+    out = capsys.readouterr().out
+    assert f"You are on Flyshell Version {c.VERSION}" in out
+    assert f"Increment Identifier: {c.VERFULL}" in out
+    assert f"Build: {c.BUILD}" in out
+    assert f"Full Version Name: {c.VERFULL}-b{c.BUILD}" in out
