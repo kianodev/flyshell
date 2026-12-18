@@ -1,6 +1,7 @@
 # tests/builtin/db/test_db_del.py
 
 from flyshell import BasePlugin, builtin, data, get_ctx
+from flyshell.descriptors import confirm
 
 
 def test_db_del_requires_target(capsys):
@@ -9,30 +10,29 @@ def test_db_del_requires_target(capsys):
     assert "requires at least 1 argument" in out
 
 
-def test_db_del_history_confirmed_and_cancelled(monkeypatch):
+def test_db_del_history_confirmed_and_cancelled(monkeypatch, capsys):
     data.append_history("dir", "2026-01-01T00:00:00Z")
 
     monkeypatch.setattr("builtins.input", lambda _: "n")
-    code, msg = builtin.Db().execute(["del", "history"])
-    assert code == 1
-    assert "Action cancelled" in msg
+    assert builtin.Db().execute(["del", "history"]) == 1
+    assert "Action cancelled" in capsys.readouterr().out
     assert len(data.get_history()) == 1
 
     monkeypatch.setattr("builtins.input", lambda _: "Y")
-    code, msg = builtin.Db().execute(["purge", "HISTORY"])
-    assert code == 0
-    assert "Command history purged successfully" in msg
+    assert builtin.Db().execute(["purge", "HISTORY"]) == 0
+    assert "Command history purged successfully" in capsys.readouterr().out
     assert data.get_history() == []
 
 
-def test_db_del_plugin_missing_name():
-    code, msg = builtin.Db().execute(["del", "plugin"])
-    assert code == 1
-    assert "Please specify a plugin name to purge" in msg
+def test_db_del_plugin_missing_name(capsys):
+    assert builtin.Db().execute(["del", "plugin"]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "Please specify a plugin name to purge" in captured.err
 
 
 def test_db_del_plugin_confirmed_reloads_active_plugin_and_handles_missing(
-    monkeypatch,
+    monkeypatch, capsys
 ):
     class DummyPlug(BasePlugin):
         def execute(self, args):
@@ -43,24 +43,21 @@ def test_db_del_plugin_confirmed_reloads_active_plugin_and_handles_missing(
     monkeypatch.setitem(get_ctx().plugins, "notes", plug)
 
     monkeypatch.setattr("builtins.input", lambda _: "n")
-    code, msg = builtin.Db().execute(["del", "plugin", "notes"])
-    assert code == 1
-    assert "Action cancelled" in msg
+    assert builtin.Db().execute(["del", "plugin", "notes"]) == 1
+    assert "Action cancelled" in capsys.readouterr().out
     assert plug.storage == {"theme": "dark"}
 
     monkeypatch.setattr("builtins.input", lambda _: "y")
-    code, msg = builtin.Db().execute(["del", "plugin", "notes"])
-    assert code == 0
-    assert "purged successfully" in msg
+    assert builtin.Db().execute(["del", "plugin", "notes"]) == 0
+    assert "purged successfully" in capsys.readouterr().out
     assert data.get_all_plugin_data("notes") == {}
     assert plug.storage == {}
 
-    code, msg = builtin.Db().execute(["del", "plugin", "nonexistent"])
-    assert code == 1
-    assert "No data found for plugin 'nonexistent'" in msg
+    assert builtin.Db().execute(["del", "plugin", "nonexistent"]) == 1
+    assert "No data found for plugin 'nonexistent'" in capsys.readouterr().err
 
 
-def test_db_del_all_confirmed_reloads_plugins_and_preserves_auth(monkeypatch):
+def test_db_del_all_confirmed_reloads_plugins_and_preserves_auth(monkeypatch, capsys):
     class DummyPlug(BasePlugin):
         def execute(self, args):
             return 0
@@ -74,21 +71,30 @@ def test_db_del_all_confirmed_reloads_plugins_and_preserves_auth(monkeypatch):
     monkeypatch.setitem(get_ctx().plugins, "notes", plug)
 
     monkeypatch.setattr("builtins.input", lambda _: "n")
-    code, msg = builtin.Db().execute(["del", "all"])
-    assert code == 1
-    assert "Action cancelled" in msg
+    assert builtin.Db().execute(["del", "all"]) == 1
+    assert "Action cancelled" in capsys.readouterr().out
 
     monkeypatch.setattr("builtins.input", lambda _: "y")
-    code, msg = builtin.Db().execute(["del", "ALL"])
-    assert code == 0
-    assert "All non-auth system data purged successfully" in msg
+    assert builtin.Db().execute(["del", "ALL"]) == 0
+    assert "All non-auth system data purged successfully" in capsys.readouterr().out
     assert data.get_history() == []
     assert data.get_all_plugin_data("notes") == {}
     assert plug.storage == {}
     assert data.get_auth()["username"] == "kiano"
 
 
-def test_db_del_unknown_target():
-    code, msg = builtin.Db().execute(["del", "invalid_target"])
-    assert code == 1
-    assert "Unknown target 'invalid_target'" in msg
+def test_db_del_non_tty_writes_stderr_and_returns_one(capsys):
+    data.append_history("dir", "2026-01-01T00:00:00Z")
+    confirm.bind("y\n")
+    assert builtin.Db().execute(["del", "history"]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "non-TTY stream" in captured.err
+    assert len(data.get_history()) == 1
+
+
+def test_db_del_unknown_target(capsys):
+    assert builtin.Db().execute(["del", "invalid_target"]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "Unknown target 'invalid_target'" in captured.err

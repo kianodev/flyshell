@@ -53,74 +53,80 @@ class DbDel(BaseCmd):
     options = "'history', 'all', 'plugin <name>'"
     aliases = ["purge"]
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         if len(args) < 1:
-            return (1, "\nCommand Error: 'db del' requires a target.\n")
+            stderr.err("'db del' requires a target.")
+            return 1
         target = args[0].lower()
         plugins = get_ctx().plugins
         match target:
             case "history":
-                choice = (
-                    input(
-                        "\nAre you sure you want to clear all command history? [y/n]: "
+                try:
+                    confirmed = confirm(
+                        "\nAre you sure you want to clear all command history",
+                        default=False,
                     )
-                    .strip()
-                    .lower()
-                )
-                if choice == "y":
+                except RuntimeError as e:
+                    stderr.err(str(e))
+                    return 1
+                if confirmed:
                     data.clear_history()
                     data.dump_cache()
-                    return (0, "\nCommand history purged successfully.\n")
-                return (1, "\nAction cancelled.\n")
+                    stdout("\nCommand history purged successfully.\n")
+                    return 0
+                stdout("\nAction cancelled.\n")
+                return 1
             case "plugin":
                 if len(args) < 2:
-                    return (
-                        1,
-                        "\nCommand Error: Please specify a plugin name to purge.\n",
-                    )
+                    stderr.err("Please specify a plugin name to purge.")
+                    return 1
                 plugin_name = args[1]
-                choice = (
-                    input(
-                        f"\nAre you sure you want to purge all data for plugin '{plugin_name}'? [y/n]: "
+                try:
+                    confirmed = confirm(
+                        f"\nAre you sure you want to purge all data for plugin '{plugin_name}'",
+                        default=False,
                     )
-                    .strip()
-                    .lower()
-                )
-                if choice == "y":
+                except RuntimeError as e:
+                    stderr.err(str(e))
+                    return 1
+                if confirmed:
                     if data.purge_plugin(plugin_name):
                         data.dump_cache()
                         if plugin_name in plugins and hasattr(
                             plugins[plugin_name], "load_storage"
                         ):
                             plugins[plugin_name].load_storage()
-                        return (
-                            0,
-                            f"\nPlugin '{plugin_name}' and its storage purged successfully.\n",
+                        stdout(
+                            f"\nPlugin '{plugin_name}' and its storage purged successfully.\n"
                         )
-                    return (
-                        1,
-                        f"\nPlugin Error: No data found for plugin '{plugin_name}'\n",
-                    )
-                return (1, "\nAction cancelled.\n")
+                        return 0
+                    stderr.err(f"No data found for plugin '{plugin_name}'")
+                    return 1
+                stdout("\nAction cancelled.\n")
+                return 1
             case "all":
-                choice = (
-                    input(
-                        "\n⚠️ WARNING: This will wipe history, configurations, and plugin data. Proceed? [y/n]: "
+                try:
+                    confirmed = confirm(
+                        "\n⚠️ WARNING: This will wipe history, configurations, and plugin data. Proceed",
+                        default=False,
                     )
-                    .strip()
-                    .lower()
-                )
-                if choice == "y":
+                except RuntimeError as e:
+                    stderr.err(str(e))
+                    return 1
+                if confirmed:
                     data.clear_history()
                     data.purge_all_plugin_data()
                     data.dump_cache()
                     for plugin in plugins.values():
                         if hasattr(plugin, "load_storage"):
                             plugin.load_storage()
-                    return (0, "\nAll non-auth system data purged successfully.\n")
-                return (1, "\nAction cancelled.\n")
+                    stdout("\nAll non-auth system data purged successfully.\n")
+                    return 0
+                stdout("\nAction cancelled.\n")
+                return 1
             case _:
-                return (1, f"\nCommand Error: Unknown target '{target}'\n")
+                stderr.err(f"Unknown target '{target}'")
+                return 1
 
 
 class DbDump(BaseCmd):
