@@ -29,11 +29,11 @@ def test_pkg_unknown_subcommand(capsys):
     assert "Unknown subcommand" in out
 
 
-def test_pkg_plugins_empty_populated_and_fallback_attributes(monkeypatch):
-    code, msg = builtin.Pkg().execute(["plugins"])
-    assert code == 0
-    assert "No plugins installed." in msg
-    assert "Total available plugins: 0" in msg
+def test_pkg_plugins_empty_populated_and_fallback_attributes(monkeypatch, capsys):
+    assert builtin.Pkg().execute(["plugins"]) == 0
+    out_empty = capsys.readouterr().out
+    assert "No plugins installed." in out_empty
+    assert "Total available plugins: 0" in out_empty
 
     class DummyPlug(BasePlugin):
         name = "Demo Plugin"
@@ -48,8 +48,8 @@ def test_pkg_plugins_empty_populated_and_fallback_attributes(monkeypatch):
     monkeypatch.setitem(get_ctx().plugins, "demo", DummyPlug({"plugin_name": "demo"}))
     monkeypatch.setitem(get_ctx().plugins, "bare", BareObjectPlugin())
 
-    code, msg = builtin.Pkg().execute(["plugin"])
-    assert code == 0
-    assert "Plugin 'demo' [Demo Plugin]: Helpful tool" in msg
-    assert "Plugin 'bare' [bare]: No description provided." in msg
-    assert "Total available plugins: 2" in msg
+    assert builtin.Pkg().execute(["plugin"]) == 0
+    out = capsys.readouterr().out
+    assert "Plugin 'demo' [Demo Plugin]: Helpful tool" in out
+    assert "Plugin 'bare' [bare]: No description provided." in out
+    assert "Total available plugins: 2" in out

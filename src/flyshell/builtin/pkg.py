@@ -63,18 +63,18 @@ class PkgPlugins(BaseCmd):
     options = None
     aliases = ["plugin"]
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         plugins = get_ctx().plugins
-        lines = ["\nInstalled Plugins:"]
+        stdout("\nInstalled Plugins:")
         if plugins:
             for name, plugin in plugins.items():
                 p_name = getattr(plugin, "name", name)
                 p_desc = getattr(plugin, "description", "No description provided.")
-                lines.append(f"Plugin '{name}' [{p_name}]: {p_desc}")
+                stdout(f"Plugin '{name}' [{p_name}]: {p_desc}")
         else:
-            lines.append("No plugins installed.")
-        lines.append(f"\nTotal available plugins: {len(plugins)}\n")
-        return (0, "\n".join(lines))
+            stdout("No plugins installed.")
+        stdout(f"\nTotal available plugins: {len(plugins)}\n")
+        return 0
 
 
 class Pkg(ParentCmd):
