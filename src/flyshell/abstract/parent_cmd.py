@@ -1,5 +1,6 @@
 # src/flyshell/abstract/parent_cmd.py
 
+# TODO: Once command migration is complete, remove dual support
 from flyshell.abstract.base_cmd import BaseCmd
 from flyshell.descriptors import stderr, stdout
 
@@ -63,4 +64,21 @@ class ParentCmd(BaseCmd):
                 err_msg += f" Accepted arguments: {target.options}"
             stderr.err(err_msg)
             return 1
-        return target.execute(sub_args)
+        header, footer = target.render_frame(sub_args, is_tty=stdout.isatty())
+        if header is not None:
+            stdout(header)
+        result = target.execute(sub_args)
+        if isinstance(result, int) and not isinstance(result, bool):
+            if footer is not None:
+                stdout(footer)
+            return result
+        if isinstance(result, tuple):
+            if header is None and footer is None:
+                return result
+            code, message = result
+            if message:
+                stdout(message)
+            if footer is not None:
+                stdout(footer)
+            return code
+        return result

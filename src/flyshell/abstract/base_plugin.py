@@ -1,5 +1,6 @@
 # src/flyshell/abstract/base_plugin.py
 
+# TODO: Expose std FD hooks to plugins
 from flyshell import data
 from flyshell.descriptors import stdout
 

@@ -1,5 +1,6 @@
 # src/flyshell/abstract/base_cmd.py
 
+# TODO: Once command migration is complete, remove dual support
 from flyshell.descriptors import stdout
 
 
