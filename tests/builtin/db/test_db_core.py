@@ -30,26 +30,27 @@ def test_db_subcommand_help_delegates_with_prefix(capsys):
     assert "Parent: Part of the 'db' family of commands" in out
 
 
-def test_db_dump_when_clean_returns_no_changes_message():
-    code, msg = builtin.Db().execute(["dump"])
-    assert code == 0
-    assert "No pending database changes to dump." in msg
+def test_db_dump_when_clean_returns_no_changes_message(capsys):
+    assert builtin.Db().execute(["dump"]) == 0
+    captured = capsys.readouterr()
+    assert "No pending database changes to dump." in captured.out
+    assert captured.err == ""
 
 
-def test_db_dump_flushes_all_mutation_categories_to_sqlite():
+def test_db_dump_flushes_all_mutation_categories_to_sqlite(capsys):
     data.append_history("dir", "2026-12-01T20:00:00Z")
     data.set_config("theme", "dark")
     data.set_plugin_data("notes", "count", 5)
     data.get_buffer().set_auth("kiano", "hash123", "salt123", "2026-12-01T20:00:00Z")
 
-    code, msg = builtin.Db().execute(["dump"])
-    assert code == 0
-    assert "SUCCESS! Flushed pending changes to database:" in msg
-    assert "- History operations: 1" in msg
-    assert "- Config operations: 1" in msg
-    assert "- Plugin operations: 2" in msg
-    assert "- Auth operations: 1" in msg
-    assert "Total changes written: 5" in msg
+    assert builtin.Db().execute(["dump"]) == 0
+    out = capsys.readouterr().out
+    assert "SUCCESS! Flushed pending changes to database:" in out
+    assert "- History operations: 1" in out
+    assert "- Config operations: 1" in out
+    assert "- Plugin operations: 2" in out
+    assert "- Auth operations: 1" in out
+    assert "Total changes written: 5" in out
     assert data.get_cache_summary()["total"] == 0
 
     with sqlite3.connect(get_ctx().file_path) as conn:
@@ -66,6 +67,6 @@ def test_db_dump_flushes_all_mutation_categories_to_sqlite():
 
 def test_db_dump_aliases_work_case_insensitively():
     data.set_config("a", 1)
-    assert builtin.Db().execute(["FLUSH"])[0] == 0
+    assert builtin.Db().execute(["FLUSH"]) == 0
     data.set_config("b", 2)
-    assert builtin.Db().execute(["Save"])[0] == 0
+    assert builtin.Db().execute(["Save"]) == 0

@@ -136,20 +136,19 @@ class DbDump(BaseCmd):
     options = None
     aliases = ["flush", "save"]
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         summary = data.get_cache_summary()
         if summary["total"] == 0:
-            return (0, "\nNo pending database changes to dump.\n")
+            stdout("\nNo pending database changes to dump.\n")
+            return 0
         flushed = data.dump_cache()
-        lines = [
-            "\nSUCCESS! Flushed pending changes to database:",
-            f"- History operations: {flushed['history']}",
-            f"- Config operations: {flushed['config']}",
-            f"- Plugin operations: {flushed['plugins']}",
-            f"- Auth operations: {flushed['auth']}",
-            f"\nTotal changes written: {flushed['total']}\n",
-        ]
-        return (0, "\n".join(lines))
+        stdout("\nSUCCESS! Flushed pending changes to database:")
+        stdout(f"- History operations: {flushed['history']}")
+        stdout(f"- Config operations: {flushed['config']}")
+        stdout(f"- Plugin operations: {flushed['plugins']}")
+        stdout(f"- Auth operations: {flushed['auth']}")
+        stdout(f"\nTotal changes written: {flushed['total']}\n")
+        return 0
 
 
 class Db(ParentCmd):
