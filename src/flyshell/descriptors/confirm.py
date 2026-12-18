@@ -48,15 +48,13 @@ class Confirm(BaseDescriptor):
     @staticmethod
     def _format_prompt(prompt: str, default: bool | None) -> str:
         base = prompt.rstrip()
-        if base.endswith((":", "?")):
-            return f"{base} "
         if default is True:
-            suffix = "[Y/n]: "
+            suffix = "? [Y/n]: "
         elif default is False:
-            suffix = "[y/N]: "
+            suffix = "? [y/N]: "
         else:
-            suffix = "[y/n]: "
-        return f"{base} {suffix}" if base else suffix
+            suffix = "? [y/n]: "
+        return f"{base}{suffix}" if base else suffix
 
     def _read_answer(self, formatted_prompt: str) -> str:
         if self._buffer is not None:

@@ -1,49 +1,49 @@
 # src/flyshell/builtin/db.py
 
 from flyshell import BaseCmd, ParentCmd, data, get_ctx
+from flyshell.descriptors import confirm, stderr, stdout
 
 
 class DbClear(BaseCmd):
     name = "clear"
     description = "Discard all uncommitted in-memory database changes"
     min_args = 0
-    options = "Optional: '-f' or '--force' to skip confirmation"
+    options = "Optional: '-f'/'--force' to skip confirmation"
     aliases = ["discard", "reset"]
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         force = any(arg in ("-f", "--force") for arg in args)
         invalid = [arg for arg in args if arg not in ("-f", "--force")]
         if invalid:
-            return (1, f"\nCommand Error: Unknown argument '{invalid[0]}'\n")
+            stderr.err(f"Unknown argument '{invalid[0]}'")
+            return 1
         summary = data.get_cache_summary()
         if summary["total"] == 0:
-            return (0, "\nNo pending database changes to clear.\n")
-        if not force:
-            try:
-                choice = (
-                    input(
-                        f"\nAre you sure you want to discard {summary['total']} uncommitted database change(s)? [y/n]: "
-                    )
-                    .strip()
-                    .lower()
-                )
-            except (KeyboardInterrupt, EOFError):
-                return (1, "\nAction cancelled.\n")
-            if choice != "y":
-                return (1, "\nAction cancelled.\n")
+            stdout("\nNo pending database changes to clear.\n")
+            return 0
+        try:
+            confirmed = confirm(
+                f"\nAre you sure you want to discard {summary['total']} uncommitted database change(s)",
+                default=False,
+                force=force,
+            )
+        except RuntimeError as e:
+            stderr.err(str(e))
+            return 1
+        if not confirmed:
+            stdout("\nAction cancelled.\n")
+            return 1
         discarded = data.clear_cache()
         for plugin in get_ctx().plugins.values():
             if hasattr(plugin, "load_storage"):
                 plugin.load_storage()
-        lines = [
-            "\nSUCCESS! Discarded uncommitted database changes:",
-            f"- History operations: {discarded['history']}",
-            f"- Config operations: {discarded['config']}",
-            f"- Plugin operations: {discarded['plugins']}",
-            f"- Auth operations: {discarded['auth']}",
-            f"\nTotal changes discarded: {discarded['total']}\n",
-        ]
-        return (0, "\n".join(lines))
+        stdout("\nSUCCESS! Discarded uncommitted database changes:")
+        stdout(f"- History operations: {discarded['history']}")
+        stdout(f"- Config operations: {discarded['config']}")
+        stdout(f"- Plugin operations: {discarded['plugins']}")
+        stdout(f"- Auth operations: {discarded['auth']}")
+        stdout(f"\nTotal changes discarded: {discarded['total']}\n")
+        return 0
 
 
 class DbDel(BaseCmd):

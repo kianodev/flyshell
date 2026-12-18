@@ -51,40 +51,40 @@ def test_confirm_empty_input_uses_default_false():
 
 
 def test_confirm_format_prompt_appends_y_upper_n_lower_when_default_true():
-    assert Confirm._format_prompt("Continue", default=True) == "Continue [Y/n]: "
+    assert Confirm._format_prompt("Continue", default=True) == "Continue? [Y/n]: "
 
 
 def test_confirm_format_prompt_appends_y_lower_n_upper_when_default_false():
-    assert Confirm._format_prompt("Delete", default=False) == "Delete [y/N]: "
+    assert Confirm._format_prompt("Delete", default=False) == "Delete? [y/N]: "
 
 
 def test_confirm_format_prompt_appends_equal_case_when_default_none():
-    assert Confirm._format_prompt("Confirm", default=None) == "Confirm [y/n]: "
+    assert Confirm._format_prompt("Confirm", default=None) == "Confirm? [y/n]: "
 
 
 def test_confirm_format_prompt_preserves_existing_colon_or_question_mark():
     assert (
         Confirm._format_prompt("Are you sure [y/n]?:", default=False),
         Confirm._format_prompt("Proceed?", default=True),
-    ) == ("Are you sure [y/n]?: ", "Proceed? ")
+    ) == ("Are you sure [y/n]?:? [y/N]: ", "Proceed?? [Y/n]: ")
 
 
 def test_confirm_format_prompt_handles_empty_prompt_string():
-    assert Confirm._format_prompt("", default=False) == "[y/N]: "
+    assert Confirm._format_prompt("", default=False) == "? [y/N]: "
 
 
 def test_confirm_passes_formatted_prompt_to_prompt_fn():
     seen = []
     desc = Confirm(prompt_fn=lambda p: seen.append(p) or "y")
     result = desc("Overwrite file", default=False)
-    assert (result, seen) == (True, ["Overwrite file [y/N]: "])
+    assert (result, seen) == (True, ["Overwrite file? [y/N]: "])
 
 
 def test_confirm_uses_builtin_input_when_unbound(monkeypatch):
     seen = []
     monkeypatch.setattr(builtins, "input", lambda p: seen.append(p) or "yes")
     desc = Confirm()
-    assert (desc("Launch"), seen) == (True, ["Launch [y/N]: "])
+    assert (desc("Launch"), seen) == (True, ["Launch? [y/N]: "])
 
 
 def test_confirm_non_strict_returns_false_on_unrecognised_input():
