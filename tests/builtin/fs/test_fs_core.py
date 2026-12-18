@@ -38,13 +38,13 @@ def test_fs_info_displays_system_details(monkeypatch, capsys):
     assert "Installed Plugin Count: 1" in out
 
 
-def test_fs_dispatches_licence_and_license_alias():
+def test_fs_dispatches_licence_and_license_alias(capsys):
     for subcmd in ("licence", "license"):
-        code, msg = builtin.Fs().execute([subcmd])
-        assert code == 0
-        assert "Flyshell Licensing Information:" in msg
-        assert "MIT Licence" in msg
-        assert "Copyright (c) 2026 kianodev" in msg
+        assert builtin.Fs().execute([subcmd]) == 0
+        out = capsys.readouterr().out
+        assert "Flyshell Licensing Information:" in out
+        assert "MIT Licence" in out
+        assert "Copyright (c) 2026 kianodev" in out
 
 
 def test_fs_dispatches_version():
