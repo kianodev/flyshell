@@ -1,6 +1,6 @@
 # C Source & Headers Structure
 
-> Documentation last updated: v1.8.0
+> Documentation last updated: v1.8.9
 
 This document shows the directory structure of all C source and header files across the repository.
 

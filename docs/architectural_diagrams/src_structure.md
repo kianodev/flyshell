@@ -1,6 +1,6 @@
 # Source Directory Structure
 
-> Documentation last updated: v1.8.0
+> Documentation last updated: v1.8.9
 
 This document shows the directory structure of the `src/` directory.
 

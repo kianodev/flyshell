@@ -1,6 +1,6 @@
 # Full Repository Structure
 
-> Documentation last updated: v1.8.0
+> Documentation last updated: v1.8.9
 
 This document shows the directory structure of the entire Flyshell repository.
 
@@ -129,9 +129,14 @@ flyshell/
 │       └── main.py
 ├── tests/
 │   ├── abstract/
+│   │   ├── base_plugin/
+│   │   │   ├── test_base_plugin.py
+│   │   │   ├── test_base_plugin_confirm_hook.py
+│   │   │   ├── test_base_plugin_stderr_hook.py
+│   │   │   ├── test_base_plugin_stdin_hook.py
+│   │   │   └── test_base_plugin_stdout_hook.py
 │   │   ├── test_base_cmd.py
 │   │   ├── test_base_descriptor.py
-│   │   ├── test_base_plugin.py
 │   │   └── test_parent_cmd.py
 │   ├── accounts/
 │   │   └── test_auth.py
