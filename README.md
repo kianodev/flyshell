@@ -165,6 +165,20 @@ class MyPlugin(BasePlugin):
 		return
 ```
 
+### I/O Streams & Confirmation
+
+**Important: Never use Python's built-in input() or print() inside plugins.** Always use Flyshell's built-in descriptor streams instead. Flyshell routes these through `FlyCtx` (active context) and will in future updates use these streams for piping and redirection.
+
+All four streams are exposed as read-only properties on BasePlugin and can be called directly or used via their helper methods:
+
+* `self.stdin(prompt="", *, secret=False)`: Reads a line of input from Flyshell's input stream (set `secret=True` for hidden/password input). Also supports `.read(size=-1)`, `.readline()`, and `.isatty()`.
+
+* `self.stdout(*values, sep=" ", end="\n", flush=False)`: Writes standard output to Flyshell's active output stream. Also supports `.write(data)`, `.writelines(lines)`, `.flush()`, and `.isatty()`.
+
+* `self.stderr(*values, sep=" ", end="\n", flush=True, level=None)`: Writes error output to Flyshell's error stream. Includes convenience severity methods `.warn(...)`, `.err(...)`, and `.criterr(...)` (which automatically format prefixes on TTY streams and strip them when non-TTY/captured).
+
+* `self.confirm(prompt="Are you sure?", *, default=False, force=False, strict=False)`: Prompts the user for a yes/no confirmation and returns a bool. Raises RuntimeError on non-TTY streams unless `force=True` is passed. **Flyshell's plugin handler does not catch these errors.**
+
 ### Extra Functions
 
 Additional functions are available for you to use:
