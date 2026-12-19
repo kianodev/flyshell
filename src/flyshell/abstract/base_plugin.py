@@ -1,8 +1,8 @@
 # src/flyshell/abstract/base_plugin.py
 
-# TODO: Expose std FD hooks to plugins
+# TODO: Finish exposing std FD hooks to plugins
 from flyshell import data
-from flyshell.descriptors import stdout
+from flyshell.descriptors import stdin, stdout
 
 from pathlib import Path
 from typing import Any
@@ -43,6 +43,10 @@ class BasePlugin:
 
     def on_unload(self) -> None:
         pass
+
+    @property
+    def stdin(self):
+        return stdin
 
     def execute(self, args: list) -> Any:
         raise NotImplementedError("Plugins must implement the execute method")
