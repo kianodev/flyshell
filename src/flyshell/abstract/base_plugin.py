@@ -48,6 +48,10 @@ class BasePlugin:
     def stdin(self):
         return stdin
 
+    @property
+    def stdout(self):
+        return stdout
+
     def execute(self, args: list) -> Any:
         raise NotImplementedError("Plugins must implement the execute method")
 
