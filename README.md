@@ -6,7 +6,7 @@
 ![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)
 ![Tests](https://github.com/kianodev/flyshell/actions/workflows/ci.yml/badge.svg)
 
-> Documentation last updated: v1.8.0
+> Documentation last updated: v1.8.10
 
 A modular, zero-dependency command-line environment and extensible runtime interface built in Python with compiled C-extensions.
 
@@ -161,7 +161,7 @@ class MyPlugin(BasePlugin):
 		pass
 
 	def execute(self, args): # This is what Flyshell calls to execute
-		print(f"Hello! Arguments: {args}")
+		self.stdout(f"Hello! Arguments: {args}")
 		return
 ```
 
@@ -177,7 +177,7 @@ All four streams are exposed as read-only properties on BasePlugin and can be ca
 
 * `self.stderr(*values, sep=" ", end="\n", flush=True, level=None)`: Writes error output to Flyshell's error stream. Includes convenience severity methods `.warn(...)`, `.err(...)`, and `.criterr(...)` (which automatically format prefixes on TTY streams and strip them when non-TTY/captured).
 
-* `self.confirm(prompt="Are you sure?", *, default=False, force=False, strict=False)`: Prompts the user for a yes/no confirmation and returns a bool. Raises RuntimeError on non-TTY streams unless `force=True` is passed. **Flyshell's plugin handler does not catch these errors.**
+* `self.confirm(prompt="Are you sure?", *, default=False, force=False, strict=False)`: Prompts the user for a yes/no confirmation and returns a bool. Raises RuntimeError on non-TTY streams unless `force=True` is passed. **Unhandled RuntimeErrors will abort the plugin and be reported as a crash.**
 
 ### Extra Functions
 
