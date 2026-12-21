@@ -68,53 +68,53 @@ class Move(BaseCmd):
     options = "Source, then destination"
     aliases = ["move"]
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         force = ("-f" in args) or ("--force" in args)
         flags = {"-f", "--force"}
         path_tokens = [arg for arg in args if arg not in flags]
         if len(path_tokens) < 2:
-            return (
-                1,
-                "\nCommand Error: 'mv' requires both a source and a destination path.\n",
-            )
+            stderr.err("'mv' requires both a source and a destination path.\n")
+            return 1
         raw_src = path_tokens[0].strip("\"'")
         raw_dst = path_tokens[1].strip("\"'")
         src_path = Path(raw_src).expanduser().resolve()
         dst_path = Path(raw_dst).expanduser().resolve()
         if not src_path.exists():
-            return (1, f"\nSystem Error: Source '{raw_src}' not found.\n")
+            stderr.err(f"Source '{raw_src}' not found.\n")
+            return 1
         if src_path == src_path.parent or str(src_path) == src_path.anchor:
-            return (
-                1,
-                "\nSecurity Error: Flyshell has blocked moving the root filesystem.\n",
-            )
+            stderr.err("Flyshell has blocked moving the root filesystem.\n")
+            return 1
         blocked = guard.validate_flyshell_target(src_path, raw_src, label="Source")
         if blocked is not None:
-            return blocked
+            code, msg = blocked
+            stderr.err(msg.lstrip("\n"))
+            return code
         if dst_path.exists() and dst_path.is_dir():
             final_dst = dst_path / src_path.name
         else:
             final_dst = dst_path
         if final_dst.exists() and not force:
             try:
-                confirm = (
-                    input(
-                        f"\nDestination '{final_dst.name}' already exists. Overwrite? [y/n]: "
-                    )
-                    .strip()
-                    .lower()
+                confirmed = confirm(
+                    f"\nDestination '{final_dst.name}' already exists. Overwrite",
+                    default=False,
+                    force=force,
                 )
-            except (KeyboardInterrupt, EOFError):
-                return (1, "\nMove cancelled by user.\n")
-            if confirm != "y":
-                return (0, "\nOperation cancelled. No files were moved.\n")
+            except RuntimeError as e:
+                stderr.err(str(e))
+                return 1
+            if not confirmed:
+                stdout("\nOperation cancelled. No files were moved.\n")
+                return 0
         if bridge.has_native_support() and hasattr(bridge._native, "mv"):
             code, _ = bridge._native.mv(str(src_path), str(final_dst), force)
         else:
             code, _ = legacy.lgc_mv(src_path, final_dst, force)
         if code != 0:
-            return bridge.translate_error(code, raw_src)
-        return (0, f"\nSUCCESS! Moved '{src_path.name}' -> '{final_dst}'\n")
+            return bridge.emit_error(code, raw_src)
+        stdout(f"\nSUCCESS! Moved '{src_path.name}' -> '{final_dst}'\n")
+        return 0
 
 
 class Rename(BaseCmd):

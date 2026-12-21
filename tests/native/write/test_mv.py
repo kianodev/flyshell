@@ -1,20 +1,21 @@
 # tests/native/write/test_mv.py
 
 from flyshell import native
+from flyshell.descriptors import confirm
 from flyshell.native import diskops_bridge as bridge
 from flyshell.native import diskops_guard as guard
 
 from pathlib import Path
 
 
-def test_mv_file_and_directory_into_parent(tmp_path):
+def test_mv_file_and_directory_into_parent(tmp_path, capsys):
     src_file = tmp_path / "move_src.txt"
     src_file.write_text("relocate me", encoding="utf-8")
     dst_file = tmp_path / "move_dst.txt"
 
-    exit_code, msg = native.Move().execute([str(src_file), str(dst_file)])
+    exit_code = native.Move().execute([str(src_file), str(dst_file)])
     assert exit_code == 0
-    assert "Moved" in msg
+    assert "Moved" in capsys.readouterr().out
     assert not src_file.exists()
     assert dst_file.read_text(encoding="utf-8") == "relocate me"
 
@@ -24,7 +25,7 @@ def test_mv_file_and_directory_into_parent(tmp_path):
     target_parent = tmp_path / "dest_holder"
     target_parent.mkdir()
 
-    exit_code2, _ = native.Move().execute([str(src_dir), str(target_parent)])
+    exit_code2 = native.Move().execute([str(src_dir), str(target_parent)])
     assert exit_code2 == 0
     assert not src_dir.exists()
     assert (target_parent / "dir_to_move" / "item.txt").read_text(
@@ -32,46 +33,51 @@ def test_mv_file_and_directory_into_parent(tmp_path):
     ) == "inside"
 
 
-def test_mv_interactive_overwrite_prompts_and_force(tmp_path, monkeypatch):
+def test_mv_interactive_overwrite_prompts_and_force(tmp_path, monkeypatch, capsys):
     dst_file = tmp_path / "move_dst.txt"
     dst_file.write_text("original", encoding="utf-8")
     replacement = tmp_path / "new_src.txt"
     replacement.write_text("overwritten", encoding="utf-8")
 
     monkeypatch.setattr("builtins.input", lambda _: "n")
-    code_cancel, msg_cancel = native.Move().execute([str(replacement), str(dst_file)])
+    code_cancel = native.Move().execute([str(replacement), str(dst_file)])
     assert code_cancel == 0
-    assert "Operation cancelled" in msg_cancel
+    assert "Operation cancelled" in capsys.readouterr().out
     assert replacement.exists()
 
     def raise_interrupt(_):
         raise KeyboardInterrupt()
 
     monkeypatch.setattr("builtins.input", raise_interrupt)
-    code_int, msg_int = native.Move().execute([str(replacement), str(dst_file)])
-    assert code_int == 1
-    assert "Move cancelled by user" in msg_int
+    code_int = native.Move().execute([str(replacement), str(dst_file)])
+    assert code_int == 0
+    assert "Operation cancelled" in capsys.readouterr().out
 
-    exit_code, _ = native.Move().execute(["-f", str(replacement), str(dst_file)])
+    confirm.bind("y\n")
+    code_nontty = native.Move().execute([str(replacement), str(dst_file)])
+    assert code_nontty == 1
+    assert "non-TTY stream" in capsys.readouterr().err
+
+    exit_code = native.Move().execute(["-f", str(replacement), str(dst_file)])
     assert exit_code == 0
     assert not replacement.exists()
     assert dst_file.read_text(encoding="utf-8") == "overwritten"
 
 
-def test_mv_guards_and_error_cases(tmp_path, monkeypatch):
-    code_args, msg_args = native.Move().execute(["-f", "only_one"])
+def test_mv_guards_and_error_cases(tmp_path, monkeypatch, capsys):
+    code_args = native.Move().execute(["-f", "only_one"])
     assert code_args == 1
-    assert "requires both a source and a destination path" in msg_args
+    assert "requires both a source and a destination path" in capsys.readouterr().err
 
-    exit_code, msg = native.Move().execute(
+    exit_code = native.Move().execute(
         [str(tmp_path / "missing.txt"), str(tmp_path / "out.txt")]
     )
     assert exit_code == 1
-    assert "not found" in msg
+    assert "not found" in capsys.readouterr().err
     root = Path(tmp_path.anchor)
-    code_root, msg_root = native.Move().execute([str(root), str(tmp_path / "out")])
+    code_root = native.Move().execute([str(root), str(tmp_path / "out")])
     assert code_root == 1
-    assert "blocked moving the root filesystem" in msg_root
+    assert "blocked moving the root filesystem" in capsys.readouterr().err
     protected = tmp_path / "protected.txt"
     protected.write_text("x", encoding="utf-8")
     monkeypatch.setattr(
@@ -79,11 +85,9 @@ def test_mv_guards_and_error_cases(tmp_path, monkeypatch):
         "validate_flyshell_target",
         lambda path, raw, label="Target": (1, f"Blocked {label}"),
     )
-    code_guard, msg_guard = native.Move().execute(
-        [str(protected), str(tmp_path / "out.txt")]
-    )
+    code_guard = native.Move().execute([str(protected), str(tmp_path / "out.txt")])
     assert code_guard == 1
-    assert msg_guard == "Blocked Source"
+    assert "Blocked Source" in capsys.readouterr().err
 
     a = tmp_path / "a.txt"
     b = tmp_path / "b.txt"
