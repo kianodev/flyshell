@@ -18,14 +18,15 @@ def test_lgc_cat_reads_file_content(tmp_path):
     assert legacy.lgc_cat(file_path) == (0, "line 1\nline 2\n")
 
 
-def test_lgc_cat_command_formats_line_numbers_and_limit(tmp_path):
+def test_lgc_cat_command_formats_line_numbers_and_limit(tmp_path, capsys):
     file_path = tmp_path / "sample.txt"
     file_path.write_text("line 1\nline 2\nline 3\nline 4\n", encoding="utf-8")
-    code, msg = native.Cat().execute(["-n", "-l", "2", str(file_path)])
+    code = native.Cat().execute(["-n", "-l", "2", str(file_path)])
     assert code == 0
-    assert "   1 | line 1" in msg
-    assert "   2 | line 2" in msg
-    assert "line 3" not in msg
+    out = capsys.readouterr().out
+    assert "   1 | line 1" in out
+    assert "   2 | line 2" in out
+    assert "line 3" not in out
 
 
 def test_lgc_cat_returns_not_found_when_missing(tmp_path):

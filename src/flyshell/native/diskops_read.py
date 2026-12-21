@@ -1,6 +1,7 @@
 # src/flyshell/native/diskops_read.py
 
 from flyshell import BaseCmd
+from flyshell.descriptors import stderr, stdout
 from flyshell.native import diskops_bridge as bridge
 from flyshell.native.legacy import diskops as legacy
 
@@ -15,7 +16,7 @@ class Cat(BaseCmd):
     options = "Target file"
     aliases = ["read"]
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         show_numbers = ("-n" in args) or ("--number" in args)
         limit = None
         filtered_args = []
@@ -32,13 +33,12 @@ class Cat(BaseCmd):
                     skip_next = True
                     continue
                 else:
-                    return (
-                        1,
-                        f"\nCommand Error: '{token}' requires a positive integer limit.\n",
-                    )
+                    stderr.err(f"'{token}' requires a positive integer limit.\n")
+                    return 1
             filtered_args.append(token)
         if not filtered_args:
-            return (1, "\nCommand Error: Target file not specified.\n")
+            stderr.err("Target file not specified.\n")
+            return 1
         raw_target = " ".join(filtered_args).strip("\"'")
         target_path = Path(raw_target).expanduser().resolve()
         if bridge.has_native_support() and hasattr(bridge._native, "cat"):
@@ -46,7 +46,7 @@ class Cat(BaseCmd):
         else:
             code, content = legacy.lgc_cat(target_path)
         if code != 0:
-            return bridge.translate_error(code, raw_target)
+            return bridge.emit_error(code, raw_target)
         lines = content.splitlines(keepends=True)
         total_lines = len(lines)
         if limit is not None:
@@ -61,7 +61,8 @@ class Cat(BaseCmd):
             else:
                 output_lines.append(clean_line)
         output_lines.append(f"\nEnd of '{target_path.name}'\n")
-        return (0, "\n".join(output_lines))
+        stdout("\n".join(output_lines))
+        return 0
 
 
 class Dir(BaseCmd):
