@@ -67,10 +67,10 @@ class History(BaseCmd):
             elif sub_arg.isdigit():
                 limit = int(sub_arg)
                 if limit <= 0:
-                    stderr.err(f"Invalid argument '{args[0]}'")
+                    stderr.err(f"Invalid argument '{args[0]}'\n")
                     return 1
             else:
-                stderr.err(f"Invalid argument '{args[0]}'")
+                stderr.err(f"Invalid argument '{args[0]}'\n")
                 return 1
         history_entries = data.get_history(limit)
         if not history_entries:
