@@ -128,9 +128,10 @@ class Touch(BaseCmd):
     min_args = 1
     options = "Target file"
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         if not args:
-            return (1, "\nCommand Error: Target file not specified.\n")
+            stderr.err("Target file not specified.\n")
+            return 1
         raw_target = " ".join(args).strip("\"'")
         target_path = Path(raw_target).expanduser().resolve()
         if bridge.has_native_support() and hasattr(bridge._native, "touch"):
@@ -138,5 +139,6 @@ class Touch(BaseCmd):
         else:
             code, _ = legacy.lgc_touch(target_path)
         if code != 0:
-            return bridge.translate_error(code, raw_target)
-        return (0, f"\nSUCCESS! File '{raw_target}' touched successfully.\n")
+            return bridge.emit_error(code, raw_target)
+        stdout(f"\nSUCCESS! File '{raw_target}' touched successfully.\n")
+        return 0
