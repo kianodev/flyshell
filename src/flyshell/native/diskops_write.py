@@ -1,6 +1,7 @@
 # src/flyshell/native/diskops_write.py
 
 from flyshell import BaseCmd
+from flyshell.descriptors import confirm, stderr, stdout
 from flyshell.native import diskops_bridge as bridge
 from flyshell.native import diskops_guard as guard
 from flyshell.native.legacy import diskops as legacy
@@ -15,51 +16,49 @@ class Copy(BaseCmd):
     options = "Source, then destination"
     aliases = ["copy"]
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         force = ("-f" in args) or ("--force" in args)
         flags = {"-f", "--force"}
         path_tokens = [arg for arg in args if arg not in flags]
         if len(path_tokens) < 2:
-            return (
-                1,
-                "\nCommand Error: 'cp' requires both a source and destination path.\n",
-            )
+            stderr.err("'cp' requires both a source and destination path.\n")
+            return 1
         raw_src = path_tokens[0].strip("\"'")
         raw_dst = path_tokens[1].strip("\"'")
         src_path = Path(raw_src).expanduser().resolve()
         dst_path = Path(raw_dst).expanduser().resolve()
         if not src_path.exists():
-            return (1, f"\nSystem Error: Source '{raw_src}' not found.\n")
+            stderr.err(f"Source '{raw_src}' not found.\n")
+            return 1
         if dst_path.exists() and dst_path.is_dir():
             final_dst = dst_path / src_path.name
         else:
             final_dst = dst_path
         if final_dst.exists() and not force:
             try:
-                confirm = (
-                    input(
-                        f"\nDestination '{final_dst.name}' already exists. Overwrite? [y/n]: "
-                    )
-                    .strip()
-                    .lower()
+                confirmed = confirm(
+                    f"\nDestination '{final_dst.name}' already exists. Overwrite",
+                    default=False,
+                    force=force,
                 )
-            except (KeyboardInterrupt, EOFError):
-                return (1, "\nCopy cancelled by user.\n")
-            if confirm != "y":
-                return (0, "\nOperation cancelled. No files were copied.\n")
+            except RuntimeError as e:
+                stderr.err(str(e))
+                return 1
+            if not confirmed:
+                stdout("\nOperation cancelled. No files were copied.\n")
+                return 0
         is_dir = src_path.is_dir()
         if bridge.has_native_support() and hasattr(bridge._native, "cp"):
             code, _ = bridge._native.cp(str(src_path), str(final_dst), force)
         else:
             code, _ = legacy.lgc_cp(src_path, final_dst, force)
         if code != 0:
-            return bridge.translate_error(code, raw_src)
+            return bridge.emit_error(code, raw_src)
         if is_dir:
-            return (
-                0,
-                f"\nSUCCESS! Copied directory '{src_path.name}' -> '{final_dst}'\n",
-            )
-        return (0, f"\nSUCCESS! Copied file '{src_path.name}' -> '{final_dst}'\n")
+            stdout(f"\nSUCCESS! Copied directory '{src_path.name}' -> '{final_dst}'\n")
+            return 0
+        stdout(f"\nSUCCESS! Copied file '{src_path.name}' -> '{final_dst}'\n")
+        return 0
 
 
 class Move(BaseCmd):
