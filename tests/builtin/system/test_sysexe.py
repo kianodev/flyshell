@@ -1,7 +1,7 @@
 # tests/builtin/system/test_sysexe.py
 
 from flyshell import builtin
-from flyshell.descriptors import stderr, stdout
+from flyshell.descriptors import stderr, stdin, stdout
 
 import io
 import subprocess
@@ -55,6 +55,24 @@ def test_sysexe_routes_captured_stdout_and_stderr_when_non_console(monkeypatch):
     assert seen == [("fake cmd", True, True, True)]
     assert out_buf.getvalue() == "captured out\n"
     assert err_buf.getvalue() == "captured err\n"
+
+
+def test_sysexe_forwards_buffered_stdin(monkeypatch):
+    stdin.bind("hello from stdin\n")
+
+    class DummyResult:
+        returncode = 0
+
+    seen = []
+
+    def fake_run(cmd, shell=False, input=None, text=False):
+        seen.append((cmd, shell, input, text))
+        return DummyResult()
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+
+    assert builtin.SysExe().execute(["cat"]) == 0
+    assert seen == [("cat", True, "hello from stdin\n", True)]
 
 
 def test_sysexe_keyboard_interrupt_returns_130(monkeypatch):

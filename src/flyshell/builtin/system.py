@@ -1,7 +1,7 @@
 # src/flyshell/builtin/system.py
 
 from flyshell import BaseCmd, get_ctx
-from flyshell.descriptors import stderr, stdout
+from flyshell.descriptors import stderr, stdin, stdout
 
 import os
 import shutil
@@ -89,14 +89,19 @@ class SysExe(BaseCmd):
                 or stderr.routing != "console"
                 or stderr.descriptor._sink is not None
             )
-            if use_capture:
-                result = subprocess.run(
-                    raw_cmd, shell=True, capture_output=True, text=True
-                )
-                if result.stdout:
-                    stdout.write(result.stdout)
-                if result.stderr:
-                    stderr.write(result.stderr)
+            input_data = stdin.read() if stdin.descriptor._buffer is not None else None
+            if use_capture or input_data is not None:
+                kwargs = {"shell": True, "text": True}
+                if use_capture:
+                    kwargs["capture_output"] = True
+                if input_data is not None:
+                    kwargs["input"] = input_data
+                result = subprocess.run(raw_cmd, **kwargs)
+                if use_capture:
+                    if result.stdout:
+                        stdout.write(result.stdout)
+                    if result.stderr:
+                        stderr.write(result.stderr)
             else:
                 result = subprocess.run(raw_cmd, shell=True)
             return result.returncode
