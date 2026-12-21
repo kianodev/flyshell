@@ -1,6 +1,6 @@
 # Full Repository Structure
 
-> Documentation last updated: v1.8.9
+> Documentation last updated: v1.9.0
 
 This document shows the directory structure of the entire Flyshell repository.
 
@@ -57,7 +57,8 @@ flyshell/
 │   │   ├── v1.5_release_notes.md
 │   │   ├── v1.6_release_notes.md
 │   │   ├── v1.7_release_notes.md
-│   │   └── v1.8_release_notes.md
+│   │   ├── v1.8_release_notes.md
+│   │   └── v1.9_release_notes.md
 │   └── CHANGELOG.md
 ├── src/
 │   └── flyshell/
@@ -228,8 +229,7 @@ flyshell/
 │   │   │   ├── test_rm.py
 │   │   │   └── test_rmdir.py
 │   │   ├── test_diskops_bridge.py
-│   │   ├── test_diskops_guard.py
-│   │   └── test_diskops_parity.py
+│   │   └── test_diskops_guard.py
 │   ├── pkgm/
 │   │   ├── keys/
 │   │   │   ├── test_keys_formatting.py

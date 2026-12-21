@@ -1,6 +1,6 @@
 # Tests Directory Structure
 
-> Documentation last updated: v1.8.9
+> Documentation last updated: v1.9.0
 
 This document shows the directory structure of the test suite directories.
 
@@ -109,8 +109,7 @@ flyshell/
     │   │   ├── test_rm.py
     │   │   └── test_rmdir.py
     │   ├── test_diskops_bridge.py
-    │   ├── test_diskops_guard.py
-    │   └── test_diskops_parity.py
+    │   └── test_diskops_guard.py
     ├── pkgm/
     │   ├── keys/
     │   │   ├── test_keys_formatting.py

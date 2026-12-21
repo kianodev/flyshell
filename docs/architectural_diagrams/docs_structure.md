@@ -1,6 +1,6 @@
 # Documentation Structure
 
-> Documentation last updated: v1.8.9
+> Documentation last updated: v1.9.0
 
 This document shows the directory structure of the documentation directory and Markdown files.
 
@@ -25,7 +25,8 @@ flyshell/
 │   │   ├── v1.5_release_notes.md
 │   │   ├── v1.6_release_notes.md
 │   │   ├── v1.7_release_notes.md
-│   │   └── v1.8_release_notes.md
+│   │   ├── v1.8_release_notes.md
+│   │   └── v1.9_release_notes.md
 │   └── CHANGELOG.md
 └── README.md
 ```

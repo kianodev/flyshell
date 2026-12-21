@@ -1,10 +1,28 @@
 # Flyshell Changelog
 
-> Documentation last updated: v1.8.0
+> Documentation last updated: v1.9.0
 
 ##  Release Notes
 
 The below section details all releases since v1.0.0 (12 October 2026).
+
+### Flyshell v1.9.0 - The Descriptors Implementation Update 🎄
+
+> This update was released on 21st December 2026.
+
+Welcome to **Flyshell v1.9.0**! This release has implemented the long-awaited file descriptors, paving the road for pipes and redirection in v1.10.0 as Flyshell heads into its first Christmas, and this will be the last release of the year.
+
+#### 🌟 What's New?
+
+Not much has been added but a lot has changed:
+* File descriptors have been implemented to **all commands** across the codebase
+* File descriptors have been extended to all output and input paths across the codebase - with zero print() or input() calls used*
+* Unit testing for the diskops parity across legacy commands has been removed as the legacy implementations are now deprecated and **will be removed in v1.10.0**
+* File descriptors have been exposed to BasePlugin. Plugin devs should ensure they use these instead of raw print() and input() calls
+
+**Disclaimer: From v1.10.0, all installations of Flyshell will need C extensions compiled. For `pip` users, this is automatic. For `git` users, you must ensure the Flyshell C extension is compiled. This is because the Python implementations are deprecated and will be removed in v1.10.0.**
+
+A very merry Christmas from the Flyshell development team (aka me, myself and I!) and wishing you a restful festive period 🎄.
 
 ### Flyshell v1.8.0 - The File Descriptors Update 📁
 
