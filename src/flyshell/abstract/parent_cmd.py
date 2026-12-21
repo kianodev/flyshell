@@ -1,6 +1,5 @@
 # src/flyshell/abstract/parent_cmd.py
 
-# TODO: Once command migration is complete, remove dual support
 from flyshell.abstract.base_cmd import BaseCmd
 from flyshell.descriptors import stderr, stdout
 
@@ -42,7 +41,7 @@ class ParentCmd(BaseCmd):
             f"\nFor subcommand assistance use '{self.name} <subcmd> -h' or '--help'\n"
         )
 
-    def execute(self, args: list[str]) -> int | tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         if not args or args[0] in ("-h", "--help"):
             self.help()
             return 0
@@ -68,17 +67,6 @@ class ParentCmd(BaseCmd):
         if header is not None:
             stdout(header)
         result = target.execute(sub_args)
-        if isinstance(result, int) and not isinstance(result, bool):
-            if footer is not None:
-                stdout(footer)
-            return result
-        if isinstance(result, tuple):
-            if header is None and footer is None:
-                return result
-            code, message = result
-            if message:
-                stdout(message)
-            if footer is not None:
-                stdout(footer)
-            return code
+        if footer is not None:
+            stdout(footer)
         return result

@@ -15,7 +15,8 @@ class _ChildEcho(BaseCmd):
     aliases = ["speak"]
 
     def execute(self, args):
-        return (0, " ".join(args))
+        stdout(" ".join(args))
+        return 0
 
 
 class _ChildPing(BaseCmd):
@@ -24,7 +25,8 @@ class _ChildPing(BaseCmd):
     min_args = 0
 
     def execute(self, args):
-        return (0, "pong")
+        stdout("pong")
+        return 0
 
 
 class _ChildStream(BaseCmd):
@@ -96,7 +98,8 @@ def test_parent_cmd_enforces_subcommand_min_args_with_and_without_options(capsys
         min_args = 2
 
         def execute(self, args):
-            return (0, "ok")
+            stdout("ok")
+            return 0
 
     class _StrictParent(ParentCmd):
         name = "sp"
@@ -110,11 +113,14 @@ def test_parent_cmd_enforces_subcommand_min_args_with_and_without_options(capsys
     assert "Accepted arguments:" not in err2
 
 
-def test_parent_cmd_dispatches_mixed_tuple_and_int_subcommands(capsys):
+def test_parent_cmd_dispatches_subcommands_and_aliases(capsys):
     parent = _DemoFamily()
-    assert parent.execute(["say", "hello", "world"]) == (0, "hello world")
-    assert parent.execute(["SPEAK", "hi"]) == (0, "hi")
-    assert parent.execute(["ping"]) == (0, "pong")
+    assert parent.execute(["say", "hello", "world"]) == 0
+    assert capsys.readouterr().out == "hello world\n"
+    assert parent.execute(["SPEAK", "hi"]) == 0
+    assert capsys.readouterr().out == "hi\n"
+    assert parent.execute(["ping"]) == 0
+    assert capsys.readouterr().out == "pong\n"
 
     assert parent.execute(["stream"]) == 0
     assert capsys.readouterr().out == "streamed ok\n"
@@ -131,7 +137,7 @@ def _make_tty_sink() -> tuple[io.StringIO, types.SimpleNamespace]:
     return buf, sink
 
 
-def test_parent_cmd_frames_int_subcommand_when_tty():
+def test_parent_cmd_frames_subcommand_when_tty():
     class _FramedStream(BaseCmd):
         name = "fint"
 
@@ -157,36 +163,11 @@ def test_parent_cmd_frames_int_subcommand_when_tty():
     assert buf.getvalue() == "=== HEAD ok ===\nbody:ok\n=== FOOT ===\n"
 
 
-def test_parent_cmd_frames_legacy_tuple_subcommand_and_normalizes_to_int():
-    class _FramedLegacy(BaseCmd):
-        name = "ftuple"
-
-        def header(self, args):
-            return "--- START ---"
-
-        def footer(self, args):
-            return "--- END ---"
-
-        def execute(self, args):
-            return (0, "legacy body")
-
-    class _Fam(ParentCmd):
-        name = "fam"
-
-        def get_subcommands(self):
-            return [_FramedLegacy()]
-
-    buf, tty_sink = _make_tty_sink()
-    stdout.bind(tty_sink)
-    assert _Fam().execute(["ftuple"]) == 0
-    assert buf.getvalue() == "--- START ---\nlegacy body\n--- END ---\n"
-
-
-def test_parent_cmd_suppresses_frame_when_not_tty_and_preserves_tuple():
+def test_parent_cmd_suppresses_frame_when_not_tty():
     called = []
 
-    class _FramedLegacy(BaseCmd):
-        name = "ftuple"
+    class _FramedCmd(BaseCmd):
+        name = "fcmd"
 
         def header(self, args):
             called.append("header")
@@ -197,18 +178,19 @@ def test_parent_cmd_suppresses_frame_when_not_tty_and_preserves_tuple():
             return "FOOT"
 
         def execute(self, args):
-            return (0, "raw body")
+            stdout("raw body")
+            return 0
 
     class _Fam(ParentCmd):
         name = "fam"
 
         def get_subcommands(self):
-            return [_FramedLegacy()]
+            return [_FramedCmd()]
 
     capture_buf = io.StringIO()
     stdout.bind(capture_buf, routing="capture")
-    assert _Fam().execute(["ftuple"]) == (0, "raw body")
-    assert capture_buf.getvalue() == ""
+    assert _Fam().execute(["fcmd"]) == 0
+    assert capture_buf.getvalue() == "raw body\n"
     assert called == []
 
 
