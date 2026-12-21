@@ -1,6 +1,5 @@
 # src/flyshell/abstract/base_cmd.py
 
-# TODO: Once command migration is complete, remove dual support
 from flyshell.descriptors import stdout
 
 
@@ -31,7 +30,7 @@ class BaseCmd:
             return (None, None)
         return (self.header(args), self.footer(args))
 
-    def execute(self, args: list[str]) -> int | tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         raise NotImplementedError(
             f"Command '{self.__class__.__name__}' has not implemented the execute method"
         )
