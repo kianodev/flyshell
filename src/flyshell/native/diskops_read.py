@@ -72,7 +72,7 @@ class Dir(BaseCmd):
     options = None
     aliases = ["ls"]
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         target_str = args[0].strip("\"'") if args else os.getcwd()
         target_path = Path(target_str).expanduser().resolve()
         if bridge.has_native_support() and hasattr(bridge._native, "dir"):
@@ -80,7 +80,7 @@ class Dir(BaseCmd):
         else:
             code, items = legacy.lgc_dir(target_path)
         if code != 0:
-            return bridge.translate_error(code, str(target_path))
+            return bridge.emit_error(code, str(target_path))
         lines = [f"\nDirectory: '{target_path}'"]
         for name, is_dir in items:
             if is_dir:
@@ -88,7 +88,8 @@ class Dir(BaseCmd):
             else:
                 lines.append(f"[FILE] {name}")
         lines.append(f"\nTotal items in directory: {len(items)}\n")
-        return (0, "\n".join(lines))
+        stdout("\n".join(lines))
+        return 0
 
 
 class MkDir(BaseCmd):

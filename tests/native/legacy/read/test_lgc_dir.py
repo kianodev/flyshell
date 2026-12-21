@@ -21,14 +21,15 @@ def test_lgc_dir_lists_directories_and_files(tmp_path):
     assert set(items) == {("alpha_dir", True), ("beta.txt", False)}
 
 
-def test_lgc_dir_command_formats_output(tmp_path):
+def test_lgc_dir_command_formats_output(tmp_path, capsys):
     (tmp_path / "alpha_dir").mkdir()
     (tmp_path / "beta.txt").write_text("content", encoding="utf-8")
-    code, msg = native.Dir().execute([str(tmp_path)])
+    code = native.Dir().execute([str(tmp_path)])
     assert code == 0
-    assert "[DIR] alpha_dir/" in msg
-    assert "[FILE] beta.txt" in msg
-    assert "Total items in directory: 2" in msg
+    out = capsys.readouterr().out
+    assert "[DIR] alpha_dir/" in out
+    assert "[FILE] beta.txt" in out
+    assert "Total items in directory: 2" in out
 
 
 def test_lgc_dir_returns_not_found_when_missing(tmp_path):
