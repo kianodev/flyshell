@@ -48,10 +48,6 @@ def _format_error(code: int, target: str = "") -> str:
     return f"{msg}."
 
 
-def translate_error(code: int, target: str = "") -> tuple[int, str]:
-    return (1, f"\n{_format_error(code, target)}\n")
-
-
 def emit_error(code: int, target: str = "") -> int:
     stderr.err(_format_error(code, target))
     return 1
