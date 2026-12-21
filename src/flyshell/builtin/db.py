@@ -55,7 +55,7 @@ class DbDel(BaseCmd):
 
     def execute(self, args: list[str]) -> int:
         if len(args) < 1:
-            stderr.err("'db del' requires a target.")
+            stderr.err("'db del' requires a target.\n")
             return 1
         target = args[0].lower()
         plugins = get_ctx().plugins
@@ -78,7 +78,7 @@ class DbDel(BaseCmd):
                 return 1
             case "plugin":
                 if len(args) < 2:
-                    stderr.err("Please specify a plugin name to purge.")
+                    stderr.err("Please specify a plugin name to purge.\n")
                     return 1
                 plugin_name = args[1]
                 try:
