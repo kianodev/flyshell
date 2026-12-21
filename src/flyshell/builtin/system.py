@@ -72,17 +72,22 @@ class SysExe(BaseCmd):
     options = "Any host command"
     aliases = []
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def header(self, args: list[str]) -> str | None:
+        return ""
+
+    def footer(self, args: list[str]) -> str | None:
+        return ""
+
+    def execute(self, args: list[str]) -> int:
         if not args:
-            return (1, "\nCommand Error: 'sys' requires at least 1 parameter(s).\n")
+            stderr.err("'sys' requires at least 1 parameter(s).\n")
+            return 1
         try:
-            print()
             raw_cmd = " ".join(args)
             result = subprocess.run(raw_cmd, shell=True)
-            print()
-            return (result.returncode, "")
+            return result.returncode
         except KeyboardInterrupt:
-            print()
-            return (130, "")
+            return 130
         except Exception as e:
-            return (1, f"\nCommand Error: Failed to run host command ({e})\n")
+            stderr.err(f"Failed to run host command ({e})\n")
+            return 1
