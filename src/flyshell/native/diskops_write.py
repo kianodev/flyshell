@@ -223,28 +223,33 @@ class RmDir(BaseCmd):
     options = "Target directory"
     aliases = []
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         force = ("-f" in args) or ("--force" in args)
         path_tokens = [arg for arg in args if arg not in ("-f", "--force")]
         if not path_tokens:
-            return (1, "\nCommand Error: Target directory not specified.\n")
+            stderr.err("Target directory not specified.\n")
+            return 1
         raw_target = " ".join(path_tokens).strip("\"'")
         target_path = Path(raw_target).expanduser().resolve()
         if not target_path.exists():
-            return (1, f"\nSystem Error: Target '{raw_target}' not found.\n")
+            stderr.err(f"Target '{raw_target}' not found.\n")
+            return 1
         blocked = guard.validate_delete_target(target_path, raw_target)
         if blocked is not None:
-            return blocked
+            code, msg = blocked
+            stderr.err(msg.lstrip("\n"))
+            return code
         if bridge.has_native_support() and hasattr(bridge._native, "rmdir"):
             code, _ = bridge._native.rmdir(str(target_path), force)
         else:
             code, _ = legacy.lgc_rmdir(target_path, force)
         if code != 0:
             if code == -6 and not force:
-                return (
-                    1,
-                    f"\nDirectory Error: Directory '{raw_target}' is not empty.\n"
-                    "Use '-f' or '--force' to remove a non-empty directory and its contents.\n",
+                stderr.err(
+                    f"Directory '{raw_target}' is not empty.\n"
+                    "Use '-f' or '--force' to remove a non-empty directory and its contents.\n"
                 )
-            return bridge.translate_error(code, raw_target)
-        return (0, f"\nSUCCESS! Removed directory '{raw_target}'\n")
+                return 1
+            return bridge.emit_error(code, raw_target)
+        stdout(f"\nSUCCESS! Removed directory '{raw_target}'\n")
+        return 0
