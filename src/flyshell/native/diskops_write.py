@@ -162,48 +162,58 @@ class Rm(BaseCmd):
     options = "Target file"
     aliases = ["del"]
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         force = ("-f" in args) or ("--force" in args)
         recursive = ("-r" in args) or ("--recursive" in args)
         flags = {"-f", "--force", "-r", "--recursive"}
         path_tokens = [arg for arg in args if arg not in flags]
         if not path_tokens:
-            return (1, "\nCommand Error: No target file or directory specified.\n")
+            stderr.err("No target file or directory specified.\n")
+            return 1
         raw_target = " ".join(path_tokens).strip("\"'")
         target_path = Path(raw_target).expanduser().resolve()
         if not target_path.exists():
-            return (1, f"\nSystem Error: Target '{raw_target}' not found.\n")
+            stderr.err(f"Target '{raw_target}' not found.\n")
+            return 1
         blocked = guard.validate_delete_target(target_path, raw_target)
         if blocked is not None:
-            return blocked
+            code, msg = blocked
+            stderr.err(msg.lstrip("\n"))
+            return code
         is_directory = target_path.is_dir()
         if is_directory and not recursive:
-            return (
-                1,
-                f"\nCommand Error: '{raw_target}' is a directory.\n"
-                "Use '-r' or '--recursive' to remove directories.\n",
+            stderr.err(
+                f"'{raw_target}' is a directory.\n"
+                "Use '-r' or '--recursive' to remove directories.\n"
             )
+            return 1
         if not force:
             target_type = "directory and all its contents" if is_directory else "file"
-            prompt_msg = f"\nAre you sure you want to permanently delete {target_type} '{raw_target}'? [y/n]: "
             try:
-                confirm = input(prompt_msg).strip().lower()
-            except (KeyboardInterrupt, EOFError):
-                return (1, "\nDeletion cancelled by user.\n")
-            if confirm != "y":
-                return (0, "\nOperation cancelled. No files were deleted.\n")
+                confirmed = confirm(
+                    f"\nAre you sure you want to permanently delete {target_type} '{raw_target}'",
+                    default=False,
+                    force=force,
+                )
+            except RuntimeError as e:
+                stderr.err(str(e))
+                return 1
+            if not confirmed:
+                stdout("\nOperation cancelled. No files were deleted.\n")
+                return 0
         if bridge.has_native_support() and hasattr(bridge._native, "rm"):
             code, _ = bridge._native.rm(str(target_path), recursive)
         else:
             code, _ = legacy.lgc_rm(target_path, recursive)
         if code != 0:
-            return bridge.translate_error(code, raw_target)
+            return bridge.emit_error(code, raw_target)
         if is_directory:
-            return (
-                0,
-                f"\nSUCCESS! Deleted directory '{raw_target}' and all its contents.\n",
+            stdout(
+                f"\nSUCCESS! Deleted directory '{raw_target}' and all its contents.\n"
             )
-        return (0, f"\nSUCCESS! Deleted file '{raw_target}'\n")
+            return 0
+        stdout(f"\nSUCCESS! Deleted file '{raw_target}'\n")
+        return 0
 
 
 class RmDir(BaseCmd):
