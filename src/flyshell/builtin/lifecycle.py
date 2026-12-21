@@ -21,7 +21,7 @@ class Kill(BaseCmd):
         force = any(arg in ("-f", "--force") for arg in args)
         invalid = [arg for arg in args if arg not in ("-f", "--force")]
         if invalid:
-            stderr.err(f"Unknown argument '{invalid[0]}'")
+            stderr.err(f"Unknown argument '{invalid[0]}'\n")
             return 1
         try:
             confirmed = confirm("\nAre you sure", default=False, force=force)
@@ -75,7 +75,7 @@ class Sleep(BaseCmd):
 
     def execute(self, args: list[str]) -> int:
         if not args or not args[0].replace(".", "", 1).isdigit():
-            stderr.err(f"Invalid argument '{args[0] if args else ''}'")
+            stderr.err(f"Invalid argument '{args[0] if args else ''}'\n")
             return 1
         secs = float(args[0])
         try:
@@ -85,5 +85,5 @@ class Sleep(BaseCmd):
             stdout("\nReturning...\n")
             return 0
         except KeyboardInterrupt:
-            stderr.err("Sleep cancelled.")
+            stderr.err("Sleep cancelled.\n")
             return 1
