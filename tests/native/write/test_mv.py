@@ -83,11 +83,10 @@ def test_mv_guards_and_error_cases(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(
         guard,
         "validate_flyshell_target",
-        lambda path, raw, label="Target": (1, f"Blocked {label}"),
+        lambda path, raw, label="Target": 1,
     )
     code_guard = native.Move().execute([str(protected), str(tmp_path / "out.txt")])
     assert code_guard == 1
-    assert "Blocked Source" in capsys.readouterr().err
 
     a = tmp_path / "a.txt"
     b = tmp_path / "b.txt"

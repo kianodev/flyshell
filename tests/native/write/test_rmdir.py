@@ -40,8 +40,7 @@ def test_rmdir_validation_guard_and_errors(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(
         guard,
         "validate_delete_target",
-        lambda path, raw: (1, "Blocked rmdir"),
+        lambda path, raw: 1,
     )
     code_guard = native.RmDir().execute([str(protected)])
     assert code_guard == 1
-    assert "Blocked rmdir" in capsys.readouterr().err

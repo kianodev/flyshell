@@ -63,8 +63,7 @@ def test_rm_missing_args_missing_target_and_guard(tmp_path, monkeypatch, capsys)
     monkeypatch.setattr(
         guard,
         "validate_delete_target",
-        lambda path, raw: (1, "Blocked delete"),
+        lambda path, raw: 1,
     )
     code_guard = native.Rm().execute(["-f", str(protected)])
     assert code_guard == 1
-    assert "Blocked delete" in capsys.readouterr().err

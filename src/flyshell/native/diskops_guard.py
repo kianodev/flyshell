@@ -1,6 +1,7 @@
 # src/flyshell/native/diskops_guard.py
 
 from flyshell import get_ctx
+from flyshell.descriptors import stderr
 
 from pathlib import Path
 import os
@@ -8,27 +9,25 @@ import os
 
 def validate_flyshell_target(
     target_path: Path, raw_target: str, label: str = "Target"
-) -> tuple[int, str] | None:
+) -> int | None:
     for protected in get_ctx().protected_dirs():
         if target_path == protected or target_path.is_relative_to(protected):
-            return (
-                1,
-                "\nSecurity Error: Flyshell has blocked this action.\n"
+            stderr.err(
+                "Flyshell has blocked this action.\n"
                 f"{label} '{raw_target}' contains or belongs to Flyshell system files.\n"
-                "If you wish to delete Flyshell, use the host.\n",
+                "If you wish to delete Flyshell, use the host.\n"
             )
+            return 1
     return None
 
 
-def validate_delete_target(
-    target_path: Path, raw_target: str
-) -> tuple[int, str] | None:
+def validate_delete_target(target_path: Path, raw_target: str) -> int | None:
     if target_path == target_path.parent or str(target_path) == target_path.anchor:
-        return (
-            1,
-            "\nSecurity Error: Flyshell has blocked this action.\n"
-            "You cannot delete the root filesystem directory.\n",
+        stderr.err(
+            "Flyshell has blocked this action.\n"
+            "You cannot delete the root filesystem directory.\n"
         )
+        return 1
     critical_system_dirs = [
         Path.home().parent.resolve(),
         Path.home().resolve(),
@@ -52,15 +51,15 @@ def validate_delete_target(
             ]
         )
     if target_path in critical_system_dirs:
-        return (
-            1,
-            "\nSecurity Error: Flyshell has blocked this action.\n"
-            f"Target '{raw_target}' is a protected operating system directory.\n",
+        stderr.err(
+            "Flyshell has blocked this action.\n"
+            f"Target '{raw_target}' is a protected operating system directory.\n"
         )
+        return 1
     if target_path == Path(os.getcwd()).resolve():
-        return (
-            1,
-            "\nSystem Error: Cannot remove current working directory.\n"
-            "Switch to a different directory using 'cd' first.\n",
+        stderr.err(
+            "Cannot remove current working directory.\n"
+            "Switch to a different directory using 'cd' first.\n"
         )
+        return 1
     return validate_flyshell_target(target_path, raw_target)

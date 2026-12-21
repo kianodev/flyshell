@@ -40,8 +40,7 @@ def test_rename_validation_guard_and_conflict_errors(tmp_path, monkeypatch, caps
     monkeypatch.setattr(
         guard,
         "validate_flyshell_target",
-        lambda path, raw, label="Target": (1, "Blocked Flyshell target"),
+        lambda path, raw, label="Target": 1,
     )
     code_guard = native.Rename().execute([str(a), "renamed.txt"])
     assert code_guard == 1
-    assert "Blocked Flyshell target" in capsys.readouterr().err

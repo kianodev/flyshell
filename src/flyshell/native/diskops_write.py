@@ -87,9 +87,7 @@ class Move(BaseCmd):
             return 1
         blocked = guard.validate_flyshell_target(src_path, raw_src, label="Source")
         if blocked is not None:
-            code, msg = blocked
-            stderr.err(msg.lstrip("\n"))
-            return code
+            return blocked
         if dst_path.exists() and dst_path.is_dir():
             final_dst = dst_path / src_path.name
         else:
@@ -136,9 +134,7 @@ class Rename(BaseCmd):
             return 1
         blocked = guard.validate_flyshell_target(src_path, raw_src)
         if blocked is not None:
-            code, msg = blocked
-            stderr.err(msg.lstrip("\n"))
-            return code
+            return blocked
         new_path = src_path.parent / raw_new_name
         if new_path.exists():
             stderr.err(
@@ -177,9 +173,7 @@ class Rm(BaseCmd):
             return 1
         blocked = guard.validate_delete_target(target_path, raw_target)
         if blocked is not None:
-            code, msg = blocked
-            stderr.err(msg.lstrip("\n"))
-            return code
+            return blocked
         is_directory = target_path.is_dir()
         if is_directory and not recursive:
             stderr.err(
@@ -236,9 +230,7 @@ class RmDir(BaseCmd):
             return 1
         blocked = guard.validate_delete_target(target_path, raw_target)
         if blocked is not None:
-            code, msg = blocked
-            stderr.err(msg.lstrip("\n"))
-            return code
+            return blocked
         if bridge.has_native_support() and hasattr(bridge._native, "rmdir"):
             code, _ = bridge._native.rmdir(str(target_path), force)
         else:
