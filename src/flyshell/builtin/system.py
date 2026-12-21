@@ -23,13 +23,13 @@ class Cd(BaseCmd):
             stdout(f"\nSwitched directory to '{os.getcwd()}'\n")
             return 0
         except FileNotFoundError:
-            stderr.err(f"Directory '{target}' not found.")
+            stderr.err(f"Directory '{target}' not found.\n")
             return 1
         except PermissionError:
-            stderr.err(f"Permission denied. Cannot access '{target}'")
+            stderr.err(f"Permission denied. Cannot access '{target}'\n")
             return 1
         except OSError as e:
-            stderr.err(f"Invalid path syntax '{target}' ({e.strerror})")
+            stderr.err(f"Invalid path syntax '{target}' ({e.strerror})\n")
             return 1
 
 
@@ -48,7 +48,7 @@ class OpenFile(BaseCmd):
         is_url = target.startswith(("http://", "https://"))
         is_bin = shutil.which(target) is not None
         if not (is_path or is_url or is_bin):
-            stderr.err(f"File or application '{target}' could not be found.")
+            stderr.err(f"File or application '{target}' could not be found.\n")
             return 1
         try:
             host_os = get_ctx().host_os
@@ -61,7 +61,7 @@ class OpenFile(BaseCmd):
             stdout(f"\nSUCCESS! Launched '{target}' application or file.\n")
             return 0
         except Exception as e:
-            stderr.err(f"Failed to open '{target}': {e}")
+            stderr.err(f"Failed to open '{target}': {e}\n")
             return 1
 
 
