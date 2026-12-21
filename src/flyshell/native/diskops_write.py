@@ -124,30 +124,35 @@ class Rename(BaseCmd):
     options = "Old name, then new name"
     aliases = []
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         raw_src = args[0].strip("\"'")
         raw_new_name = args[1].strip("\"'")
         if raw_new_name in (".", "..") or "/" in raw_new_name or "\\" in raw_new_name:
-            return (1, "\nCommand Error: Invalid file name.\n")
+            stderr.err("Invalid file name.\n")
+            return 1
         src_path = Path(raw_src).expanduser().resolve()
         if not src_path.exists():
-            return (1, f"\nSystem Error: Target '{raw_src}' not found.\n")
+            stderr.err(f"Target '{raw_src}' not found.\n")
+            return 1
         blocked = guard.validate_flyshell_target(src_path, raw_src)
         if blocked is not None:
-            return blocked
+            code, msg = blocked
+            stderr.err(msg.lstrip("\n"))
+            return code
         new_path = src_path.parent / raw_new_name
         if new_path.exists():
-            return (
-                1,
-                f"\nSystem Error: An item named '{raw_new_name}' already exists in this folder.\n",
+            stderr.err(
+                f"An item named '{raw_new_name}' already exists in this folder.\n"
             )
+            return 1
         if bridge.has_native_support() and hasattr(bridge._native, "rename"):
             code, _ = bridge._native.rename(str(src_path), str(new_path))
         else:
             code, _ = legacy.lgc_rename(src_path, new_path)
         if code != 0:
-            return bridge.translate_error(code, raw_src)
-        return (0, f"\nSUCCESS! Renamed '{src_path.name}' -> '{new_path.name}'\n")
+            return bridge.emit_error(code, raw_src)
+        stdout(f"\nSUCCESS! Renamed '{src_path.name}' -> '{new_path.name}'\n")
+        return 0
 
 
 class Rm(BaseCmd):
