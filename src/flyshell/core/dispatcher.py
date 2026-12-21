@@ -80,7 +80,7 @@ def execute_single(raw_cmd: str) -> int:
                     stdout(header)
             result = command.execute(args)
         except Exception as e:
-            stderr.err(f"Failed during execution of '{cmd_name}'.")
+            stderr.err(f"Failed during execution of '{cmd_name}'")
             stderr(f"Details: {e}\n")
             return 1
         ctx.session_cmd_count += 1
