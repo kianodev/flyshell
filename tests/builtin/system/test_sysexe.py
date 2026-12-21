@@ -1,7 +1,9 @@
 # tests/builtin/system/test_sysexe.py
 
 from flyshell import builtin
+from flyshell.descriptors import stderr, stdout
 
+import io
 import subprocess
 
 
@@ -28,6 +30,31 @@ def test_sysexe_runs_host_command_and_propagates_zero_and_nonzero_returncodes(
     assert builtin.SysExe().execute(["echo", "ok"]) == 0
     assert builtin.SysExe().execute(["git", "status", "--short"]) == 42
     assert seen == [("echo ok", True), ("git status --short", True)]
+
+
+def test_sysexe_routes_captured_stdout_and_stderr_when_non_console(monkeypatch):
+    out_buf = io.StringIO()
+    err_buf = io.StringIO()
+    stdout.bind(out_buf, routing="capture")
+    stderr.bind(err_buf, routing="capture")
+
+    class DummyResult:
+        returncode = 3
+        stdout = "captured out\n"
+        stderr = "captured err\n"
+
+    seen = []
+
+    def fake_run(cmd, shell=False, capture_output=False, text=False):
+        seen.append((cmd, shell, capture_output, text))
+        return DummyResult()
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+
+    assert builtin.SysExe().execute(["fake", "cmd"]) == 3
+    assert seen == [("fake cmd", True, True, True)]
+    assert out_buf.getvalue() == "captured out\n"
+    assert err_buf.getvalue() == "captured err\n"
 
 
 def test_sysexe_keyboard_interrupt_returns_130(monkeypatch):

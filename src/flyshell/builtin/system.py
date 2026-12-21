@@ -1,6 +1,5 @@
 # src/flyshell/builtin/system.py
 
-# TODO: Unfinished sysexe migration to std FDs
 from flyshell import BaseCmd, get_ctx
 from flyshell.descriptors import stderr, stdout
 
@@ -84,7 +83,22 @@ class SysExe(BaseCmd):
             return 1
         try:
             raw_cmd = " ".join(args)
-            result = subprocess.run(raw_cmd, shell=True)
+            use_capture = (
+                stdout.routing != "console"
+                or stdout.descriptor._sink is not None
+                or stderr.routing != "console"
+                or stderr.descriptor._sink is not None
+            )
+            if use_capture:
+                result = subprocess.run(
+                    raw_cmd, shell=True, capture_output=True, text=True
+                )
+                if result.stdout:
+                    stdout.write(result.stdout)
+                if result.stderr:
+                    stderr.write(result.stderr)
+            else:
+                result = subprocess.run(raw_cmd, shell=True)
             return result.returncode
         except KeyboardInterrupt:
             return 130
