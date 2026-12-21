@@ -99,11 +99,12 @@ class MkDir(BaseCmd):
     options = "Directory name"
     aliases = ["md"]
 
-    def execute(self, args: list[str]) -> tuple[int, str]:
+    def execute(self, args: list[str]) -> int:
         use_parents = ("-p" in args) or ("--parents" in args)
         path_tokens = [arg for arg in args if arg not in ("-p", "--parents")]
         if not path_tokens:
-            return (1, "\nCommand Error: Directory name not specified.\n")
+            stderr.err("Directory name not specified.\n")
+            return 1
         raw_target = " ".join(path_tokens).strip("\"'")
         target_path = Path(raw_target).expanduser()
         if bridge.has_native_support() and hasattr(bridge._native, "mkdir"):
@@ -112,12 +113,13 @@ class MkDir(BaseCmd):
             code, _ = legacy.lgc_mkdir(target_path, use_parents)
         if code != 0:
             if code == -1 and not use_parents:
-                return (
-                    1,
-                    "\nSystem Error: Parent directory does not exist. Use '-p' or '--parents' to create parent directories.\n",
+                stderr.err(
+                    "Parent directory does not exist. Use '-p' or '--parents' to create parent directories.\n"
                 )
-            return bridge.translate_error(code, raw_target)
-        return (0, f"\nSUCCESS! Created directory '{raw_target}'\n")
+                return 1
+            return bridge.emit_error(code, raw_target)
+        stdout(f"\nSUCCESS! Created directory '{raw_target}'\n")
+        return 0
 
 
 class Touch(BaseCmd):
