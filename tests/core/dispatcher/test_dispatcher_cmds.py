@@ -29,7 +29,7 @@ def test_execute_single_windows_preserves_backslashes_in_shlex(monkeypatch):
 
         def execute(self, args):
             received.extend(args)
-            return (0, "")
+            return 0
 
     monkeypatch.setattr(get_ctx(), "host_os", "Windows")
     monkeypatch.setitem(core.COMMAND_REGISTRY, "capwin", CaptureCmd())
@@ -67,10 +67,10 @@ def test_execute_single_command_min_args_exception_and_exit_codes(monkeypatch, c
             if args[0] == "crash":
                 raise RuntimeError("cmd boom")
             if args[0] == "exit0":
-                return (-1, "bye")
+                return -1
             if args[0] == "exit1":
-                return (-2, "fatal")
-            return "not-a-tuple"
+                return -2
+            return "not-an-int"
 
     monkeypatch.setitem(core.COMMAND_REGISTRY, "broken", BrokenCmd())
 
@@ -148,7 +148,7 @@ def test_execute_single_int_return_codes_and_no_double_print(monkeypatch, capsys
 
 
 @pytest.mark.parametrize(
-    "bad_return", ["not-a-tuple", True, False, None, 3.14, [0, ""]]
+    "bad_return", ["not-an-int", True, False, None, 3.14, [0, ""], (0, "")]
 )
 def test_execute_single_rejects_invalid_return_types(monkeypatch, capsys, bad_return):
     class BadReturnCmd(BaseCmd):
@@ -207,20 +207,7 @@ def test_execute_single_emits_render_frame_when_stdout_is_tty(monkeypatch):
             stdout(f"body:{args[0]}")
             return 0
 
-    class FramedLegacyCmd(BaseCmd):
-        name = "framed_legacy"
-
-        def header(self, args):
-            return "--- START ---"
-
-        def footer(self, args):
-            return "--- END ---"
-
-        def execute(self, args):
-            return (0, "legacy body")
-
     monkeypatch.setitem(core.COMMAND_REGISTRY, "framed_stream", FramedStreamCmd())
-    monkeypatch.setitem(core.COMMAND_REGISTRY, "framed_legacy", FramedLegacyCmd())
 
     buf, tty_sink = _make_tty_sink()
     stdout.bind(tty_sink)
@@ -229,12 +216,6 @@ def test_execute_single_emits_render_frame_when_stdout_is_tty(monkeypatch):
     assert buf.getvalue() == (
         "=== HEADER (item.txt) ===\n" "body:item.txt\n" "=== FOOTER ===\n"
     )
-
-    buf.seek(0)
-    buf.truncate(0)
-
-    assert core.execute_single("framed_legacy") == 0
-    assert buf.getvalue() == ("--- START ---\n" "legacy body\n" "--- END ---\n")
 
 
 def test_execute_single_suppresses_render_frame_in_capture_mode(monkeypatch):

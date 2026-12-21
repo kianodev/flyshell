@@ -34,16 +34,7 @@ def execute_single(raw_cmd: str) -> int:
         if cmd_name in COMMAND_REGISTRY:
             command = COMMAND_REGISTRY[cmd_name]
             if isinstance(command, ParentCmd):
-                result = command.execute(args)
-                if isinstance(result, int):
-                    return result
-                code, message = result
-                if message:
-                    if code == 0:
-                        stdout(message)
-                    else:
-                        stderr.err(message.lstrip("\n"))
-                return code
+                return command.execute(args)
             command.help()
             return 0
         elif cmd_name in ctx.plugins:
@@ -92,17 +83,6 @@ def execute_single(raw_cmd: str) -> int:
             elif result == -2:
                 sys.exit(1)
             return result
-        elif isinstance(result, tuple):
-            code, message = result
-            if message:
-                stdout(message)
-            if footer is not None:
-                stdout(footer)
-            if code == -1:
-                sys.exit(0)
-            elif code == -2:
-                sys.exit(1)
-            return code
         else:
             stderr.err("Unknown exit code error occurred.\n")
             return 1
