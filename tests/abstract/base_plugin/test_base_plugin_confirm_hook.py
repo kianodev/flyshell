@@ -10,7 +10,7 @@ class DummyPlugin(BasePlugin):
     name = "Dummy Plugin"
     identifier = "dummy"
 
-    def execute(args: list) -> int:
+    def execute(self, args: list) -> int:
         return 0
 
 
