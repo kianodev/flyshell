@@ -55,7 +55,9 @@ class Stdin(BaseDescriptor):
         text = "".join(chunks)
         return text if size < 0 else text[:size]
 
-    def __call__(self, prompt: str = "", *, secret: bool = False) -> str:
+    def __call__(
+        self, prompt: str = "", *, secret: bool = False, gap: bool = True
+    ) -> str:
         self._ensure_open()
         if self._buffer is not None:
             line = self._buffer.readline()
@@ -63,7 +65,7 @@ class Stdin(BaseDescriptor):
                 raise EOFError("EOF when reading from buffered stdin")
             return line.rstrip("\r\n")
         formatter = get_formatter()
-        prefix = formatter.before_emit("stdin", is_tty=self.isatty())
+        prefix = formatter.before_emit("stdin", is_tty=self.isatty()) if gap else ""
         actual_prompt = f"{prefix}{prompt}"
         result = getpass.getpass(actual_prompt) if secret else input(actual_prompt)
         formatter.record_emit("stdin", "\n")

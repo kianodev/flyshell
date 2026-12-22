@@ -55,7 +55,7 @@ def boot() -> None:
             icon = misc.get_season(return_icons=True)
             badge = f" {icon}" if icon else ""
             stdout(f"Flyshell [v{c.VERSION}]{badge} ({folder})>>", end="", flush=True)
-            raw_cmd = stdin()
+            raw_cmd = stdin(gap=False)
             if not raw_cmd.strip():
                 continue
             execute_line(raw_cmd)

@@ -44,8 +44,10 @@ class _StdinProxy:
     def close(self) -> None:
         self.descriptor.close()
 
-    def __call__(self, prompt: str = "", *, secret: bool = False) -> str:
-        return self.descriptor(prompt, secret=secret)
+    def __call__(
+        self, prompt: str = "", *, secret: bool = False, gap: bool = True
+    ) -> str:
+        return self.descriptor(prompt, secret=secret, gap=gap)
 
     def __repr__(self) -> str:
         return f"<DescriptorProxy fd=0 target={self.descriptor!r}>"
