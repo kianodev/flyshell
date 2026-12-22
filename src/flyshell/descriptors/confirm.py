@@ -1,6 +1,7 @@
 # src/flyshell/descriptors/confirm.py
 
 from flyshell.abstract.base_descriptor import BaseDescriptor
+from flyshell.parsing import get_formatter
 
 from collections.abc import Callable
 from typing import TextIO
@@ -81,18 +82,26 @@ class Confirm(BaseDescriptor):
             raise RuntimeError(
                 "Interactive confirmation unavailable on non-TTY stream. Pass '-f' or '--force' to bypass."
             )
+        formatter = get_formatter()
+        prefix = formatter.before_emit("confirm", is_tty=self.isatty())
         formatted = self._format_prompt(prompt, default)
         while True:
             try:
-                raw = self._read_answer(formatted)
+                raw = self._read_answer(f"{prefix}{formatted}")
+                prefix = ""
             except (KeyboardInterrupt, EOFError):
+                formatter.record_emit("confirm", "\n")
                 return False
             answer = raw.strip().lower()
             if answer in ("y", "yes"):
+                formatter.record_emit("confirm", "\n")
                 return True
             if answer in ("n", "no"):
+                formatter.record_emit("confirm", "\n")
                 return False
             if answer == "" and default is not None:
+                formatter.record_emit("confirm", "\n")
                 return default
             if not strict:
+                formatter.record_emit("confirm", "\n")
                 return False

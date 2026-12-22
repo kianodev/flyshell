@@ -1,6 +1,7 @@
 # src/flyshell/descriptors/output.py
 
 from flyshell.abstract.base_descriptor import BaseDescriptor
+from flyshell.parsing import StreamKind, get_formatter
 
 from collections.abc import Iterable
 from typing import Any, Literal, TextIO
@@ -117,7 +118,11 @@ class OutputStream(BaseDescriptor):
         flush: bool = False,
     ) -> None:
         self._ensure_open()
+        formatter = get_formatter()
+        kind: StreamKind = "stderr" if self.name == "stderr" else "stdout"
+        prefix = formatter.before_emit(kind, is_tty=self.isatty())
         text = sep.join(str(v) for v in values) + end
-        self._emit(text)
+        self._emit(prefix + text)
+        formatter.record_emit(kind, text)
         if flush:
             self.flush()

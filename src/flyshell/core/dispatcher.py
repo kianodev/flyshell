@@ -5,6 +5,7 @@ from flyshell import ParentCmd, data, get_ctx, pkgm
 from flyshell.core import parser
 from flyshell.core.registry import COMMAND_REGISTRY
 from flyshell.descriptors import stderr, stdout
+from flyshell.parsing import get_formatter
 
 from datetime import datetime, timezone
 import copy
@@ -156,6 +157,7 @@ def execute_line(raw_cmd: str) -> None:
             if i > 0:
                 stdout("-" * 40)
             last_code = execute_single(cmd_str)
+            get_formatter().end_group()
             skipped_last = False
         else:
             skipped_last = True

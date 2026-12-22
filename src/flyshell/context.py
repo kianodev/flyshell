@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from flyshell.abstract.base_descriptor import BaseDescriptor
     from flyshell.abstract.base_plugin import BasePlugin
     from flyshell.data.cache import StorageBuffer
+    from flyshell.parsing import OutputFormatter
 
 
 def _default_package_root() -> Path:
@@ -47,6 +48,12 @@ def _default_fds() -> dict[int, "BaseDescriptor"]:
     }
 
 
+def _default_formatter() -> "OutputFormatter":
+    from flyshell.parsing import OutputFormatter
+
+    return OutputFormatter()
+
+
 @dataclass
 class FlyCtx:
     host_os: str = field(default_factory=platform.system)
@@ -66,6 +73,7 @@ class FlyCtx:
     initialised_dbs: set[str] = field(default_factory=set)
     db_buffers: dict[str, "StorageBuffer"] = field(default_factory=dict)
     fds: dict[int, "BaseDescriptor"] = field(default_factory=_default_fds)
+    formatter: "OutputFormatter" = field(default_factory=_default_formatter)
     readline: Any = None
 
     def __post_init__(self) -> None:
@@ -110,6 +118,7 @@ class FlyCtx:
             if not desc.closed:
                 desc.close()
         self.fds = _default_fds()
+        self.formatter.reset()
 
 
 _active_ctx: ContextVar[FlyCtx | None] = ContextVar("_active_ctx", default=None)

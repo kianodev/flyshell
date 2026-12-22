@@ -1,6 +1,7 @@
 # src/flyshell/descriptors/stderr.py
 
 from flyshell.descriptors.output import OutputStream
+from flyshell.parsing import get_formatter
 
 from typing import Any, Literal, TextIO
 import sys
@@ -42,9 +43,13 @@ class Stderr(OutputStream):
         level: ErrorLevel | None = None,
     ) -> None:
         self._ensure_open()
+        formatter = get_formatter()
+        prefix = formatter.before_emit("stderr", is_tty=self.isatty())
         raw_text = sep.join(str(v) for v in values)
         formatted = self._format_level(raw_text, level)
-        self._emit(formatted + end)
+        text = formatted + end
+        self._emit(prefix + text)
+        formatter.record_emit("stderr", text)
         if flush:
             self.flush()
 

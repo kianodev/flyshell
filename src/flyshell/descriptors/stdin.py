@@ -1,6 +1,7 @@
 # src/flyshell/descriptors/stdin.py
 
 from flyshell.abstract.base_descriptor import BaseDescriptor
+from flyshell.parsing import get_formatter
 
 from typing import TextIO
 import getpass
@@ -61,6 +62,9 @@ class Stdin(BaseDescriptor):
             if line == "":
                 raise EOFError("EOF when reading from buffered stdin")
             return line.rstrip("\r\n")
-        if secret:
-            return getpass.getpass(prompt)
-        return input(prompt)
+        formatter = get_formatter()
+        prefix = formatter.before_emit("stdin", is_tty=self.isatty())
+        actual_prompt = f"{prefix}{prompt}"
+        result = getpass.getpass(actual_prompt) if secret else input(actual_prompt)
+        formatter.record_emit("stdin", "\n")
+        return result

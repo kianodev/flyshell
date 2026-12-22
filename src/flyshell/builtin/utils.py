@@ -3,6 +3,7 @@
 from flyshell import constants as c
 from flyshell import BaseCmd, data
 from flyshell.descriptors import stderr, stdout
+from flyshell.parsing import reset_formatter
 
 import codecs
 import re
@@ -17,6 +18,7 @@ class Clear(BaseCmd):
 
     def execute(self, args: list[str]) -> int:
         stdout(c.CLEAR_SCREEN, end="")
+        reset_formatter()
         return 0
 
 
