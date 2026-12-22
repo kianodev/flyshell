@@ -1,6 +1,6 @@
 # Full Repository Structure
 
-> Documentation last updated: v1.9.0
+> Documentation last updated: v1.9.1
 
 This document shows the directory structure of the entire Flyshell repository.
 
@@ -115,6 +115,9 @@ flyshell/
 │       │   ├── diskops_guard.py
 │       │   ├── diskops_read.py
 │       │   └── diskops_write.py
+│       ├── parsing/
+│       │   ├── __init__.py
+│       │   └── format.py
 │       ├── pkgm/
 │       │   ├── __init__.py
 │       │   ├── inspection.py

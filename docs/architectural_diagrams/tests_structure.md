@@ -1,6 +1,6 @@
 # Tests Directory Structure
 
-> Documentation last updated: v1.9.0
+> Documentation last updated: v1.9.1
 
 This document shows the directory structure of the test suite directories.
 
