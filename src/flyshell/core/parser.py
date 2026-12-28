@@ -67,10 +67,10 @@ def parse_commands(raw_cmd: str) -> list:
         i += 1
     if in_single_quote or in_double_quote:
         quote_char = "'" if in_single_quote else '"'
-        stderr.err(f"Unclosed {quote_char} quote detected.\n")
+        stderr.err(f"Unclosed {quote_char} quote detected.")
         return []
     if escape:
-        stderr.err("Dangling '\\' escape character at end of command.\n")
+        stderr.err("Dangling '\\' escape character at end of command.")
         return []
     final_cmd = "".join(current).strip()
     if final_cmd:

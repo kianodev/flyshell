@@ -12,14 +12,14 @@ class Cmds(BaseCmd):
     aliases = ["help"]
 
     def header(self, args: list[str]) -> str | None:
-        return "\nAvailable Commands:"
+        return "Available Commands:"
 
     def footer(self, args: list[str]) -> str | None:
         unique_count = len(set(COMMAND_REGISTRY.values()))
         return (
-            f"\nTotal available commands: {unique_count}\n"
+            f"Total available commands: {unique_count}\n"
             "Use '-h' or '--help' after any command to reveal its specific help list.\n"
-            "Flyshell also supports ;, && and || command chaining. Give it a go!\n"
+            "Flyshell also supports ;, && and || command chaining. Give it a go!"
         )
 
     def execute(self, args: list[str]) -> int:
