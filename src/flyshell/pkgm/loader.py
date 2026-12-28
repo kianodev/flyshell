@@ -22,7 +22,7 @@ def scan_plugins(plugin_folder: str | Path | None = None) -> None:
     ctx.plugins.clear()
     if not folder.exists():
         folder.mkdir(parents=True, exist_ok=True)
-        stdout("\nNo plugins found.")
+        stdout("No plugins found.")
         return
     folder_str = str(folder)
     if folder_str not in sys.path:
@@ -77,7 +77,7 @@ def scan_plugins(plugin_folder: str | Path | None = None) -> None:
     first_print = True
     for name, entries in candidates.items():
         if len(entries) > 1:
-            paths = "\n    - ".join(str(path) for _, _, path in entries)
+            paths = "\n - ".join(str(path) for _, _, path in entries)
             stderr.warn(f"Multiple plugins named '{name}' detected: {paths}")
             stderr(
                 "The above plugins will not be loaded. Please rename them to unique names."
@@ -92,14 +92,14 @@ def scan_plugins(plugin_folder: str | Path | None = None) -> None:
             continue
         ctx.plugins[name] = instance
         if first_print:
-            stdout("\nInstalled Plugins:")
+            stdout("Installed Plugins:")
             first_print = False
         stdout(f"✅ - {instance.name} ({name})")
         loaded_count += 1
     if loaded_count > 0:
         stdout(f"\nTotal of {loaded_count} plugin(s) found.")
     else:
-        stdout("\nNo plugins loaded.")
+        stdout("No plugins loaded.")
 
 
 def build_context(
