@@ -44,7 +44,7 @@ def boot() -> None:
     stdout(c.CLEAR_SCREEN, end="")
     icon = misc.get_season(return_icons=True)
     badge = f" {icon}" if icon else ""
-    stdout(f"\nBoot successful, welcome to Flyshell! (Version {c.VERSION}){badge}")
+    stdout(f"Boot successful, welcome to Flyshell! (Version {c.VERSION}){badge}")
     user_info = data.get_auth() or {}
     username = user_info.get("username")
     greeting = random.choice(c.GREETINGS).format(username=username)
@@ -62,5 +62,5 @@ def boot() -> None:
         except KeyboardInterrupt:
             stdout()
         except EOFError:
-            stdout("\n\nFlyshell session closed.\n")
+            stdout("\nFlyshell session closed.")
             sys.exit(0)
