@@ -143,7 +143,7 @@ def check_plugin_api_keys() -> None:
         has_keys_to_report = True
         configured_lookup = {k.lower(): (k, v) for k, v in configured_keys.items()}
         seen_keys = set()
-        stdout(f"\nPlugin: {plugin.name} ({identifier})")
+        stdout(f"Plugin: {plugin.name} ({identifier})")
         for req in required_keys:
             req_lower = req.lower()
             seen_keys.add(req_lower)

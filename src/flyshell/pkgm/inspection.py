@@ -31,7 +31,7 @@ def check_all_plugin_dependencies() -> dict[str, list[str]]:
     plugins = get_ctx().plugins
     if not plugins:
         return {}
-    stdout("Flyshell will now check plugin third-party dependencies.")
+    stdout("\nFlyshell will now check plugin third-party dependencies.")
     plugins_with_deps = False
     all_missing: dict[str, list[str]] = {}
     for identifier, plugin in plugins.items():
