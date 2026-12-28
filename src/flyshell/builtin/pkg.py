@@ -24,7 +24,7 @@ class PkgApi(BaseCmd):
                 val = " ".join(remaining_args[2:])
                 code, output = pkgm.set_plugin_api_key(plugin_name, key_name, val)
                 if code == 0:
-                    stdout(f"\n{output}\n")
+                    stdout(f"{output}")
                 else:
                     stderr.err(output)
                 return code
@@ -36,7 +36,7 @@ class PkgApi(BaseCmd):
                 key_name = remaining_args[1]
                 code, output = pkgm.remove_plugin_api_key(plugin_name, key_name)
                 if code == 0:
-                    stdout(f"\n{output}\n")
+                    stdout(f"{output}")
                 else:
                     stderr.err(output)
                 return code
@@ -47,7 +47,7 @@ class PkgApi(BaseCmd):
                     package_name = remaining_args[0]
                     code, output = pkgm.get_plugin_keys_formatted(package_name)
                 if code == 0:
-                    stdout(f"\n{output}\n")
+                    stdout(f"{output}")
                 else:
                     stderr.err(output)
                 return code
@@ -65,7 +65,7 @@ class PkgPlugins(BaseCmd):
 
     def execute(self, args: list[str]) -> int:
         plugins = get_ctx().plugins
-        stdout("\nInstalled Plugins:")
+        stdout("Installed Plugins:")
         if plugins:
             for name, plugin in plugins.items():
                 p_name = getattr(plugin, "name", name)
@@ -73,7 +73,7 @@ class PkgPlugins(BaseCmd):
                 stdout(f"Plugin '{name}' [{p_name}]: {p_desc}")
         else:
             stdout("No plugins installed.")
-        stdout(f"\nTotal available plugins: {len(plugins)}\n")
+        stdout(f"\nTotal available plugins: {len(plugins)}")
         return 0
 
 

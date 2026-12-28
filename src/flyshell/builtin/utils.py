@@ -34,12 +34,6 @@ class Echo(BaseCmd):
     options = "Message"
     aliases = []
 
-    def header(self, args: list[str]) -> str | None:
-        return ""
-
-    def footer(self, args: list[str]) -> str | None:
-        return ""
-
     def execute(self, args: list[str]) -> int:
         text = " ".join(args)
         try:
@@ -69,21 +63,20 @@ class History(BaseCmd):
             elif sub_arg.isdigit():
                 limit = int(sub_arg)
                 if limit <= 0:
-                    stderr.err(f"Invalid argument '{args[0]}'\n")
+                    stderr.err(f"Invalid argument '{args[0]}'")
                     return 1
             else:
-                stderr.err(f"Invalid argument '{args[0]}'\n")
+                stderr.err(f"Invalid argument '{args[0]}'")
                 return 1
         history_entries = data.get_history(limit)
         if not history_entries:
             stdout("History is empty.")
             return 0
-        stdout("\nCommand History:")
+        stdout("Command History:")
         stdout(f"Showing last {len(history_entries)} entries.\n")
         for i, entry in enumerate(history_entries, start=1):
             cmd = entry.get("command", "")
             time_str = entry.get("timestamp", "")
             date_part, time_part = time_str.rstrip("Z").split("T")
             stdout(f"#{i}: {cmd} [at {date_part} @ {time_part} UTC]")
-        stdout()
         return 0

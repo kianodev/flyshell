@@ -19,16 +19,16 @@ class Cd(BaseCmd):
         target = os.path.expanduser(" ".join(args)) if args else os.path.expanduser("~")
         try:
             os.chdir(target)
-            stdout(f"\nSwitched directory to '{os.getcwd()}'\n")
+            stdout(f"Switched directory to '{os.getcwd()}'")
             return 0
         except FileNotFoundError:
-            stderr.err(f"Directory '{target}' not found.\n")
+            stderr.err(f"Directory '{target}' not found.")
             return 1
         except PermissionError:
-            stderr.err(f"Permission denied. Cannot access '{target}'\n")
+            stderr.err(f"Permission denied. Cannot access '{target}'")
             return 1
         except OSError as e:
-            stderr.err(f"Invalid path syntax '{target}' ({e.strerror})\n")
+            stderr.err(f"Invalid path syntax '{target}' ({e.strerror})")
             return 1
 
 
@@ -47,7 +47,7 @@ class OpenFile(BaseCmd):
         is_url = target.startswith(("http://", "https://"))
         is_bin = shutil.which(target) is not None
         if not (is_path or is_url or is_bin):
-            stderr.err(f"File or application '{target}' could not be found.\n")
+            stderr.err(f"File or application '{target}' could not be found.")
             return 1
         try:
             host_os = get_ctx().host_os
@@ -57,10 +57,10 @@ class OpenFile(BaseCmd):
                 subprocess.Popen(["open", target], stderr=subprocess.DEVNULL)
             else:
                 subprocess.Popen(["xdg-open", target], stderr=subprocess.DEVNULL)
-            stdout(f"\nSUCCESS! Launched '{target}' application or file.\n")
+            stdout(f"SUCCESS! Launched '{target}' application or file.")
             return 0
         except Exception as e:
-            stderr.err(f"Failed to open '{target}': {e}\n")
+            stderr.err(f"Failed to open '{target}': {e}")
             return 1
 
 
@@ -71,15 +71,9 @@ class SysExe(BaseCmd):
     options = "Any host command"
     aliases = []
 
-    def header(self, args: list[str]) -> str | None:
-        return ""
-
-    def footer(self, args: list[str]) -> str | None:
-        return ""
-
     def execute(self, args: list[str]) -> int:
         if not args:
-            stderr.err("'sys' requires at least 1 parameter(s).\n")
+            stderr.err("'sys' requires at least 1 parameter(s).")
             return 1
         try:
             raw_cmd = " ".join(args)
@@ -103,10 +97,13 @@ class SysExe(BaseCmd):
                     if result.stderr:
                         stderr.write(result.stderr)
             else:
+                if stdout.isatty():
+                    stdout.write("\n")
+                    stdout.flush()
                 result = subprocess.run(raw_cmd, shell=True)
             return result.returncode
         except KeyboardInterrupt:
             return 130
         except Exception as e:
-            stderr.err(f"Failed to run host command ({e})\n")
+            stderr.err(f"Failed to run host command ({e})")
             return 1
