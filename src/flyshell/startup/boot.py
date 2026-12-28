@@ -12,7 +12,7 @@ def launch() -> None:
     if accounts.login_flow():
         core.boot()
     else:
-        stdout("\nShutting down...\n")
+        stdout("Shutting down...")
 
 
 def shutdown() -> None:
