@@ -37,7 +37,7 @@ class BaseCmd:
 
     def help(self, prefix: str = "") -> None:
         full_name = f"{prefix} {self.name}".strip() if prefix else self.name
-        stdout(f"\nCommand: {full_name}")
+        stdout(f"Command: {full_name}")
         if prefix:
             stdout(f"Parent: Part of the '{prefix}' family of commands")
         if self.aliases:
@@ -46,4 +46,3 @@ class BaseCmd:
         stdout(f"Required Arguments: {self.min_args}")
         if self.options:
             stdout(f"Accepted Arguments: {self.options}")
-        stdout()

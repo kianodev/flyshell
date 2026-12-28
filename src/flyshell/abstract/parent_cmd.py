@@ -22,7 +22,7 @@ class ParentCmd(BaseCmd):
         return []
 
     def help(self) -> None:
-        stdout(f"\nCommand Family: {self.name}")
+        stdout(f"Command Family: {self.name}")
         stdout(f"Description: {self.description}")
         stdout(f"\nSubcommands of '{self.name}':")
         seen = set()
@@ -37,9 +37,7 @@ class ParentCmd(BaseCmd):
             )
             opt = f" [args: {sub.options}]" if sub.options else ""
             stdout(f"{label} - {sub.description}{opt}")
-        stdout(
-            f"\nFor subcommand assistance use '{self.name} <subcmd> -h' or '--help'\n"
-        )
+        stdout(f"\nFor subcommand assistance use '{self.name} <subcmd> -h' or '--help'")
 
     def execute(self, args: list[str]) -> int:
         if not args or args[0] in ("-h", "--help"):
@@ -50,7 +48,7 @@ class ParentCmd(BaseCmd):
         if sub_name not in self._sub_registry:
             stderr.err(
                 f"Unknown subcommand '{sub_name}' for '{self.name}'. "
-                f"Use '{self.name} -h' or '--help' to see all valid subcommands.\n"
+                f"Use '{self.name} -h' or '--help' to see all valid subcommands."
             )
             return 1
         target = self._sub_registry[sub_name]
@@ -60,7 +58,7 @@ class ParentCmd(BaseCmd):
         if len(sub_args) < target.min_args:
             err_msg = f"'{self.name} {target.name}' requires at least {target.min_args} argument(s)."
             if target.options:
-                err_msg += f" Accepted arguments: {target.options}.\n"
+                err_msg += f"\nAccepted arguments: {target.options}."
             stderr.err(err_msg)
             return 1
         header, footer = target.render_frame(sub_args, is_tty=stdout.isatty())
