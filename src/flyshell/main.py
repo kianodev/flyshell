@@ -5,8 +5,8 @@ import sys
 
 
 def _fallback_criterr(msg: str) -> None:
-    prefix = "\n❌ CRITICAL ERROR: " if sys.stderr.isatty() else ""
-    sys.stderr.write(f"{prefix}{msg}\n")
+    prefix = "❌ CRITICAL ERROR: " if sys.stderr.isatty() else ""
+    sys.stderr.write(f"{prefix}{msg}")
     sys.stderr.flush()
 
 
@@ -27,7 +27,7 @@ def main() -> None:
         stdin = _stdin
     except Exception as e:
         _fallback_criterr("Flyshell lacks the required modules to start.")
-        sys.stderr.write(f"Details: {e}\n")
+        sys.stderr.write(f"Details: {e}")
         sys.stderr.flush()
         sys.exit(1)
 
@@ -41,12 +41,12 @@ def main() -> None:
     except SystemExit:
         raise
     except KeyboardInterrupt:
-        stdout("\n\nFlyshell session terminated, shutting down...\n")
+        stdout("\nFlyshell session terminated, shutting down...")
         sys.exit(0)
     except Exception as e:
         stderr.criterr("An unexpected error occurred.")
         stderr(f"Error details: {e}")
-        stderr("We don't really know what happened there. Sorry about that.\n")
+        stderr("We don't really know what happened there. Sorry about that.")
         stdout("Print traceback message? Default is N.")
         choice = stdin("[y/n]?: ")
         if choice.lower() == "y":
@@ -54,7 +54,7 @@ def main() -> None:
 
             raw = traceback.extract_tb(e.__traceback__)
             last_frame = raw[-1]
-            stderr("\nTraceback details:")
+            stderr("Traceback details:")
             stderr(f"File: '{last_frame[0]}'")
             stderr(f"Line: {last_frame[1]}")
             stderr(f"Exception message: '{e}'")

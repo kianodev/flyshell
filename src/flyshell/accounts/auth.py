@@ -86,10 +86,10 @@ def login_flow(is_lock: bool = False) -> bool:
     stored_hash = auth_info.get("hash")
     stored_salt = auth_info.get("salt")
     if is_lock:
-        stdin("\nFlyshell is locked. To unlock, press ENTER.")
-        stdout(f"\nWelcome back, {stored_user}!")
+        stdin("Flyshell is locked. To unlock, press ENTER.")
+        stdout(f"Welcome back, {stored_user}!")
     else:
-        stdout(f"\nWelcome, {stored_user}!")
+        stdout(f"Welcome, {stored_user}!")
     i = 5
     while i > 0:
         entered_pwd = stdin("Enter Password: ", secret=True)
