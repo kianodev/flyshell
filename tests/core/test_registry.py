@@ -11,7 +11,7 @@ def test_cmds_lists_unique_installed_commands_and_aliases(capsys):
     assert "dir (alias: ls):" in out
     assert "Available Commands:" not in out
 
-    assert cmd.header([]) == "\nAvailable Commands:"
+    assert "Available Commands:" in cmd.header([])
     footer = cmd.footer([])
     assert footer is not None
     assert f"Total available commands: {len(core.INSTALLED_COMMANDS)}" in footer

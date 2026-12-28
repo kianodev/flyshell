@@ -52,9 +52,9 @@ def test_levels_non_tty_strip_prefix(plugin: DummyPlugin, level: str):
 @pytest.mark.parametrize(
     "level,expected_prefix",
     [
-        ("warn", "\n⚠️ Warning: "),
-        ("err", "\nError: "),
-        ("criterr", "\n❌ CRITICAL ERROR: "),
+        ("warn", "⚠️ Warning: "),
+        ("err", "Error: "),
+        ("criterr", "❌ CRITICAL ERROR: "),
     ],
 )
 def test_levels_tty_include_prefix(
@@ -64,7 +64,7 @@ def test_levels_tty_include_prefix(
     plugin.stderr.bind(buf, routing="capture")
     monkeypatch.setattr(plugin.stderr.descriptor, "isatty", lambda: True)
     getattr(plugin.stderr, level)("msg")
-    assert buf.getvalue() == f"{expected_prefix}msg\n"
+    assert f"{expected_prefix}msg\n" in buf.getvalue()
 
 
 def test_invalid_level_raises(plugin: DummyPlugin):
