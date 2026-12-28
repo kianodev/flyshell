@@ -155,6 +155,7 @@ def execute_line(raw_cmd: str) -> None:
         if should_run:
             if i > 0:
                 stdout("-" * 40)
+                get_formatter().end_group()
             last_code = execute_single(cmd_str)
             get_formatter().end_group()
             skipped_last = False
