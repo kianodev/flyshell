@@ -29,14 +29,14 @@ def verify_password(stored_hash: str, stored_salt: str, password: str) -> bool:
 
 
 def setup_acc() -> bool:
-    stdout("\nWelcome to Flyshell, New User!")
+    stdout("Welcome to Flyshell, New User!")
     stdout("Please follow the prompts to create your Flyshell profile.")
     while True:
         username = stdin("Create Username: ").strip()
         if not username:
-            stderr.err("Username cannot be empty.\n")
+            stderr.err("Username cannot be empty.")
         else:
-            stdout(f"\nUsername set as '{username}'\n")
+            stdout(f"Username set as '{username}'")
             break
     i = 5
     stdout("Your password MUST:")
@@ -44,7 +44,7 @@ def setup_acc() -> bool:
     stdout("- Contain 1 or more upper case letters")
     stdout("- Contain 1 or more lower case letters")
     stdout("- Contain 1 or more numbers")
-    stdout("- Contain 1 or more special characters\n")
+    stdout("- Contain 1 or more special characters")
     while i > 0:
         password = stdin("Create Password: ", secret=True)
         confirm = stdin("Confirm Password: ", secret=True)
@@ -52,9 +52,9 @@ def setup_acc() -> bool:
             stderr.err("Passwords do not match.")
             i -= 1
             if i == 0:
-                stderr.err("Too many attempts.\n")
+                stderr.err("Too many attempts.")
                 return False
-            stdout(f"You have {i} attempts remaining.\n")
+            stdout(f"You have {i} attempts remaining.")
             continue
         has_upper = any(char.isupper() for char in password)
         has_lower = any(char.islower() for char in password)
@@ -63,16 +63,16 @@ def setup_acc() -> bool:
         if len(password) >= 10 and has_upper and has_lower and has_digit and has_speci:
             break
         else:
-            stderr.err("Password does not meet required conditions.\n")
+            stderr.err("Password does not meet required conditions.")
             i -= 1
             if i == 0:
-                stderr.err("Too many attempts.\n")
+                stderr.err("Too many attempts.")
                 return False
-            stdout(f"You have {i} attempts remaining.\n")
+            stdout(f"You have {i} attempts remaining.")
             continue
     pwd_hash, salt = hash_password(password)
     data.set_auth(username, pwd_hash, salt)
-    stdout("\nSUCCESS: Account created successfully!")
+    stdout("SUCCESS: Account created successfully!")
     return True
 
 
@@ -102,7 +102,7 @@ def login_flow(is_lock: bool = False) -> bool:
         if i == 0:
             stderr.err("Too many attempts.")
             return False
-        stdout(f"You have {i} attempts remaining.\n")
+        stdout(f"You have {i} attempts remaining.")
     return False
 
 
