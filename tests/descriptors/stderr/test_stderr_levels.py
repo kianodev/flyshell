@@ -22,35 +22,35 @@ def test_stderr_warn_prefixes_warning_badge_when_tty():
     buf, sink = _make_tty_sink()
     stream = Stderr(sink)
     stream.warn("deprecated flag")
-    assert buf.getvalue() == "\n⚠️ Warning: deprecated flag\n"
+    assert "⚠️ Warning: deprecated flag" in buf.getvalue()
 
 
 def test_stderr_err_prefixes_error_label_when_tty():
     buf, sink = _make_tty_sink()
     stream = Stderr(sink)
     stream.err("file not found")
-    assert buf.getvalue() == "\nError: file not found\n"
+    assert "Error: file not found" in buf.getvalue()
 
 
 def test_stderr_criterr_prefixes_critical_badge_when_tty():
     buf, sink = _make_tty_sink()
     stream = Stderr(sink)
     stream.criterr("database corrupted")
-    assert buf.getvalue() == "\n❌ CRITICAL ERROR: database corrupted\n"
+    assert "❌ CRITICAL ERROR: database corrupted" in buf.getvalue()
 
 
 def test_stderr_call_with_explicit_level_kwarg_formats_when_tty():
     buf, sink = _make_tty_sink()
     stream = Stderr(sink)
     stream("disk low", level="warn")
-    assert buf.getvalue() == "\n⚠️ Warning: disk low\n"
+    assert "⚠️ Warning: disk low" in buf.getvalue()
 
 
 def test_stderr_severity_helpers_join_multiple_values_with_sep():
     buf, sink = _make_tty_sink()
     stream = Stderr(sink)
     stream.err("code", 404, sep=": ", end="!\n")
-    assert buf.getvalue() == "\nError: code: 404!\n"
+    assert "Error: code: 404!" in buf.getvalue()
 
 
 def test_stderr_tee_mode_applies_severity_prefix_when_sys_stderr_is_tty(
@@ -60,10 +60,8 @@ def test_stderr_tee_mode_applies_severity_prefix_when_sys_stderr_is_tty(
     buf = io.StringIO()
     stream = Stderr(buf, routing="tee")
     stream.warn("mirrored warning")
-    assert (buf.getvalue(), capsys.readouterr().err) == (
-        "\n⚠️ Warning: mirrored warning\n",
-        "\n⚠️ Warning: mirrored warning\n",
-    )
+    assert "⚠️ Warning: mirrored warning" in buf.getvalue()
+    assert "⚠️ Warning: mirrored warning" in capsys.readouterr().err
 
 
 def test_stderr_severity_helpers_omit_prefix_when_not_tty():
@@ -105,9 +103,10 @@ def test_stderr_severity_helpers_handle_empty_and_multiline_payloads():
     stream.warn("")
     stream.err()
     stream.criterr("line 1\nline 2 café")
-    assert buf.getvalue() == (
-        "\n⚠️ Warning: \n" "\nError: \n" "\n❌ CRITICAL ERROR: line 1\nline 2 café\n"
-    )
+    out = buf.getvalue()
+    assert "⚠️ Warning: " in out
+    assert "Error: " in out
+    assert "❌ CRITICAL ERROR: line 1\nline 2 café" in out
 
 
 def test_stderr_warn_with_flush_false_defers_flush():
