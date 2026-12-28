@@ -25,7 +25,7 @@ def execute_single(raw_cmd: str) -> int:
         cmd = shlex.split(raw_cmd, posix=posix_mode)
     except ValueError as e:
         stderr.err("Invalid syntax.")
-        stderr(f"Details: {e}\n")
+        stderr(f"Details: {e}")
         return 1
     if not cmd:
         return 0
@@ -42,23 +42,22 @@ def execute_single(raw_cmd: str) -> int:
             plugin = ctx.plugins[cmd_name]
             if hasattr(plugin, "help"):
                 plugin.help()
-                stdout()
                 return 0
             else:
-                stderr.err(f"Plugin '{cmd_name}' does not provide help details.\n")
+                stderr.err(f"Plugin '{cmd_name}' does not provide help details.")
                 return 1
     if "-d" in args or "--docs" in args:
         if cmd_name in ctx.plugins:
             plugin = ctx.plugins[cmd_name]
             if hasattr(plugin, "show_docs") and plugin.show_docs():
                 return 0
-            stderr.err(f"Plugin '{cmd_name}' has not provided documentation.\n")
+            stderr.err(f"Plugin '{cmd_name}' has not provided documentation.")
             return 1
     if cmd_name in COMMAND_REGISTRY:
         command = COMMAND_REGISTRY[cmd_name]
         if len(args) < command.min_args:
             stderr.err(
-                f"'{cmd_name}' requires at least {command.min_args} parameter(s).\n"
+                f"'{cmd_name}' requires at least {command.min_args} parameter(s)."
             )
             return 1
         if cmd[0] != "history":
@@ -73,7 +72,7 @@ def execute_single(raw_cmd: str) -> int:
             result = command.execute(args)
         except Exception as e:
             stderr.err(f"Failed during execution of '{cmd_name}'")
-            stderr(f"Details: {e}\n")
+            stderr(f"Details: {e}")
             return 1
         ctx.session_cmd_count += 1
         if isinstance(result, int) and not isinstance(result, bool):
@@ -85,7 +84,7 @@ def execute_single(raw_cmd: str) -> int:
                 sys.exit(1)
             return result
         else:
-            stderr.err("Unknown exit code error occurred.\n")
+            stderr.err("Unknown exit code error occurred.")
             return 1
     elif cmd_name in ctx.plugins:
         log(raw_cmd)
@@ -99,14 +98,14 @@ def execute_single(raw_cmd: str) -> int:
             stderr.err(
                 f"Cannot execute '{cmd_name}'. Missing required API key(s): {', '.join(missing)}"
             )
-            stderr(f"Define them in {env_path} and retry.\n")
+            stderr(f"Define them in {env_path} and retry.")
             return 1
         _, missing_deps = pkgm.verify_plugin_dependencies(plugin)
         if missing_deps:
             stderr.err(
                 f"Cannot execute '{cmd_name}'. Missing dependency/dependencies: {', '.join(missing_deps)}"
             )
-            stderr(f"Please run 'sys pip install {' '.join(missing_deps)}'\n")
+            stderr(f"Please run 'sys pip install {' '.join(missing_deps)}'")
             return 1
         storage_before = copy.deepcopy(getattr(plugin, "storage", {}))
         try:
@@ -114,12 +113,12 @@ def execute_single(raw_cmd: str) -> int:
             ctx.session_cmd_count += 1
             return result if isinstance(result, int) else 0
         except NotImplementedError:
-            stderr.err(f"'{cmd_name}' has not implemented the execute method.\n")
+            stderr.err(f"'{cmd_name}' has not implemented the execute method.")
             return 1
         except Exception as e:
             stderr.err(f"'{cmd_name}' crashed unexpectedly.")
             stderr(f"Details: {e}")
-            stderr("Returning to main Flyshell interface...\n")
+            stderr("Returning to main Flyshell interface...")
             return 1
         finally:
             if (
@@ -128,7 +127,7 @@ def execute_single(raw_cmd: str) -> int:
             ):
                 plugin.save_storage()
     else:
-        stderr.err(f"'{cmd_name}' is not a recognised command. Use 'cmds' for help.\n")
+        stderr.err(f"'{cmd_name}' is not a recognised command. Use 'cmds' for help.")
         return 1
 
 
