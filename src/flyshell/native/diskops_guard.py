@@ -15,7 +15,7 @@ def validate_flyshell_target(
             stderr.err(
                 "Flyshell has blocked this action.\n"
                 f"{label} '{raw_target}' contains or belongs to Flyshell system files.\n"
-                "If you wish to delete Flyshell, use the host.\n"
+                "If you wish to delete Flyshell, use the host."
             )
             return 1
     return None
@@ -25,7 +25,7 @@ def validate_delete_target(target_path: Path, raw_target: str) -> int | None:
     if target_path == target_path.parent or str(target_path) == target_path.anchor:
         stderr.err(
             "Flyshell has blocked this action.\n"
-            "You cannot delete the root filesystem directory.\n"
+            "You cannot delete the root filesystem directory."
         )
         return 1
     critical_system_dirs = [
@@ -53,13 +53,13 @@ def validate_delete_target(target_path: Path, raw_target: str) -> int | None:
     if target_path in critical_system_dirs:
         stderr.err(
             "Flyshell has blocked this action.\n"
-            f"Target '{raw_target}' is a protected operating system directory.\n"
+            f"Target '{raw_target}' is a protected operating system directory."
         )
         return 1
     if target_path == Path(os.getcwd()).resolve():
         stderr.err(
             "Cannot remove current working directory.\n"
-            "Switch to a different directory using 'cd' first.\n"
+            "Switch to a different directory using 'cd' first."
         )
         return 1
     return validate_flyshell_target(target_path, raw_target)
