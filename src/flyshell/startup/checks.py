@@ -261,11 +261,11 @@ def check_optional_features() -> None:
         )
     if native.has_native_support():
         stdout(
-            "\n✅ C Extensions Available - Native C binaries are present and will be used where applicable.\n"
+            "\n✅ C Extensions Available - Native C binaries are present and will be used where applicable."
         )
     else:
         stderr.warn(
-            "C Extensions Unavailable - Flyshell will revert to legacy Python objects where applicable.\n"
+            "C Extensions Unavailable - Flyshell will revert to legacy Python objects where applicable."
         )
 
 

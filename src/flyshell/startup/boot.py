@@ -5,7 +5,7 @@ from flyshell.descriptors import stdout
 
 
 def launch() -> None:
-    stdout("Flyshell will now boot.")
+    stdout("\nFlyshell will now boot.")
     pkgm.scan_plugins()
     pkgm.check_plugin_api_keys()
     pkgm.check_all_plugin_dependencies()
