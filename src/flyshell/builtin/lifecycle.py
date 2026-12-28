@@ -21,17 +21,17 @@ class Kill(BaseCmd):
         force = any(arg in ("-f", "--force") for arg in args)
         invalid = [arg for arg in args if arg not in ("-f", "--force")]
         if invalid:
-            stderr.err(f"Unknown argument '{invalid[0]}'\n")
+            stderr.err(f"Unknown argument '{invalid[0]}'")
             return 1
         try:
-            confirmed = confirm("\nAre you sure", default=False, force=force)
+            confirmed = confirm("Are you sure", default=False, force=force)
         except RuntimeError as e:
             stderr.err(str(e))
             return 1
         if confirmed:
-            stdout("\nShutting down...\n")
+            stdout("Shutting down...")
             return -1
-        stdout("\nAction cancelled.\n")
+        stdout("Action cancelled.")
         return 1
 
 
@@ -43,7 +43,7 @@ class Reboot(BaseCmd):
     aliases = ["restart"]
 
     def execute(self, args: list[str]) -> int:
-        stdout("\nRestarting Flyshell...\n")
+        stdout("Restarting Flyshell...")
         is_direct_script = (
             sys.argv[0].lower().endswith(".exe")
             or os.path.basename(sys.argv[0]) == "flyshell"
@@ -75,15 +75,15 @@ class Sleep(BaseCmd):
 
     def execute(self, args: list[str]) -> int:
         if not args or not args[0].replace(".", "", 1).isdigit():
-            stderr.err(f"Invalid argument '{args[0] if args else ''}'\n")
+            stderr.err(f"Invalid argument '{args[0] if args else ''}'")
             return 1
         secs = float(args[0])
         try:
-            stdout(f"\nPausing Flyshell for {secs} second(s).")
-            stdout("Press Ctrl+C to cancel.\n")
+            stdout(f"Pausing Flyshell for {secs} second(s).")
+            stdout("Press Ctrl+C to cancel.")
             time.sleep(secs)
-            stdout("\nReturning...\n")
+            stdout("Returning...")
             return 0
         except KeyboardInterrupt:
-            stderr.err("Sleep cancelled.\n")
+            stderr.err("Sleep cancelled.")
             return 1

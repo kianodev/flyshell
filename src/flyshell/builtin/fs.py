@@ -17,13 +17,13 @@ class FsInfo(BaseCmd):
 
     def execute(self, args: list[str]) -> int:
         ctx = get_ctx()
-        stdout("\nFlyshell System Information:")
+        stdout("Flyshell System Information:")
         stdout("System Name: Flyshell")
         stdout(f"System Version: {c.VERSION}")
         stdout(f"System Build: {c.BUILD}")
         stdout(f"Host Operating System: '{ctx.host_os}'")
         stdout(f"Installed Plugin Count: {len(ctx.plugins)}")
-        stdout("Original Release Date: 8th August 2026\n")
+        stdout("Original Release Date: 8th August 2026")
         return 0
 
 
@@ -35,7 +35,7 @@ class FsLicence(BaseCmd):
     aliases = ["license"]
 
     def execute(self, args: list[str]) -> int:
-        stdout("\nFlyshell Licensing Information:")
+        stdout("Flyshell Licensing Information:")
         stdout("Flyshell is licensed under the MIT Licence\n")
         stdout("Copyright (c) 2026 kianodev\n")
         stdout(
@@ -45,7 +45,7 @@ class FsLicence(BaseCmd):
             "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n"
         )
         stdout(
-            "THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n"
+            "THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
         )
         return 0
 
@@ -60,10 +60,10 @@ class FsSeason(BaseCmd):
     def execute(self, args: list[str]) -> int:
         season = misc.get_season(return_icons=False)
         if not season:
-            stdout("\nNo seasonal modes are active at present.\n")
+            stdout("No seasonal modes are active at present.")
             return 0
         icon = misc.get_season(return_icons=True)
-        stdout(f"\nCurrent seasonal mode: {season} {icon}\n")
+        stdout(f"Current seasonal mode: {season} {icon}")
         return 0
 
 
@@ -85,7 +85,7 @@ class FsStatus(BaseCmd):
         cmd_history = data.get_history()
         total_history_count = len(cmd_history) if isinstance(cmd_history, list) else 0
         storage_size_str = data.get_storage_size()
-        stdout("\nFlyshell System Status:")
+        stdout("Flyshell System Status:")
         stdout(f"User: '{current_user}'")
         stdout(f"Session Uptime: {uptime_str}")
         stdout(f"Commands (Session): {ctx.session_cmd_count}")
@@ -93,7 +93,7 @@ class FsStatus(BaseCmd):
         stdout(f"Working Directory: '{os.getcwd()}'")
         stdout(f"Storage File Size: {storage_size_str}")
         stdout(f"Python Environment: v{sys.version.split()[0]}")
-        stdout(f"\nFlyshell Version {c.VERSION} (Build {c.BUILD})\n")
+        stdout(f"\nFlyshell Version {c.VERSION} (Build {c.BUILD})")
         return 0
 
 
@@ -105,10 +105,10 @@ class FsVersion(BaseCmd):
     aliases = []
 
     def execute(self, args: list[str]) -> int:
-        stdout(f"\nYou are on Flyshell Version {c.VERSION}")
+        stdout(f"You are on Flyshell Version {c.VERSION}")
         stdout(f"Increment Identifier: {c.VERFULL}")
         stdout(f"Build: {c.BUILD}")
-        stdout(f"\nFull Version Name: {c.VERFULL}-b{c.BUILD}\n")
+        stdout(f"\nFull Version Name: {c.VERFULL}-b{c.BUILD}")
         return 0
 
 

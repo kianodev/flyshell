@@ -19,11 +19,11 @@ class DbClear(BaseCmd):
             return 1
         summary = data.get_cache_summary()
         if summary["total"] == 0:
-            stdout("\nNo pending database changes to clear.\n")
+            stdout("No pending database changes to clear.")
             return 0
         try:
             confirmed = confirm(
-                f"\nAre you sure you want to discard {summary['total']} uncommitted database change(s)",
+                f"Are you sure you want to discard {summary['total']} uncommitted database change(s)",
                 default=False,
                 force=force,
             )
@@ -31,18 +31,18 @@ class DbClear(BaseCmd):
             stderr.err(str(e))
             return 1
         if not confirmed:
-            stdout("\nAction cancelled.\n")
+            stdout("Action cancelled.")
             return 1
         discarded = data.clear_cache()
         for plugin in get_ctx().plugins.values():
             if hasattr(plugin, "load_storage"):
                 plugin.load_storage()
-        stdout("\nSUCCESS! Discarded uncommitted database changes:")
+        stdout("SUCCESS! Discarded uncommitted database changes:")
         stdout(f"- History operations: {discarded['history']}")
         stdout(f"- Config operations: {discarded['config']}")
         stdout(f"- Plugin operations: {discarded['plugins']}")
         stdout(f"- Auth operations: {discarded['auth']}")
-        stdout(f"\nTotal changes discarded: {discarded['total']}\n")
+        stdout(f"\nTotal changes discarded: {discarded['total']}")
         return 0
 
 
@@ -55,7 +55,7 @@ class DbDel(BaseCmd):
 
     def execute(self, args: list[str]) -> int:
         if len(args) < 1:
-            stderr.err("'db del' requires a target.\n")
+            stderr.err("'db del' requires a target.")
             return 1
         target = args[0].lower()
         plugins = get_ctx().plugins
@@ -63,7 +63,7 @@ class DbDel(BaseCmd):
             case "history":
                 try:
                     confirmed = confirm(
-                        "\nAre you sure you want to clear all command history",
+                        "Are you sure you want to clear all command history",
                         default=False,
                     )
                 except RuntimeError as e:
@@ -72,18 +72,18 @@ class DbDel(BaseCmd):
                 if confirmed:
                     data.clear_history()
                     data.dump_cache()
-                    stdout("\nCommand history purged successfully.\n")
+                    stdout("Command history purged successfully.")
                     return 0
-                stdout("\nAction cancelled.\n")
+                stdout("Action cancelled.")
                 return 1
             case "plugin":
                 if len(args) < 2:
-                    stderr.err("Please specify a plugin name to purge.\n")
+                    stderr.err("Please specify a plugin name to purge.")
                     return 1
                 plugin_name = args[1]
                 try:
                     confirmed = confirm(
-                        f"\nAre you sure you want to purge all data for plugin '{plugin_name}'",
+                        f"Are you sure you want to purge all data for plugin '{plugin_name}'",
                         default=False,
                     )
                 except RuntimeError as e:
@@ -97,17 +97,17 @@ class DbDel(BaseCmd):
                         ):
                             plugins[plugin_name].load_storage()
                         stdout(
-                            f"\nPlugin '{plugin_name}' and its storage purged successfully.\n"
+                            f"Plugin '{plugin_name}' and its storage purged successfully."
                         )
                         return 0
                     stderr.err(f"No data found for plugin '{plugin_name}'")
                     return 1
-                stdout("\nAction cancelled.\n")
+                stdout("Action cancelled.")
                 return 1
             case "all":
                 try:
                     confirmed = confirm(
-                        "\n⚠️ WARNING: This will wipe history, configurations, and plugin data. Proceed",
+                        "⚠️ WARNING: This will wipe history, configurations, and plugin data. Proceed",
                         default=False,
                     )
                 except RuntimeError as e:
@@ -120,9 +120,9 @@ class DbDel(BaseCmd):
                     for plugin in plugins.values():
                         if hasattr(plugin, "load_storage"):
                             plugin.load_storage()
-                    stdout("\nAll non-auth system data purged successfully.\n")
+                    stdout("All non-auth system data purged successfully.")
                     return 0
-                stdout("\nAction cancelled.\n")
+                stdout("Action cancelled.")
                 return 1
             case _:
                 stderr.err(f"Unknown target '{target}'")
@@ -139,15 +139,15 @@ class DbDump(BaseCmd):
     def execute(self, args: list[str]) -> int:
         summary = data.get_cache_summary()
         if summary["total"] == 0:
-            stdout("\nNo pending database changes to dump.\n")
+            stdout("No pending database changes to dump.")
             return 0
         flushed = data.dump_cache()
-        stdout("\nSUCCESS! Flushed pending changes to database:")
+        stdout("SUCCESS! Flushed pending changes to database:")
         stdout(f"- History operations: {flushed['history']}")
         stdout(f"- Config operations: {flushed['config']}")
         stdout(f"- Plugin operations: {flushed['plugins']}")
         stdout(f"- Auth operations: {flushed['auth']}")
-        stdout(f"\nTotal changes written: {flushed['total']}\n")
+        stdout(f"\nTotal changes written: {flushed['total']}")
         return 0
 
 
