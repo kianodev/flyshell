@@ -33,11 +33,11 @@ class Cat(BaseCmd):
                     skip_next = True
                     continue
                 else:
-                    stderr.err(f"'{token}' requires a positive integer limit.\n")
+                    stderr.err(f"'{token}' requires a positive integer limit.")
                     return 1
             filtered_args.append(token)
         if not filtered_args:
-            stderr.err("Target file not specified.\n")
+            stderr.err("Target file not specified.")
             return 1
         raw_target = " ".join(filtered_args).strip("\"'")
         target_path = Path(raw_target).expanduser().resolve()
@@ -52,7 +52,7 @@ class Cat(BaseCmd):
         if limit is not None:
             lines = lines[:limit]
         output_lines = [
-            f"\nDisplaying contents of file '{target_path.name}' ({len(lines)}/{total_lines} lines)\n"
+            f"Displaying contents of file '{target_path.name}' ({len(lines)}/{total_lines} lines)"
         ]
         for line_idx, line in enumerate(lines, start=1):
             clean_line = line.rstrip("\r\n")
@@ -60,7 +60,7 @@ class Cat(BaseCmd):
                 output_lines.append(f"{line_idx:4d} | {clean_line}")
             else:
                 output_lines.append(clean_line)
-        output_lines.append(f"\nEnd of '{target_path.name}'\n")
+        output_lines.append(f"End of '{target_path.name}'")
         stdout("\n".join(output_lines))
         return 0
 
@@ -81,13 +81,13 @@ class Dir(BaseCmd):
             code, items = legacy.lgc_dir(target_path)
         if code != 0:
             return bridge.emit_error(code, str(target_path))
-        lines = [f"\nDirectory: '{target_path}'"]
+        lines = [f"Directory: '{target_path}'"]
         for name, is_dir in items:
             if is_dir:
                 lines.append(f"[DIR] {name}/")
             else:
                 lines.append(f"[FILE] {name}")
-        lines.append(f"\nTotal items in directory: {len(items)}\n")
+        lines.append(f"\nTotal items in directory: {len(items)}")
         stdout("\n".join(lines))
         return 0
 
@@ -103,7 +103,7 @@ class MkDir(BaseCmd):
         use_parents = ("-p" in args) or ("--parents" in args)
         path_tokens = [arg for arg in args if arg not in ("-p", "--parents")]
         if not path_tokens:
-            stderr.err("Directory name not specified.\n")
+            stderr.err("Directory name not specified.")
             return 1
         raw_target = " ".join(path_tokens).strip("\"'")
         target_path = Path(raw_target).expanduser()
@@ -114,11 +114,11 @@ class MkDir(BaseCmd):
         if code != 0:
             if code == -1 and not use_parents:
                 stderr.err(
-                    "Parent directory does not exist. Use '-p' or '--parents' to create parent directories.\n"
+                    "Parent directory does not exist. Use '-p' or '--parents' to create parent directories."
                 )
                 return 1
             return bridge.emit_error(code, raw_target)
-        stdout(f"\nSUCCESS! Created directory '{raw_target}'\n")
+        stdout(f"SUCCESS! Created directory '{raw_target}'")
         return 0
 
 
@@ -130,7 +130,7 @@ class Touch(BaseCmd):
 
     def execute(self, args: list[str]) -> int:
         if not args:
-            stderr.err("Target file not specified.\n")
+            stderr.err("Target file not specified.")
             return 1
         raw_target = " ".join(args).strip("\"'")
         target_path = Path(raw_target).expanduser().resolve()
@@ -140,5 +140,5 @@ class Touch(BaseCmd):
             code, _ = legacy.lgc_touch(target_path)
         if code != 0:
             return bridge.emit_error(code, raw_target)
-        stdout(f"\nSUCCESS! File '{raw_target}' touched successfully.\n")
+        stdout(f"SUCCESS! File '{raw_target}' touched successfully.")
         return 0
