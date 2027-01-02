@@ -1,6 +1,6 @@
 # Source Directory Structure
 
-> Documentation last updated: v1.9.1
+> Documentation last updated: v1.9.5
 
 This document shows the directory structure of the `src/` directory.
 
@@ -64,6 +64,7 @@ src/
     │   └── diskops_write.py
     ├── parsing/
     │   ├── __init__.py
+    │   ├── flags.py
     │   └── format.py
     ├── pkgm/
     │   ├── __init__.py
