@@ -52,3 +52,21 @@ class FlagParser:
             self._short_map[clean_short] = clean_name
         self._flags[clean_name] = FlagSpec(name=clean_name, short=clean_short)
         return self
+
+    def parse(self, raw_args: str | list[str]) -> str:
+        tokens = raw_args.split() if isinstance(raw_args, str) else list(raw_args)
+        remaining: list[str] = []
+        after_double_dash = False
+        for token in tokens:
+            if after_double_dash:
+                remaining.append(token)
+                continue
+            if token == "--":
+                after_double_dash = True
+                continue
+            if token.startswith("--") and len(token) > 2:
+                continue
+            if token.startswith("-") and len(token) > 1:
+                continue
+            remaining.append(token)
+        return " ".join(remaining)
