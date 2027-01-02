@@ -53,8 +53,12 @@ class FlagParser:
         self._flags[clean_name] = FlagSpec(name=clean_name, short=clean_short)
         return self
 
-    def parse(self, raw_args: str | list[str]) -> str:
+    def parse(self, raw_args: str | list[str]) -> tuple[list[str], str] | None:
+        from flyshell.descriptors import stderr
+
         tokens = raw_args.split() if isinstance(raw_args, str) else list(raw_args)
+        active_flags: list[str] = []
+        seen: set[str] = set()
         remaining: list[str] = []
         after_double_dash = False
         for token in tokens:
@@ -65,8 +69,27 @@ class FlagParser:
                 after_double_dash = True
                 continue
             if token.startswith("--") and len(token) > 2:
+                flag_name = token[2:].lower()
+                if flag_name not in self._flags:
+                    stderr.err(
+                        f"Flag '--{token}' is not accepted by '{self.command_name}'"
+                    )
+                    return None
+                if flag_name not in seen:
+                    seen.add(flag_name)
+                    active_flags.append(flag_name)
                 continue
             if token.startswith("-") and len(token) > 1:
+                for ch in token[1:].lower():
+                    if ch not in self._short_map:
+                        stderr.err(
+                            f"Flag '-{ch}' is not accepted by '{self.command_name}'"
+                        )
+                        return None
+                    flag_name = self._short_map[ch]
+                    if flag_name not in seen:
+                        seen.add(flag_name)
+                        active_flags.append(flag_name)
                 continue
             remaining.append(token)
-        return " ".join(remaining)
+        return active_flags, " ".join(remaining)
