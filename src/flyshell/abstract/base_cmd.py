@@ -1,6 +1,7 @@
 # src/flyshell/abstract/base_cmd.py
 
 from flyshell.descriptors import stdout
+from flyshell.parsing import FlagParser
 
 
 class BaseCmd:
@@ -16,6 +17,13 @@ class BaseCmd:
             self.aliases = []
         else:
             self.aliases = list(self.aliases)
+        self.flags = FlagParser(self.name or self.__class__.__name__, is_plugin=False)
+
+    def add_flag(self, name: str, short: str | None = None) -> FlagParser:
+        return self.flags.add_flag(name, short=short)
+
+    def parse_flags(self, args: str | list[str]) -> tuple[list[str], str] | None:
+        return self.flags.parse(args)
 
     def header(self, args: list[str]) -> str | None:
         return None

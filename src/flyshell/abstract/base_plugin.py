@@ -2,6 +2,7 @@
 
 from flyshell import data
 from flyshell.descriptors import confirm, stderr, stdin, stdout
+from flyshell.parsing import FlagParser
 
 from pathlib import Path
 from typing import Any
@@ -26,7 +27,14 @@ class BasePlugin:
         self.storage = context.get("storage", {})
         self.api_keys_data = context.get("api_keys", {})
         self.env_file_path = context.get("env_path", None)
+        self.flags = FlagParser(self.name or self.__class__.__name__, is_plugin=False)
         self.on_load()
+
+    def add_flag(self, name: str, short: str | None = None) -> FlagParser:
+        return self.flags.add_flag(name, short=short)
+
+    def parse_flags(self, args: str | list[str]) -> tuple[list[str], str] | None:
+        return self.flags.parse(args)
 
     def get_api_key(self, key_name: str, default: Any = None) -> Any:
         if key_name in self.api_keys_data:
