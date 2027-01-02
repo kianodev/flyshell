@@ -41,11 +41,11 @@ class FlagParser:
                 raise ValueError(
                     f"Short flag '-{short}' must be an alphabetic character"
                 )
-            if clean_name in self._reserved:
+            if clean_short in self._reserved:
                 raise ValueError(
                     f"Short flag '-{clean_short}' is reserved and cannot be used"
                 )
-            if clean_name in self._flags:
+            if clean_short in self._short_map:
                 raise ValueError(
                     f"Short flag '-{clean_short} is already registered for {self.command_name}"
                 )
@@ -72,7 +72,7 @@ class FlagParser:
                 flag_name = token[2:].lower()
                 if flag_name not in self._flags:
                     stderr.err(
-                        f"Flag '--{token}' is not accepted by '{self.command_name}'"
+                        f"Flag '{token}' is not accepted by '{self.command_name}'"
                     )
                     return None
                 if flag_name not in seen:
